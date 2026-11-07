@@ -69,3 +69,9 @@ corregir_informe.py
 # archivos `.example` sí se versionan: son plantillas sin valores reales.
 .env
 .env.local
+
+# Copias de respaldo de configuración que se dejan en el servidor al cambiar de
+# instancia (`.env.pre-produccion-20261106`, `.env.pre-green-release-port-*`).
+# Llevan credenciales y secretos reales: son precisamente las que no deben
+# publicarse. Detectado el 7-nov-2026 al revisar el estado de GREEN-RELEASE.
+.env.*
