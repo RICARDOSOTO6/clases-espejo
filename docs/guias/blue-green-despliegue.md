@@ -5,8 +5,10 @@
 > **Proyecto:** Clases Espejo
 > **Fecha de preparación:** 4 de noviembre de 2026
 >
-> Guardada como referencia operativa. Contiene la dirección del servidor y acceso
-> `root`: **no publicar** el repositorio con este documento sin cambiarlas antes.
+> Guardada como referencia operativa. **No contiene la dirección del servidor ni
+> credenciales**: los valores reales viven solo en el `.env` de cada instancia y en
+> las notas locales. La IP aparece como `<IP_DEL_SERVIDOR>` a propósito; si
+> necesitas anotar el acceso real, usa un archivo `.local.md`, que git ignora.
 
 ---
 
@@ -86,13 +88,13 @@ Se decidió conservar GREEN como candidata para producción, porque contiene el 
 Desde Windows PowerShell:
 
 ```powershell
-ssh root@169.58.255.24
+ssh root@<IP_DEL_SERVIDOR>
 ```
 
 Para acceder a GREEN desde el navegador mediante un túnel SSH, abrir una segunda ventana de PowerShell:
 
 ```powershell
-ssh -L 3001:127.0.0.1:3001 root@169.58.255.24
+ssh -L 3001:127.0.0.1:3001 root@<IP_DEL_SERVIDOR>
 ```
 
 Mantener esa ventana abierta y visitar:

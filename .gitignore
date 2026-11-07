@@ -56,3 +56,16 @@ corregir_informe.py
 
 # Paquetes de entrega generados por scripts/empaquetar-entrega.ps1
 /release/
+
+# Notas de operación con datos de acceso reales (IP del servidor, usuarios, rutas
+# de llaves): viven en disco y NUNCA se versionan. Las guías que sí se versionan
+# usan marcadores como `<IP_DEL_SERVIDOR>`.
+# Motivo: la guía Blue-Green llegó a publicar la IP del VPS de Contabo en un
+# repositorio abierto (corregido el 7-nov-2026). `gitignore` solo protege lo que
+# todavía no está rastreado; por eso además se sanea el contenido.
+*.local.md
+
+# Variables de entorno en la raíz. `backend/.gitignore` ya cubre las suyas. Los
+# archivos `.example` sí se versionan: son plantillas sin valores reales.
+.env
+.env.local
