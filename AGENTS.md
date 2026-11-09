@@ -20,6 +20,12 @@ y decisiones cerradas del proyecto).
   se sirve **compilado** desde `backend/public`. Una sola URL: `:3000`.
 - **Roles**: docente, agente, presidencia de la CACE y secretaría. El rol es
   **relacional** (fila en `AGENTE`, `DOCENTE` o `MIEMBRO_CACE`), nunca una columna.
+- **El servidor se documenta aparte, en [`docs/servidor/`](docs/servidor/), y eso no es
+  documentación del proyecto.** Describe la máquina de producción (instalación, las tres
+  instancias, respaldos) y lleva fecha de medición. **No uses sus datos para desarrollar
+  ni para decidir en qué estado está el proyecto**: una guía de servidor leída como
+  documentación del proyecto ya provocó trabajo sobre premisas falsas. Si estás tocando
+  código, no necesitas esa carpeta.
 - **La regla de oro, también fuera del código**: no afirmes que algo funciona si no
   lo has comprobado. Y si no se pudo comprobar, dilo.
 - El índice de la documentación está en [`docs/README.md`](docs/README.md).

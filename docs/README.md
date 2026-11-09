@@ -5,8 +5,9 @@
 | Carpeta | Qué hay dentro |
 |---|---|
 | [`producto/`](producto/) | Cómo está diseñado: [`plan-de-accion.md`](producto/plan-de-accion.md) (el plan de la CACE y los certificados por fases), [`certificados-diseno.md`](producto/certificados-diseno.md) y [`diagramas/`](producto/diagramas/) (casos de uso, entidad-relación, clases del dominio, flujo, actividades, secuencias, estados, mapa de pantallas, arquitectura, módulos del backend, permisos, pruebas, cronograma y trazabilidad) |
-| [`guias/`](guias/) | Cómo se usa y se pone en marcha: [`guia-de-despliegue.md`](guias/guia-de-despliegue.md) (**la única guía de puesta en marcha**: de un Ubuntu recién instalado al piloto en línea), [`manual-de-usuario.md`](guias/manual-de-usuario.md), [`guia-diseno-certificado.md`](guias/guia-diseno-certificado.md), [`respaldo-y-restauracion.md`](guias/respaldo-y-restauracion.md), [`ramas-piloto-y-sprint.md`](guias/ramas-piloto-y-sprint.md) y [`trabajo-en-el-codigo.md`](guias/trabajo-en-el-codigo.md), [`operacion-tres-instancias.md`](guias/operacion-tres-instancias.md) (**la guía de operación del servidor**: las tres instancias, respaldos, actualización y reversión, con datos medidos el 9-nov-2026) y [`blue-green-despliegue.md`](guias/blue-green-despliegue.md) (histórico: describe dos instancias y ya no refleja el servidor) |
-| [`descarte/`](descarte/) | Versiones anteriores **sin mantenimiento** de la guía de despliegue (no seguirlas; solo referencia histórica). La vigente es [`guias/guia-de-despliegue.md`](guias/guia-de-despliegue.md) |
+| [`guias/`](guias/) | Cómo se usa el producto: [`manual-de-usuario.md`](guias/manual-de-usuario.md), [`guia-diseno-certificado.md`](guias/guia-diseno-certificado.md), [`ramas-piloto-y-sprint.md`](guias/ramas-piloto-y-sprint.md) y [`trabajo-en-el-codigo.md`](guias/trabajo-en-el-codigo.md) (las reglas para tocar código) |
+| [`servidor/`](servidor/) | **Datos del servidor de producción, no del proyecto.** Instalación, operación de las tres instancias, respaldos e informes de despliegue. Solo se escribe con mediciones y con fecha. **Si estás tocando código, no la necesitas**: no describe la aplicación ni su estado |
+| [`descarte/`](descarte/) | Versiones anteriores **sin mantenimiento** de la guía de despliegue (no seguirlas; solo referencia histórica). La vigente es [`servidor/guia-de-despliegue.md`](servidor/guia-de-despliegue.md) |
 | [`tesis/`](tesis/) | Los documentos académicos: memoria, marco teórico, antecedentes e informe técnico |
 | [`informes/`](informes/) | Informes de entrega y de actividades |
 | [`presentacion/`](presentacion/) | Material para exponer: discurso, guion de estudio y las presentaciones |
@@ -29,10 +30,10 @@ Una clase espejo permite que docentes de distintas instituciones coordinen una e
 | --- | --- |
 | `docs/README.md` (este archivo) | Documentación técnica: instalación, API, modelo de datos, roles y capacidades, estado y plan. |
 | [`guias/manual-de-usuario.md`](guias/manual-de-usuario.md) | **Manual de usuario** paso a paso para agente y docente. |
-| [`guias/guia-de-despliegue.md`](guias/guia-de-despliegue.md) | **La guía de despliegue** (la única): de un Ubuntu Server 24.04 recién instalado al piloto en línea — Node 24, PostgreSQL 17, base de datos, `.env`, migraciones, compilación, systemd, Nginx, HTTPS, cortafuegos, respaldos y verificación. |
+| [`servidor/guia-de-despliegue.md`](servidor/guia-de-despliegue.md) | **La guía de despliegue** (la única): de un Ubuntu Server 24.04 recién instalado al piloto en línea — Node 24, PostgreSQL 17, base de datos, `.env`, migraciones, compilación, systemd, Nginx, HTTPS, cortafuegos, respaldos y verificación. |
 | [`guias/ramas-piloto-y-sprint.md`](guias/ramas-piloto-y-sprint.md) | **Ramas y worktrees para separar el piloto del sprint**: etiqueta, rama congelada, base separada, fusión y rollback. |
 | [`guias/guia-diseno-certificado.md`](guias/guia-diseno-certificado.md) | **Guía para diseñar el certificado fuera de la aplicación** (medidas, zonas y archivos de ejemplo). |
-| [`guias/respaldo-y-restauracion.md`](guias/respaldo-y-restauracion.md) | El respaldo de la base (`clasesconjuntas_respaldo_20261013`) y cómo restaurarlo. |
+| [`servidor/respaldo-y-restauracion.md`](servidor/respaldo-y-restauracion.md) | El respaldo de la base (`clasesconjuntas_respaldo_20261013`) y cómo restaurarlo. |
 | [`producto/plan-de-accion.md`](producto/plan-de-accion.md) | El plan por fases de la CACE, las instituciones y los certificados. |
 | [`producto/plan-de-fases-pendientes.md`](producto/plan-de-fases-pendientes.md) | El plan por fases de **lo que falta** para uso real (cuenta, correo, integridad, operación, privacidad y mantenibilidad), con criterios de aceptación. |
 | [`producto/plan-de-trabajo-antes-del-servidor.md`](producto/plan-de-trabajo-antes-del-servidor.md) | El **plan reordenado para trabajar sin servidor**: release candidate, ensayo local, certificado DEMO, privacidad y mantenibilidad. Servidor y autorizaciones quedan como anexos, con preguntas para la junta. |
@@ -65,7 +66,7 @@ Una clase espejo permite que docentes de distintas instituciones coordinen una e
 * [Compilar y desplegar el frontend](#-compilar-y-desplegar-el-frontend)
 * [Comandos principales](#-comandos-principales)
 * [Datos de demostración](#-datos-de-demostración)
-* [Guía de despliegue paso a paso (documento aparte)](guias/guia-de-despliegue.md)
+* [Guía de despliegue paso a paso (documento aparte, del servidor)](servidor/guia-de-despliegue.md)
 * [Informe de actividades con evidencia (documento aparte)](informes/informe-de-actividades.md)
 
 **Diseño del sistema**

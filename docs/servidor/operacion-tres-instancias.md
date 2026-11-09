@@ -1,7 +1,7 @@
 # Operación del servidor — las tres instancias
 
 > **Última medición:** 9 de noviembre de 2026, 09:34 (hora de México).
-> **Cómo se obtuvo:** ejecutando [`scripts/verificar-servidor.sh`](../../scripts/verificar-servidor.sh)
+> **Cómo se obtuvo:** ejecutando [`verificar-servidor.sh`](verificar-servidor.sh)
 > en el servidor, no leyendo informes anteriores.
 > **Reemplaza a** [`blue-green-despliegue.md`](blue-green-despliegue.md), que describe
 > un mundo de dos instancias y ya no corresponde al servidor.
@@ -264,7 +264,7 @@ Medido, no supuesto:
 Una vez por semana, o antes de cualquier cambio:
 
 ```bash
-sudo bash scripts/verificar-servidor.sh --dominio <IP_DEL_SERVIDOR> \
+sudo bash verificar-servidor.sh --dominio <IP_DEL_SERVIDOR> \
   | tee ~/verificacion-$(date +%F).txt
 ```
 
