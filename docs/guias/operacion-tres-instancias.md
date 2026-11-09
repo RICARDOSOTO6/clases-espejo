@@ -228,6 +228,18 @@ sudo nginx -t && sudo systemctl reload nginx
    desde GREEN: borraría contenido real.
 7. **GREEN no arranca solo** (`disabled`) y no tiene historial git. No confundirlo con un
    entorno reproducible.
+8. **Reiniciar no es estar listo.** El backend tarda unos **8 segundos** en abrir el
+   puerto: el 9-nov el servicio arrancó a las 10:35:07 y escuchaba a las 10:35:15.
+   `systemctl restart` retorna mucho antes, así que un `curl` inmediato devuelve `000`
+   y parece una caída. Esperar consultando `/health`, no con un `sleep` a ojo:
+
+   ```bash
+   systemctl restart clasesespejo-green
+   for i in $(seq 1 30); do
+     curl -sf -o /dev/null http://127.0.0.1:3001/health && break
+     sleep 1
+   done
+   ```
 
 ---
 
@@ -239,10 +251,11 @@ Medido, no supuesto:
 - **54.723 intentos fallidos de acceso en 7 días** (unos 7.800 al día).
 - Sin `fail2ban`.
 - UFW activo con política por defecto `deny (incoming)`; solo 22, 80 y 443 permitidos.
-- **`JWT_SECRET` compartido entre GREEN y GREEN-RELEASE.** Un token emitido por la
-  instancia de pruebas es válido en producción. Rompe la regla de secretos separados.
-  **Arreglo correcto:** rotar el secreto de **GREEN**, no el de producción, para no
-  expulsar a los usuarios reales.
+- ~~`JWT_SECRET` compartido entre GREEN y GREEN-RELEASE.~~ **Resuelto el 9-nov a las
+  10:35.** Se rotó el secreto de **GREEN** y se comprobó que los hashes ya difieren.
+  Se rotó el de GREEN y no el de producción a propósito: rotar el de GREEN-RELEASE
+  habría expulsado de su sesión a todos los usuarios reales. Nunca arreglar esto
+  rotando el secreto de producción.
 
 ---
 
