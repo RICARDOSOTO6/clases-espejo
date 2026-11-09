@@ -224,7 +224,16 @@ echo ""
 echo "--- verificación de checksums (solo lectura) ---"
 find /var/backups/clasesespejo -maxdepth 2 -name SHA256SUMS 2>/dev/null | while read -r sums; do
   echo "    en $(dirname "$sums"):"
-  ( cd "$(dirname "$sums")" && sha256sum -c --quiet "$(basename "$sums")" 2>&1 | sed 's/^/      /' ) || echo "      (FALLÓ la comprobación)"
+  # Ojo: no encadenar con `| sed` y luego `|| echo`, porque el estado de salida
+  # del pipe es el de sed y el fallo de sha256sum quedaría enmascarado.
+  salida=$( cd "$(dirname "$sums")" && sha256sum -c --quiet "$(basename "$sums")" 2>&1 )
+  codigo=$?
+  if [ "$codigo" -eq 0 ] && [ -z "$salida" ]; then
+    echo "      todas las sumas OK"
+  else
+    printf '%s\n' "$salida" | sed 's/^/      /'
+    echo "      (código de salida: $codigo — revisar)"
+  fi
 done
 echo ""
 echo "--- dumps sueltos en /var/lib/postgresql ---"
