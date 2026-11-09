@@ -169,6 +169,13 @@ El flujo previsto, con lo que hoy se sabe:
 5. Verificar: `/health` en local, HTTPS con validación de certificado, y una sesión real.
 6. Conservar la instancia anterior sin tocar.
 
+**Base de pruebas:** la que tiene hoy GREEN es una foto del 4 de noviembre y no refleja
+el estado local. Antes de probar la próxima versión hay que **crear en el servidor una
+base de pruebas a partir de la base local** (`ClasesconjuntasBD`, según la guía del
+proyecto) y apuntar GREEN a ella. Probar contra la foto vieja valida el código nuevo
+sobre datos que ya no son los del desarrollo, y las diferencias aparecen tarde, en
+producción, que es el peor sitio donde aparecen.
+
 **Antes de la primera actualización hay que resolver los parches locales**, porque el
 próximo `git pull` chocará con ellos:
 
