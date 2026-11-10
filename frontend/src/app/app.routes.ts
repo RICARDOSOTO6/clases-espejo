@@ -113,6 +113,46 @@ export const routes: Routes = [
       import('./features/verificacion/verificacion.component').then((m) => m.VerificacionComponent),
   },
 
+  // --- Ruta del docente sin institución (Fase 1 del docente solitario) ---
+  {
+    // Alta pública: no depende de ninguna institución ni de la CACE.
+    path: 'docente-solitario/registro',
+    loadComponent: () =>
+      import('./features/docente-solitario/registro/registro-solitario.component').then(
+        (m) => m.RegistroSolitarioComponent,
+      ),
+  },
+  {
+    // Invitación privada: se puede abrir sin sesión (pide entrar para aceptar).
+    path: 'unirse/:token',
+    loadComponent: () =>
+      import('./features/docente-solitario/unirse/unirse.component').then((m) => m.UnirseComponent),
+  },
+  {
+    path: 'panel/docente-solitario',
+    loadComponent: () =>
+      import('./features/docente-solitario/panel/panel-solitario.component').then(
+        (m) => m.PanelSolitarioComponent,
+      ),
+    canActivate: [authGuard],
+  },
+  {
+    path: 'clases/nueva',
+    loadComponent: () =>
+      import('./features/docente-solitario/clase/clase-solitaria.component').then(
+        (m) => m.ClaseSolitariaComponent,
+      ),
+    canActivate: [authGuard],
+  },
+  {
+    path: 'clases/:id',
+    loadComponent: () =>
+      import('./features/docente-solitario/clase/clase-solitaria.component').then(
+        (m) => m.ClaseSolitariaComponent,
+      ),
+    canActivate: [authGuard],
+  },
+
   // --- Secciones de la CACE (páginas propias dentro del mismo panel) ---
   {
     path: 'panel/personalizacion',

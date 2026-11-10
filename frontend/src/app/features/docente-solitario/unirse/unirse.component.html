@@ -1,0 +1,131 @@
+<div class="auth-layout">
+  <aside class="auth-hero">
+    <div class="auth-hero-inner">
+      <div class="auth-logo-chip">
+        <img src="logo-cace.webp" alt="Logo de Clases Espejo" />
+      </div>
+
+      <p class="auth-hero-lema">Te invitaron a una clase</p>
+      <p class="auth-hero-tag">
+        Un docente preparó una clase espejo y necesita a otro docente para darla. El enlace es
+        privado: no aparece en ningún directorio.
+      </p>
+    </div>
+  </aside>
+
+  <main class="auth-main">
+    <section class="auth-card wide">
+      <h1 class="auth-title">Invitación a una clase espejo</h1>
+
+      @if (!autenticado) {
+        <p class="auth-subtitle">
+          Para ver el resumen de la clase y aceptar, entra con tu cuenta o crea una como docente
+          independiente. El enlace queda guardado para cuando termines.
+        </p>
+
+        <div class="form-grid-actions">
+          <a class="btn btn-primary" [routerLink]="['/login']" [queryParams]="{ volver: volver }">
+            Entrar
+          </a>
+          <a
+            class="btn btn-secondary"
+            [routerLink]="['/docente-solitario/registro']"
+            [queryParams]="{ volver: volver }"
+          >
+            Crear mi cuenta
+          </a>
+        </div>
+
+        <p class="legal-foot">
+          Si todavía no confirmaste tu correo, revisa el buzón antes de volver a este enlace.
+        </p>
+      } @else if (cargando()) {
+        <p class="muted"><span class="spinner" aria-hidden="true"></span> Abriendo la invitación…</p>
+      } @else if (error(); as texto) {
+        <div class="alert alert-error" role="alert">{{ texto }}</div>
+        <div class="form-grid-actions">
+          <a class="btn btn-secondary" routerLink="/panel/docente-solitario">Ir a mi panel</a>
+        </div>
+      } @else if (mensaje(); as texto) {
+        <div class="alert alert-success" role="status">{{ texto }}</div>
+        <div class="form-grid-actions">
+          <a class="btn btn-secondary" routerLink="/panel/docente-solitario">Ir a mi panel</a>
+        </div>
+      } @else if (resumen(); as r) {
+        <h2 class="auth-title">{{ r.titulo }}</h2>
+        <p class="auth-subtitle">
+          {{ r.materia }} · {{ fechaClase(r.fechaInicio) }} a {{ fechaClase(r.fechaFin) }}
+          @if (r.nivelEducativo) {
+            · {{ r.nivelEducativo }}
+          }
+        </p>
+
+        <div class="alert alert-info">
+          <strong>Quien te invita:</strong> {{ r.docenteCreador.nombre }}
+          @if (r.docenteCreador.institucion) {
+            ({{ r.docenteCreador.institucion }})
+          }
+          @if (r.docenteCreador.gradoAcademico) {
+            · {{ r.docenteCreador.gradoAcademico }}
+          }
+          @if (r.docenteCreador.especialidad) {
+            · {{ r.docenteCreador.especialidad }}
+          }
+          @if (r.docenteCreador.presentacion) {
+            <p class="text-sm">{{ r.docenteCreador.presentacion }}</p>
+          }
+        </div>
+
+        <h3>Objetivo</h3>
+        <p>{{ r.objetivo }}</p>
+
+        @if (r.requisitos) {
+          <h3>Requisitos o preferencias</h3>
+          <p>{{ r.requisitos }}</p>
+        }
+
+        <h3>Sesiones ({{ r.sesiones.length }})</h3>
+        <ul class="lista">
+          @for (sesion of r.sesiones; track sesion.titulo + sesion.fechaHora) {
+            <li class="lista-item">
+              <div>
+                <strong>{{ sesion.titulo }}</strong>
+                <div class="muted text-sm">
+                  {{ fechaSesion(sesion.fechaHora) }} · {{ sesion.duracionMinutos }} minutos
+                </div>
+              </div>
+            </li>
+          }
+        </ul>
+
+        @if (r.expiraEn) {
+          <p class="muted text-sm">Este enlace caduca el {{ fechaClase(r.expiraEn) }}.</p>
+        }
+
+        @if (r.soyElCreador) {
+          <div class="alert alert-warning">
+            Esta clase la creaste tú: el enlace es para que otro docente se una. Compártelo con
+            quien vaya a dar la clase contigo.
+          </div>
+        } @else if (r.yaParticipo) {
+          <div class="alert alert-info">
+            Ya formas parte de esta clase: ábrela desde tu panel para subir tu lista de alumnos.
+          </div>
+        } @else {
+          <div class="form-grid-actions">
+            <button type="button" class="btn btn-primary" (click)="aceptar()" [disabled]="aceptando()">
+              {{ aceptando() ? 'Uniéndome…' : 'Aceptar y unirme a la clase' }}
+            </button>
+            <button type="button" class="btn btn-secondary" (click)="rechazar()">
+              Rechazar
+            </button>
+          </div>
+          <p class="muted text-sm">
+            Al aceptar se crea la clase espejo con los dos docentes. El enlace queda usado y no se
+            puede volver a abrir.
+          </p>
+        }
+      }
+    </section>
+  </main>
+</div>

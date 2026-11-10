@@ -1,0 +1,277 @@
+<app-layout
+  [userName]="nombreUsuario()"
+  rol="DOCENTE_SOLITARIO"
+  homeRoute="/panel/docente-solitario"
+  (logout)="logout()"
+>
+  <main class="content">
+    @if (aviso(); as a) {
+      <div
+        class="alert"
+        [class.alert-success]="a.tipo === 'ok'"
+        [class.alert-error]="a.tipo === 'error'"
+        [attr.role]="a.tipo === 'error' ? 'alert' : 'status'"
+      >
+        <span>{{ a.texto }}</span>
+        <button type="button" class="btn btn-secondary" (click)="cerrarAviso()">Entendido</button>
+      </div>
+    }
+
+    <section class="welcome">
+      <div class="welcome-top">
+        <div class="welcome-text">
+          <h1>{{ esNueva() ? 'Nueva clase' : 'Mi clase' }}</h1>
+          <p>
+            Arma la clase y sus sesiones. Mientras siga en borrador no la ve nadie: el enlace
+            privado se genera al publicarla.
+          </p>
+        </div>
+        <a class="btn btn-secondary" routerLink="/panel/docente-solitario">
+          Volver al inicio
+        </a>
+      </div>
+    </section>
+
+    @if (cargando()) {
+      <p class="muted"><span class="spinner" aria-hidden="true"></span> Abriendo la clase…</p>
+    } @else {
+      @if (clase(); as c) {
+        <section class="card">
+          <div class="card-head">
+            <h2>Estado</h2>
+          </div>
+          <p>
+            <span [class]="c.estado === 'ACTIVA' ? 'estado pendiente' : 'estado'">
+              {{ etiquetaEstado(c) }}
+            </span>
+          </p>
+
+          @if (c.proyectoId) {
+            <p>
+              La clase ya tiene sus dos docentes. Sigue dentro de la clase espejo: sesiones, listas
+              de alumnos, cierre y certificados.
+            </p>
+            <a class="btn btn-primary" [routerLink]="['/proyectos', c.proyectoId]">
+              Abrir la clase espejo
+            </a>
+          } @else {
+            <p class="muted text-sm">
+              El enlace privado se muestra una sola vez al publicar. Si lo pierdes, revócalo y
+              publica otra vez: el anterior deja de servir.
+            </p>
+            <div class="form-grid-actions">
+              @if (c.estado === 'ACTIVA') {
+                <button type="button" class="btn btn-secondary" (click)="revocar()" [disabled]="guardando()">
+                  Revocar enlace
+                </button>
+              } @else {
+                <button type="button" class="btn btn-primary" (click)="publicar()" [disabled]="guardando()">
+                  Publicar y obtener el enlace
+                </button>
+              }
+              <button type="button" class="btn btn-danger" (click)="cancelarClase()" [disabled]="guardando()">
+                Cancelar la clase
+              </button>
+            </div>
+          }
+        </section>
+      }
+
+      <!-- Si la clase no existe o no es tuya, el aviso de arriba lo explica y
+           no se pinta el formulario: un borrador vacío invitaría a escribir
+           sobre una clase ajena. -->
+      @if (esNueva() || clase()) {
+      <section class="card">
+        <div class="card-head">
+          <h2>Datos de la clase</h2>
+        </div>
+
+        <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+          <div class="form-field">
+            <label for="c-titulo">Título</label>
+            <input id="c-titulo" type="text" formControlName="titulo" maxlength="120" />
+            <p class="field-hint">Entre 5 y 120 caracteres; es lo que verá el otro docente</p>
+            @if (mensajeDe('titulo'); as msg) {
+              <p class="field-error">{{ msg }}</p>
+            }
+          </div>
+
+          <div class="row">
+            <div class="col">
+              <div class="form-field">
+                <label for="c-materia">Materia o tema</label>
+                <input id="c-materia" type="text" formControlName="materia" maxlength="160" />
+                @if (mensajeDe('materia'); as msg) {
+                  <p class="field-error">{{ msg }}</p>
+                }
+              </div>
+            </div>
+            <div class="col">
+              <div class="form-field">
+                <label for="c-pais">País</label>
+                <select id="c-pais" formControlName="paisCodigo">
+                  <option value="">Elige el país</option>
+                  @for (pais of paises; track pais.codigo) {
+                    <option [value]="pais.codigo">{{ pais.nombre }}</option>
+                  }
+                </select>
+                @if (mensajeDe('paisCodigo'); as msg) {
+                  <p class="field-error">{{ msg }}</p>
+                }
+              </div>
+            </div>
+          </div>
+
+          <div class="form-field">
+            <label for="c-objetivo">Objetivo</label>
+            <textarea id="c-objetivo" rows="4" formControlName="objetivo" maxlength="2000"></textarea>
+            <p class="field-hint">Entre 20 y 2.000 caracteres: qué se llevan los alumnos</p>
+            @if (mensajeDe('objetivo'); as msg) {
+              <p class="field-error">{{ msg }}</p>
+            }
+          </div>
+
+          <div class="row">
+            <div class="col">
+              <div class="form-field">
+                <label for="c-nivel">Nivel educativo</label>
+                <select id="c-nivel" formControlName="nivelEducativo">
+                  <option value="">Elige el nivel</option>
+                  @for (nivel of niveles; track nivel) {
+                    <option [value]="nivel">{{ nivel }}</option>
+                  }
+                </select>
+                @if (mensajeDe('nivelEducativo'); as msg) {
+                  <p class="field-error">{{ msg }}</p>
+                }
+              </div>
+            </div>
+            <div class="col">
+              <div class="form-field">
+                <label for="c-alumnos">Alumnos aproximados</label>
+                <input id="c-alumnos" type="number" min="0" formControlName="alumnosAproximados" />
+                @if (mensajeDe('alumnosAproximados'); as msg) {
+                  <p class="field-error">{{ msg }}</p>
+                }
+              </div>
+            </div>
+          </div>
+
+          <div class="row">
+            <div class="col">
+              <div class="form-field">
+                <label for="c-inicio">Fecha de inicio</label>
+                <input id="c-inicio" type="date" formControlName="fechaInicio" />
+                @if (mensajeDe('fechaInicio'); as msg) {
+                  <p class="field-error">{{ msg }}</p>
+                }
+              </div>
+            </div>
+            <div class="col">
+              <div class="form-field">
+                <label for="c-fin">Fecha de fin</label>
+                <input id="c-fin" type="date" formControlName="fechaFin" />
+                @if (mensajeDe('fechaFin'); as msg) {
+                  <p class="field-error">{{ msg }}</p>
+                }
+              </div>
+            </div>
+          </div>
+
+          <div class="form-field">
+            <label for="c-enlace">Enlace virtual (opcional)</label>
+            <input id="c-enlace" type="url" formControlName="enlaceVirtual" placeholder="https://" />
+            <p class="field-hint">La sala donde se conectan los dos grupos. Puede ir por sesión.</p>
+            @if (mensajeDe('enlaceVirtual'); as msg) {
+              <p class="field-error">{{ msg }}</p>
+            }
+          </div>
+
+          <div class="form-field">
+            <label for="c-requisitos">Requisitos o preferencias (opcional)</label>
+            <textarea id="c-requisitos" rows="3" formControlName="requisitos"></textarea>
+            @if (mensajeDe('requisitos'); as msg) {
+              <p class="field-error">{{ msg }}</p>
+            }
+          </div>
+
+          <div class="card-head">
+            <h2>Sesiones</h2>
+            <span class="card-head-count">{{ sesiones.length }}</span>
+          </div>
+          <p class="muted text-sm">
+            Al menos una. Todas tienen que ser en el futuro y en orden cronológico. La hora se toma
+            de tu equipo y cada docente la ve en su zona.
+          </p>
+
+          <div formArrayName="sesiones">
+            @for (grupo of sesiones.controls; track grupo; let i = $index) {
+              <div class="card" [formGroupName]="i">
+                <div class="card-head">
+                  <h2>Sesión {{ i + 1 }}</h2>
+                  @if (editable()) {
+                    <button
+                      type="button"
+                      class="btn btn-secondary"
+                      (click)="quitarSesion(i)"
+                    >
+                      Quitar
+                    </button>
+                  }
+                </div>
+
+                <div class="row">
+                  <div class="col">
+                    <div class="form-field">
+                      <label [attr.for]="'s-titulo-' + i">Título de la sesión</label>
+                      <input [id]="'s-titulo-' + i" type="text" formControlName="titulo" />
+                    </div>
+                  </div>
+                  <div class="col">
+                    <div class="form-field">
+                      <label [attr.for]="'s-fecha-' + i">Fecha y hora</label>
+                      <input [id]="'s-fecha-' + i" type="datetime-local" formControlName="fecha" />
+                    </div>
+                  </div>
+                  <div class="col">
+                    <div class="form-field">
+                      <label [attr.for]="'s-duracion-' + i">Duración (minutos)</label>
+                      <input
+                        [id]="'s-duracion-' + i"
+                        type="number"
+                        min="15"
+                        max="480"
+                        formControlName="duracionMinutos"
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                <div class="form-field">
+                  <label [attr.for]="'s-enlace-' + i">Enlace de la sesión (opcional)</label>
+                  <input [id]="'s-enlace-' + i" type="url" formControlName="enlaceVirtual" />
+                </div>
+              </div>
+            }
+          </div>
+
+          @if (editable()) {
+            <div class="form-grid-actions">
+              <button type="button" class="btn btn-secondary" (click)="agregarSesion()">
+                Agregar otra sesión
+              </button>
+              <button type="submit" class="btn btn-primary" [disabled]="guardando()">
+                {{ guardando() ? 'Guardando…' : esNueva() ? 'Crear el borrador' : 'Guardar cambios' }}
+              </button>
+            </div>
+          } @else {
+            <p class="muted">
+              Esta clase ya no se edita desde aquí: se gestiona dentro de la clase espejo.
+            </p>
+          }
+        </form>
+      </section>
+      }
+    }
+  </main>
+</app-layout>

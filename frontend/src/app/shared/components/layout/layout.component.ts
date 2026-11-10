@@ -133,6 +133,7 @@ const ICONOS: Record<string, string[]> = {
  */
 type RolLayout =
   | 'DOCENTE'
+  | 'DOCENTE_SOLITARIO'
   | 'AGENTE'
   | 'SECRETARIA_INSTITUCION'
   | 'PRESIDENTE_CACE'
@@ -274,6 +275,8 @@ export class LayoutComponent implements OnInit {
     const segmentos = arbol.root.children['primary']?.segments ?? [];
     const ultimo = segmentos[segmentos.length - 1]?.path ?? '';
     if (ultimo === 'personalizacion' || ultimo === 'certificado') return ultimo;
+    // «Nueva clase» de la ruta del docente sin institución (`/clases/nueva`).
+    if (ultimo === 'nueva') return 'nueva';
     return arbol.fragment || 'inicio';
   }
 
@@ -442,6 +445,17 @@ export class LayoutComponent implements OnInit {
       ];
     }
 
+    if (this.rol === 'DOCENTE_SOLITARIO') {
+      // Menú corto: esta ruta no tiene solicitudes, calendario ni comunidad. Lo
+      // que hay es su perfil y sus clases, sin institución a la vista.
+      return [
+        { id: 'inicio', etiqueta: 'Inicio', icono: 'inicio', ruta: this.homeRoute },
+        { id: 'nueva', etiqueta: 'Nueva clase', icono: 'clases', ruta: '/clases/nueva' },
+        { id: 'perfil', etiqueta: 'Mi perfil', icono: 'perfil', accion: 'perfil' },
+        { id: 'ayuda', etiqueta: 'Ayuda', icono: 'ayuda', accion: 'ayuda' },
+      ];
+    }
+
     if (this.rol === 'AGENTE') {
       return [
         { id: 'inicio', etiqueta: 'Inicio', icono: 'inicio', ruta: this.homeRoute },
@@ -534,6 +548,8 @@ export class LayoutComponent implements OnInit {
         return 'Presidencia de la CACE';
       case 'SECRETARIA_CACE':
         return 'Secretaría de la CACE';
+      case 'DOCENTE_SOLITARIO':
+        return 'Docente independiente';
       default:
         return 'Docente';
     }

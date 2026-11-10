@@ -1,0 +1,296 @@
+<app-layout
+  [userName]="nombreUsuario()"
+  rol="DOCENTE_SOLITARIO"
+  [flagUrl]="banderaUrl()"
+  flagAlt="País del docente"
+  homeRoute="/panel/docente-solitario"
+  (logout)="logout()"
+>
+  <main class="content">
+    @if (aviso(); as a) {
+      <div
+        class="alert"
+        [class.alert-success]="a.tipo === 'ok'"
+        [class.alert-error]="a.tipo === 'error'"
+        [attr.role]="a.tipo === 'error' ? 'alert' : 'status'"
+      >
+        <span>{{ a.texto }}</span>
+        <button type="button" class="btn btn-secondary" (click)="cerrarAviso()">Entendido</button>
+      </div>
+    }
+
+    <section class="welcome">
+      <div class="welcome-top">
+        <div class="welcome-text">
+          <h1>Hola{{ nombreUsuario() ? ', ' + nombreUsuario() : '' }}</h1>
+          <p>
+            Eres <strong>docente independiente</strong>: no necesitas institución. Crea tu clase,
+            comparte el enlace privado con otro docente y, al terminar, emite los certificados de
+            tus alumnos con el sello de la CACE.
+          </p>
+        </div>
+        <a class="btn btn-primary welcome-action" routerLink="/clases/nueva">Nueva clase</a>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <h2>Mis clases</h2>
+        <span class="card-head-count">{{ creadas().length }}</span>
+      </div>
+
+      @if (cargando()) {
+        <p class="muted"><span class="spinner" aria-hidden="true"></span> Cargando tus clases…</p>
+      } @else if (creadas().length === 0) {
+        <p class="muted">
+          Todavía no tienes clases. Crea una, arma sus sesiones y publica el enlace privado.
+        </p>
+      } @else {
+        <ul class="lista">
+          @for (clase of creadas(); track clase.id) {
+            <li class="lista-item">
+              <div>
+                <strong>{{ clase.titulo }}</strong>
+                <div class="muted text-sm">
+                  {{ clase.materia }} · {{ fechaClase(clase) }} ·
+                  {{ clase.sesiones.length }}
+                  {{ clase.sesiones.length === 1 ? 'sesión' : 'sesiones' }}
+                </div>
+                <div class="text-sm">
+                  <span [class]="claseDeEstado(clase)">{{ etiquetaEstado(clase) }}</span>
+                  @if (clase.estado === 'ACTIVA' && clase.expiraEn) {
+                    <span class="muted"> · el enlace caduca el {{ fechaDeCaducidad(clase) }}</span>
+                  }
+                </div>
+
+                @if (enlaceDe(clase); as url) {
+                  <div class="alert alert-info">
+                    <p>
+                      <strong>Enlace privado de la clase:</strong>
+                      <code>{{ url }}</code>
+                    </p>
+                    <p class="text-sm">
+                      Guárdalo ahora: por seguridad no se puede volver a mostrar. Si lo pierdes,
+                      revócalo y publica otra vez.
+                    </p>
+                    <button type="button" class="btn btn-secondary" (click)="copiarEnlace(url)">
+                      {{ copiado() ? 'Copiado' : 'Copiar enlace' }}
+                    </button>
+                  </div>
+                }
+              </div>
+
+              <div class="lista-acciones">
+                @if (clase.proyectoId) {
+                  <a class="btn btn-primary" [routerLink]="['/proyectos', clase.proyectoId]">
+                    Abrir la clase
+                  </a>
+                } @else {
+                  <a class="btn btn-secondary" [routerLink]="['/clases', clase.id]">Ver</a>
+                }
+                @if (puedeEditar(clase)) {
+                  <a class="btn btn-secondary" [routerLink]="['/clases', clase.id]">Editar</a>
+                }
+                @if (puedePublicar(clase)) {
+                  <button
+                    type="button"
+                    class="btn btn-primary"
+                    [disabled]="ocupado() === clase.id"
+                    (click)="publicar(clase)"
+                  >
+                    {{ clase.estado === 'BORRADOR' ? 'Publicar' : 'Publicar de nuevo' }}
+                  </button>
+                }
+                @if (puedeRevocar(clase)) {
+                  <button type="button" class="btn btn-secondary" (click)="pedirConfirmacion(clase, 'revocar')">
+                    Revocar enlace
+                  </button>
+                }
+                @if (puedeCancelar(clase)) {
+                  <button type="button" class="btn btn-danger" (click)="pedirConfirmacion(clase, 'cancelar')">
+                    Cancelar
+                  </button>
+                }
+              </div>
+            </li>
+          }
+        </ul>
+      }
+    </section>
+
+    @if (invitadas().length > 0) {
+      <section class="card">
+        <div class="card-head">
+          <h2>Clases a las que te invitaron</h2>
+          <span class="card-head-count">{{ invitadas().length }}</span>
+        </div>
+        <ul class="lista">
+          @for (clase of invitadas(); track clase.id) {
+            <li class="lista-item">
+              <div>
+                <strong>{{ clase.titulo }}</strong>
+                <div class="muted text-sm">
+                  {{ clase.materia }} · {{ fechaClase(clase) }} · con
+                  {{ clase.sesiones.length }}
+                  {{ clase.sesiones.length === 1 ? 'sesión' : 'sesiones' }}
+                </div>
+              </div>
+              <div class="lista-acciones">
+                @if (clase.proyectoId) {
+                  <a class="btn btn-primary" [routerLink]="['/proyectos', clase.proyectoId]">
+                    Abrir la clase
+                  </a>
+                }
+              </div>
+            </li>
+          }
+        </ul>
+      </section>
+    }
+
+    <section class="card">
+      <div class="card-head">
+        <h2>Mi perfil</h2>
+      </div>
+
+      @if (perfil(); as p) {
+        <p class="muted text-sm">
+          Cuenta: {{ p.correo }}
+          @if (p.correoVerificado) {
+            <span class="estado aprobada">correo confirmado</span>
+          }
+        </p>
+        <p class="muted text-sm" [attr.title]="p.avisoIdentificador">
+          {{ p.identificadorInterno }} · identificador interno, no es un documento de identidad
+        </p>
+
+        <form [formGroup]="form" (ngSubmit)="guardarPerfil()" novalidate>
+          <div class="row">
+            <div class="col">
+              <div class="form-field">
+                <label for="p-nombres">Nombres</label>
+                <input id="p-nombres" type="text" formControlName="nombres" />
+                @if (mensajeDe('nombres'); as msg) {
+                  <p class="field-error">{{ msg }}</p>
+                }
+              </div>
+            </div>
+            <div class="col">
+              <div class="form-field">
+                <label for="p-apellidoPaterno">Apellido paterno</label>
+                <input id="p-apellidoPaterno" type="text" formControlName="apellidoPaterno" />
+                @if (mensajeDe('apellidoPaterno'); as msg) {
+                  <p class="field-error">{{ msg }}</p>
+                }
+              </div>
+            </div>
+          </div>
+
+          <div class="row">
+            <div class="col">
+              <div class="form-field">
+                <label for="p-apellidoMaterno">Apellido materno</label>
+                <input id="p-apellidoMaterno" type="text" formControlName="apellidoMaterno" />
+                @if (mensajeDe('apellidoMaterno'); as msg) {
+                  <p class="field-error">{{ msg }}</p>
+                }
+              </div>
+            </div>
+            <div class="col">
+              <div class="form-field">
+                <label for="p-pais">País</label>
+                <select id="p-pais" formControlName="paisCodigo">
+                  <option value="">Elige tu país</option>
+                  @for (pais of paises; track pais.codigo) {
+                    <option [value]="pais.codigo">{{ pais.nombre }}</option>
+                  }
+                </select>
+                @if (mensajeDe('paisCodigo'); as msg) {
+                  <p class="field-error">{{ msg }}</p>
+                }
+              </div>
+            </div>
+          </div>
+
+          <div class="row">
+            <div class="col">
+              <div class="form-field">
+                <label for="p-materia">Materia o área principal</label>
+                <input id="p-materia" type="text" formControlName="materiaPrincipal" />
+                @if (mensajeDe('materiaPrincipal'); as msg) {
+                  <p class="field-error">{{ msg }}</p>
+                }
+              </div>
+            </div>
+            <div class="col">
+              <div class="form-field">
+                <label for="p-grado">Grado académico</label>
+                <select id="p-grado" formControlName="gradoAcademico">
+                  <option value="">Elige tu grado</option>
+                  @for (grado of grados; track grado) {
+                    <option [value]="grado">{{ grado }}</option>
+                  }
+                </select>
+                @if (mensajeDe('gradoAcademico'); as msg) {
+                  <p class="field-error">{{ msg }}</p>
+                }
+              </div>
+            </div>
+          </div>
+
+          <div class="form-field">
+            <label for="p-especialidad">Especialidad</label>
+            <input id="p-especialidad" type="text" formControlName="especialidad" />
+            @if (mensajeDe('especialidad'); as msg) {
+              <p class="field-error">{{ msg }}</p>
+            }
+          </div>
+
+          <div class="form-field">
+            <label for="p-presentacion">Presentación breve</label>
+            <textarea id="p-presentacion" rows="3" formControlName="presentacion"></textarea>
+            <p class="field-hint">La ve el docente que abre tu invitación</p>
+            @if (mensajeDe('presentacion'); as msg) {
+              <p class="field-error">{{ msg }}</p>
+            }
+          </div>
+
+          <button type="submit" class="btn btn-primary" [disabled]="guardandoPerfil()">
+            {{ guardandoPerfil() ? 'Guardando…' : 'Guardar mi perfil' }}
+          </button>
+        </form>
+      } @else if (!cargando()) {
+        <p class="muted">No se pudo cargar el perfil.</p>
+      }
+    </section>
+  </main>
+
+  @if (confirmacion(); as pendiente) {
+    <app-modal
+      [title]="pendiente.accion === 'revocar' ? 'Revocar el enlace' : 'Cancelar la clase'"
+      size="sm"
+      (cerrado)="cerrarConfirmacion()"
+    >
+      @if (pendiente.accion === 'revocar') {
+        <p>
+          El enlace de <strong>{{ pendiente.clase.titulo }}</strong> dejará de servir para siempre y
+          quien lo tenga abierto ya no podrá aceptar la clase. Podrás publicar uno nuevo.
+        </p>
+      } @else {
+        <p>
+          Se cancelará <strong>{{ pendiente.clase.titulo }}</strong>. Si el enlace ya se había
+          compartido, dejará de servir.
+        </p>
+      }
+
+      <div class="form-grid-actions">
+        <button type="button" class="btn btn-secondary" (click)="cerrarConfirmacion()">
+          Volver
+        </button>
+        <button type="button" class="btn btn-danger" (click)="ejecutarConfirmacion()">
+          {{ pendiente.accion === 'revocar' ? 'Revocar' : 'Cancelar la clase' }}
+        </button>
+      </div>
+    </app-modal>
+  }
+</app-layout>

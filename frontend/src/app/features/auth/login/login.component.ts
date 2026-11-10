@@ -7,6 +7,7 @@ import { LoginChallenge } from '../../../core/models/auth.models';
 import { IdentidadCaceService } from '../../../core/services/identidad-cace.service';
 import { extraerMensajeError } from '../../../core/utils/http-error.util';
 import { mensajeDeControl } from '../../../core/utils/formulario.util';
+import { leerInvitacionPendiente } from '../../../core/utils/invitacion-pendiente.util';
 
 @Component({
   selector: 'app-login',
@@ -56,11 +57,17 @@ export class LoginComponent implements OnInit {
   /** Aviso tras pedir de nuevo el correo de confirmación. */
   avisoConfirmacion = signal<string | null>(null);
   reenviando = signal(false);
+  /** Invitación privada pendiente: a dónde volver después de entrar. */
+  private volver = '';
 
   ngOnInit(): void {
     const params = this.route.snapshot.queryParamMap;
     this.success = params.has('registrado');
     this.avisoRegistro = params.get('aviso') ?? '';
+
+    // Si venía de una invitación privada, se le devuelve allí al entrar.
+    const volver = params.get('volver') ?? leerInvitacionPendiente();
+    if (volver.startsWith('/unirse/')) this.volver = volver;
 
     const user = this.auth.currentUser();
     if (this.auth.isAuthenticated && user) {
@@ -69,6 +76,12 @@ export class LoginComponent implements OnInit {
   }
 
   private irDespuesDeEntrar(): void {
+    // Un enlace de invitación pendiente manda sobre el panel: es lo que la
+    // persona estaba haciendo cuando se registró.
+    if (this.volver) {
+      this.router.navigateByUrl(this.volver);
+      return;
+    }
     const usuario = this.auth.currentUser();
     this.router.navigate([usuario?.debeAceptarAviso !== false ? '/aceptar-aviso' : '/panel']);
   }

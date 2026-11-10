@@ -1,0 +1,223 @@
+<div class="auth-layout">
+  <aside class="auth-hero">
+    <div class="auth-hero-inner">
+      <div class="auth-logo-chip">
+        <img src="logo-cace.webp" alt="Logo de Clases Espejo" />
+      </div>
+
+      <p class="auth-hero-lema">Docente independiente</p>
+      <p class="auth-hero-tag">
+        Da tus clases espejo sin pertenecer a una institución. Tú invitas al otro docente con un
+        enlace privado y los certificados de tus alumnos llevan el sello de la CACE.
+      </p>
+    </div>
+  </aside>
+
+  <main class="auth-main">
+    <section class="auth-card wide">
+      <h1 class="auth-title">Registro de docente independiente</h1>
+      <p class="auth-subtitle">
+        Sin institución y sin aprobación previa: confirmas tu correo y ya puedes crear tu clase.
+      </p>
+
+      <div class="alert alert-info">
+        <strong>No te pedimos documento.</strong> Al crear la cuenta el sistema te asigna un
+        identificador interno. Si hace falta, la CACE puede pedirte identificación antes de emitir
+        un certificado oficial.
+      </div>
+
+      <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+        <div class="row">
+          <div class="col">
+            <div class="form-field">
+              <label for="nombres">Nombres</label>
+              <input id="nombres" type="text" formControlName="nombres" autocomplete="given-name" />
+              <p class="field-hint">Solo letras, sin números ni símbolos</p>
+              @if (mensajeDe('nombres'); as msg) {
+                <p class="field-error">{{ msg }}</p>
+              }
+            </div>
+          </div>
+          <div class="col">
+            <div class="form-field">
+              <label for="apellidoPaterno">Apellido paterno</label>
+              <input
+                id="apellidoPaterno"
+                type="text"
+                formControlName="apellidoPaterno"
+                autocomplete="family-name"
+              />
+              @if (mensajeDe('apellidoPaterno'); as msg) {
+                <p class="field-error">{{ msg }}</p>
+              }
+            </div>
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="col">
+            <div class="form-field">
+              <label for="apellidoMaterno">Apellido materno</label>
+              <input
+                id="apellidoMaterno"
+                type="text"
+                formControlName="apellidoMaterno"
+                autocomplete="family-name"
+              />
+              @if (mensajeDe('apellidoMaterno'); as msg) {
+                <p class="field-error">{{ msg }}</p>
+              }
+            </div>
+          </div>
+          <div class="col">
+            <div class="form-field">
+              <label for="correo">Correo electrónico</label>
+              <input
+                id="correo"
+                type="email"
+                formControlName="correo"
+                autocomplete="email"
+                placeholder="tu@correo.com"
+              />
+              <p class="field-hint">Te enviaremos un enlace para confirmar la cuenta</p>
+              @if (mensajeDe('correo'); as msg) {
+                <p class="field-error">{{ msg }}</p>
+              }
+            </div>
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="col">
+            <div class="form-field">
+              <label for="paisCodigo">País</label>
+              <select id="paisCodigo" formControlName="paisCodigo">
+                <option value="">Elige tu país</option>
+                @for (pais of paises; track pais.codigo) {
+                  <option [value]="pais.codigo">{{ pais.nombre }}</option>
+                }
+              </select>
+              @if (mensajeDe('paisCodigo'); as msg) {
+                <p class="field-error">{{ msg }}</p>
+              }
+            </div>
+          </div>
+          <div class="col">
+            <div class="form-field">
+              <label for="gradoAcademico">Grado académico</label>
+              <select id="gradoAcademico" formControlName="gradoAcademico">
+                <option value="">Elige tu grado</option>
+                @for (grado of grados; track grado) {
+                  <option [value]="grado">{{ grado }}</option>
+                }
+              </select>
+              @if (mensajeDe('gradoAcademico'); as msg) {
+                <p class="field-error">{{ msg }}</p>
+              }
+            </div>
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="col">
+            <div class="form-field">
+              <label for="materiaPrincipal">Materia o área principal</label>
+              <input
+                id="materiaPrincipal"
+                type="text"
+                formControlName="materiaPrincipal"
+                placeholder="Por ejemplo: Matemáticas"
+              />
+              <p class="field-hint">Con esta materia se nombra tu primera clase</p>
+              @if (mensajeDe('materiaPrincipal'); as msg) {
+                <p class="field-error">{{ msg }}</p>
+              }
+            </div>
+          </div>
+          <div class="col">
+            <div class="form-field">
+              <label for="especialidad">Especialidad</label>
+              <input
+                id="especialidad"
+                type="text"
+                formControlName="especialidad"
+                placeholder="Por ejemplo: Didáctica de las ciencias"
+              />
+              @if (mensajeDe('especialidad'); as msg) {
+                <p class="field-error">{{ msg }}</p>
+              }
+            </div>
+          </div>
+        </div>
+
+        <div class="form-field">
+          <label for="presentacion">Presentación breve (opcional)</label>
+          <textarea
+            id="presentacion"
+            rows="3"
+            formControlName="presentacion"
+            [attr.maxlength]="presentacionMaxima"
+            placeholder="Cuenta en dos líneas qué haces, para que el otro docente sepa con quién va a dar la clase."
+          ></textarea>
+          <p class="field-hint">Máximo {{ presentacionMaxima }} caracteres</p>
+          @if (mensajeDe('presentacion'); as msg) {
+            <p class="field-error">{{ msg }}</p>
+          }
+        </div>
+
+        <div class="form-field">
+          <label for="password">Contraseña</label>
+          <div class="password-field">
+            <input
+              id="password"
+              [type]="mostrarPassword() ? 'text' : 'password'"
+              formControlName="password"
+              autocomplete="new-password"
+            />
+            <button
+              type="button"
+              class="password-toggle"
+              (click)="mostrarPassword.set(!mostrarPassword())"
+              [attr.aria-label]="mostrarPassword() ? 'Ocultar contraseña' : 'Mostrar contraseña'"
+            >
+              {{ mostrarPassword() ? 'Ocultar' : 'Ver' }}
+            </button>
+          </div>
+          <p class="field-hint">Mínimo 12 caracteres; no uses tu correo ni una contraseña común</p>
+          @if (mensajeDe('password'); as msg) {
+            <p class="field-error">{{ msg }}</p>
+          }
+        </div>
+
+        <div class="legal-check">
+          <label>
+            <input type="checkbox" formControlName="aceptaAviso" />
+            Acepto el <a routerLink="/privacidad">aviso de privacidad y los términos</a>
+          </label>
+          @if (form.controls.aceptaAviso.touched && form.controls.aceptaAviso.invalid) {
+            <p class="field-error">Necesitamos tu aceptación para crear la cuenta.</p>
+          }
+        </div>
+
+        @if (error()) {
+          <div class="alert alert-error" role="alert">{{ error() }}</div>
+        }
+
+        <button type="submit" class="btn btn-primary" [disabled]="loading()">
+          @if (loading()) {
+            <span class="spinner" aria-hidden="true"></span>
+          }
+          {{ loading() ? 'Creando la cuenta…' : 'Crear mi cuenta' }}
+        </button>
+      </form>
+
+      <p class="auth-alt">
+        ¿Ya tienes cuenta? <a routerLink="/login">Inicia sesión</a>
+      </p>
+
+      <p class="legal-foot">
+        <a routerLink="/privacidad">Aviso de privacidad y términos</a>
+      </p>
+    </section>
+  </main>
+</div>
