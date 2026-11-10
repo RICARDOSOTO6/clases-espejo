@@ -1,6 +1,7 @@
 # Fase 1 · Docente solitario, clase con dos docentes y certificados
 
-**Estado:** especificación funcional y técnica  
+**Estado:** especificación funcional y técnica — **implementada en código** (ver
+[notas de implementación](#notas-de-implementación-2026-11-10) al final)  
 **Depende de:** Fase 0 cerrada  
 **Alcance:** primera versión funcional de la ruta de docente sin institución  
 **Fuera de alcance:** anuncios, publicación pública de clases, más de dos docentes, cuentas de estudiantes y eliminación del agente
@@ -585,3 +586,105 @@ Antes de entregar a los docentes:
 - revisar que no se pueda acceder a clases ajenas;
 - probar el flujo en móvil y escritorio;
 - tener respaldo de base y plan de reversión.
+
+## Notas de implementación (2026-11-10)
+
+Lo que sigue no cambia la especificación: dice **cómo** quedó implementada y
+dónde se apartó de lo propuesto, con el motivo. Se escribió al terminar la
+verificación descrita al final.
+
+### Qué se construyó
+
+- **Backend**: dos módulos nuevos, `docente-solitario` (registro público, perfil
+  y clases propias) e `invitaciones-clase` (resumen, aceptar y rechazar). La
+  creación formal de la clase reutiliza el flujo actual: solicitud ya aprobada,
+  proyecto, dos `ProyectoDocente`, dos `ProyectoParticipante` y las sesiones.
+- **Frontend**: cinco pantallas — registro (`/docente-solitario/registro`),
+  invitación (`/unirse/:token`), panel (`/panel/docente-solitario`), borrador y
+  detalle de clase (`/clases/nueva` y `/clases/:id`). El acceso enlaza al
+  registro de docente independiente y el panel tiene su propio menú
+  (`DOCENTE_SOLITARIO` en el esqueleto).
+- **Base**: migraciones `20261110200621_docente_solitario_invitacion_clase` y
+  `20261110203103_nivel_educativo_e_indice_docente`.
+
+### Decisiones de implementación
+
+- **Una sola tabla para el borrador y la invitación** (`INVITACION_CLASE`), como
+  proponía la especificación. Para que el borrador exista antes de publicarse,
+  `token_hash` es **anulable** y el estado incluye `BORRADOR` (además de
+  `ACTIVA`, `USADA`, `REVOCADA`, `VENCIDA` y `CANCELADA`). El estado `VENCIDA`
+  se calcula al leer y no se escribe en cada visita, para no ensuciar la
+  auditoría.
+- **`Usuario.dni`**: el docente sin institución recibe un identificador interno
+  `SOLO-<hex>` con `tipoDocumento = IDENTIFICADOR_INTERNO`. El perfil lo
+  devuelve con un aviso explícito de que no es un documento.
+- **Datos nuevos en el modelo**: `Institucion.esTemporal`,
+  `Docente.materiaPrincipal`, `Docente.presentacion` y
+  `Sesion.duracionMinutos` (por defecto 60, que es lo que el calendario `.ics`
+  asumía antes). El `.ics` usa ahora la duración real de cada sesión.
+- **Publicar de nuevo**: después de revocar (o cuando el enlace venció) el
+  creador puede publicar otra vez; se genera un token nuevo y el anterior deja
+  de valer. El token en claro no se puede volver a consultar nunca.
+- **Rechazar no quema el enlace**: se responde con un acuse y la invitación
+  sigue activa, para que el creador pueda compartirla con otra persona.
+- **Límite de intentos propio para las invitaciones** (30 por minuto y por IP,
+  frente a los 10 del acceso): un enlace se abre varias veces y en una
+  institución muchas personas comparten dirección.
+- **Certificado**: las instituciones técnicas no se imprimen; en su lugar va
+  **un solo sello de la CACE** con la etiqueta «Docente independiente» (si los
+  dos docentes son independientes, hay un único aval, no dos). El logo que se
+  usa es el **vigente de la CACE** (`/cace-logo/…`, que el PDF ya sabe
+  incrustar) y, si la presidencia no ha subido ninguno, el que tenga guardado la
+  institución técnica. El nombre de la institución técnica (que lleva el nombre
+  de la persona) no se imprime en ningún certificado, correo ni calendario.
+- **Correo**: la confirmación de cuenta avisa de que es un docente independiente;
+  al aceptar una invitación se avisa a los dos docentes. Los envíos siguen
+  siendo directos (no pasan por la cola `ENVIO_CORREO`, que es para certificados
+  y calendario).
+
+### Dónde no se cumplió la letra de la especificación
+
+- **«Se muestran los nombres de ambos docentes» en el certificado (§12)**: no se
+  hace. El diseño del certificado vive **fuera** de la aplicación y la app solo
+  estampa cuatro datos (nombre del alumno, folio, franja de participantes y QR).
+  La franja imprime logos y el nombre de la institución, no de los docentes. Se
+  cumple el criterio verificable —**el sello es la CACE y no una institución
+  inventada**—, pero poner los dos nombres exigiría un campo nuevo en la
+  plantilla y un diseño nuevo; queda como deuda para cuando se rehaga el diseño.
+- **«Tablón de anuncios», «búsqueda de pares», «más de dos docentes»**: fuera de
+  alcance, como pedía la especificación.
+
+### Lo que quedó sin verificar
+
+- **El correo de verdad**: no hay SMTP en el entorno de pruebas (el servidor de
+  verificación apunta a un puerto muerto), así que se comprobó lo que sí se
+  puede: que la cuenta nace con `correoVerificado = false`, que el login
+  responde 403 hasta confirmar y que el enlace de confirmación (con su token)
+  pone la cuenta en `true`. Revisar un buzón real sigue pendiente.
+- **El sello de la CACE en el PDF**: `backend/uploads/cace` está vacío, así que
+  hoy el certificado caería en la bandera del país. Falta que la presidencia
+  suba el logo desde *Personalización* y emitir un certificado de prueba.
+- **Pantallas en móvil**: se midió en escritorio (1366×900, sin desbordes
+  horizontales). Falta la pasada en móvil.
+- **Fallo de auditoría de la CACE**: la institución técnica aparece marcada
+  (`esTemporal`) en `GET /cace/instituciones`, pero **la pantalla** de la CACE
+  todavía no pinta la etiqueta de «temporal»: el dato está, la etiqueta visual no.
+- **`/agente` y `/institucion`**: no existen como rutas propias en esta versión
+  (el panel institucional se sirve en `/panel`); un docente sin institución no
+  las alcanza porque no tiene rol de agente, y su ruta no las enlaza.
+
+### Verificación hecha
+
+- `backend`: `tsc --noEmit`, `nest build`, `npm run lint:ci` y 76 pruebas
+  unitarias en verde (18 suites).
+- `frontend`: `tsc`, `ngc` (plantillas), `eslint --max-warnings=0` y `ng build`.
+- **e2e completas** contra `clasesconjuntasbd_test`: 26 suites y 190 pruebas en
+  verde, incluida toda la ruta institucional (regresión).
+- **API real en el puerto 3001** con dos cuentas nuevas: **79 comprobaciones,
+  79 correctas**, sobre registro, confirmación, perfil, borrador, publicación,
+  enlace revocado/vencido/usado/cancelado, aceptación, creación formal de la
+  clase (solicitud aprobada, 2 docentes, 2 participantes, 2 sesiones) y los 403
+  de docente institucional y de agente.
+- **Navegador** (Chrome con el protocolo de DevTools): registro, invitación sin
+  sesión, invitación con sesión, panel y borrador de clase, sin errores de
+  consola ni desbordes horizontales.
