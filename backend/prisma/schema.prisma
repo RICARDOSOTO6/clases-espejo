@@ -20,6 +20,12 @@ model Institucion {
   direccion              String                        @default("") @map("direccion")
   activa                 Boolean
   registroCompleto       Boolean                       @default(false) @map("registro_completo")
+  /// Institución **técnica temporal**: la que hay detrás de un docente sin
+  /// institución (ruta del docente solitario). Cumple los requisitos del modelo
+  /// (el docente necesita una institución), pero no es una institución real: no
+  /// se muestra en ningún catálogo, nadie puede elegirla como destino y en los
+  /// certificados se sustituye por el sello de la CACE.
+  esTemporal             Boolean                       @default(false) @map("es_temporal")
   /// Estado ante la CACE: PENDIENTE, APROBADA, RECHAZADA o VETADA. Las
   /// instituciones que ya existian quedan APROBADAS para no dejarlas fuera.
   estadoCace             String                        @default("APROBADA") @map("estado_cace")
@@ -107,6 +113,7 @@ model Usuario {
   secretariaInstitucion         SecretariaInstitucion?
   invitacionesSecretariaCreadas InvitacionSecretaria[]        @relation("InvitacionSecretariaCreada")
   invitacionesAgenteCreadas     InvitacionAgente[]            @relation("InvitacionAgenteCreada")
+  invitacionesClaseCreadas      InvitacionClase[]             @relation("InvitacionClaseCreador")
   listasAlumnos                 ListaAlumnos[]
   institucionesRevisadas        Institucion[]                 @relation("InstitucionRevisada")
   agentesConfirmados            AgenteInternacionalizacion[]  @relation("AgenteConfirmado")
@@ -173,6 +180,63 @@ model InvitacionAgente {
   @@map("INVITACION_AGENTE")
 }
 
+/// Borrador de clase espejo de la ruta del docente sin institución, y a la vez
+/// la **invitación privada** con la que el docente busca pareja.
+///
+/// Es una sola tabla porque el borrador y su invitación son el mismo objeto: el
+/// docente crea el borrador (estado `BORRADOR`, sin token), lo publica (se le
+/// genera el token y pasa a `ACTIVA`) y, cuando otro docente la acepta, la fila
+/// guarda el proyecto formal ya creado y queda `USADA`.
+///
+/// El token **no se guarda en claro**: se guarda su hash SHA-256. La URL con el
+/// token en claro se devuelve una sola vez, al publicar.
+model InvitacionClase {
+  id                 Int       @id @default(autoincrement())
+  creadorUsuarioId   Int       @map("creador_usuario_id")
+  docenteCreadorId   Int       @map("docente_creador_id")
+  /// Hash del token de la URL privada. Nulo mientras es un borrador.
+  tokenHash          String?   @unique @map("token_hash")
+  /// BORRADOR, ACTIVA, USADA, REVOCADA, VENCIDA o CANCELADA.
+  estado             String    @default("BORRADOR")
+  expiraEn           DateTime? @map("expira_en")
+  usadaEn            DateTime? @map("usada_en")
+  revocadaEn         DateTime? @map("revocada_en")
+  /// Quién aceptó la invitación (el segundo docente).
+  invitadoUsuarioId  Int?      @map("invitado_usuario_id")
+  // --- Ficha de la clase en borrador ---
+  titulo             String
+  materia            String
+  objetivo           String
+  pais               String    @default("")
+  nivelEducativo     String    @default("") @map("nivel_educativo")
+  fechaInicio        DateTime  @map("fecha_inicio") @db.Date
+  fechaFin           DateTime  @map("fecha_fin") @db.Date
+  enlaceVirtual      String    @default("") @map("enlace_virtual")
+  requisitos         String    @default("")
+  alumnosAproximados Int       @default(0) @map("alumnos_aproximados")
+  /// Zona horaria del navegador que creó el borrador. Las horas se guardan como
+  /// instante (UTC); esto solo sirve para mostrar el borrador tal como se armó.
+  zonaHoraria        String    @default("") @map("zona_horaria")
+  /// Sesiones del borrador: [{ titulo, fechaHora (ISO), duracionMinutos,
+  /// enlaceVirtual, estado }].
+  sesionesJson       Json      @map("sesiones_json")
+  // --- Materia y asignación reutilizadas al crear la clase formal ---
+  materiaCreadorId   Int?      @map("materia_creador_id")
+  asignacionCreadorId Int?     @map("asignacion_creador_id")
+  // --- Resultado de la aceptación ---
+  solicitudId        Int?      @map("solicitud_id")
+  proyectoId         Int?      @map("proyecto_id")
+  creadoEn           DateTime  @default(now()) @map("creado_en")
+  actualizadoEn      DateTime  @default(now()) @updatedAt @map("actualizado_en")
+  creador            Usuario   @relation("InvitacionClaseCreador", fields: [creadorUsuarioId], references: [id])
+  docenteCreador     Docente   @relation("InvitacionClaseDocente", fields: [docenteCreadorId], references: [id])
+
+  @@index([creadorUsuarioId, estado])
+  @@index([docenteCreadorId])
+  @@index([estado, expiraEn])
+  @@map("INVITACION_CLASE")
+}
+
 /// Una secretaría por institución. No es un agente: no hereda sus permisos.
 model SecretariaInstitucion {
   id            Int         @id @default(autoincrement())
@@ -217,10 +281,17 @@ model Docente {
   usuarioId      Int                  @unique @map("usuario_id")
   gradoAcademico String               @map("grado_academico")
   especialidad   String
+  /// Materia o área principal que declara el docente. La ruta del docente sin
+  /// institución la guarda en el perfil y con ella nombra su primera materia.
+  materiaPrincipal String             @default("") @map("materia_principal")
+  /// Presentación breve para quien llega por una invitación (máximo 500
+  /// caracteres; el límite lo valida el DTO, aquí solo se guarda).
+  presentacion   String               @default("")
   usuario        Usuario              @relation(fields: [usuarioId], references: [id])
   creadoEn       DateTime             @default(now()) @map("creado_en")
   actualizadoEn  DateTime             @default(now()) @updatedAt @map("actualizado_en")
   instituciones  DocenteInstitucion[]
+  invitacionesClase InvitacionClase[] @relation("InvitacionClaseDocente")
 
   @@map("DOCENTE")
 }
@@ -240,6 +311,7 @@ model DocenteInstitucion {
 
   @@unique([docenteId, institucionId], map: "docente_institucion_unico")
   @@index([institucionId])
+  @@index([docenteId])
   @@map("DOCENTE_INSTITUCION")
 }
 
@@ -524,6 +596,9 @@ model Sesion {
   proyectoId    Int                   @map("proyecto_id")
   titulo        String
   fechaHora     DateTime              @map("fecha_hora")
+  /// Duración en minutos. Las sesiones que ya existían quedan en 60, que es lo
+  /// que asumía el calendario `.ics` antes de que la columna existiera.
+  duracionMinutos Int                 @default(60) @map("duracion_minutos")
   enlaceVirtual String                @map("enlace_virtual")
   estado        String
   evidencias    Evidencia[]

@@ -108,6 +108,9 @@ export class InstitucionesCaceService {
         archivadaPorUsuarioId: true,
         motivoArchivo: true,
         logoUrl: true,
+        // La CACE ve las instituciones técnicas de los docentes sin institución,
+        // marcadas como tales, para poder auditarlas.
+        esTemporal: true,
         creadoEn: true,
         revisadaEn: true,
         revisadaPor: {

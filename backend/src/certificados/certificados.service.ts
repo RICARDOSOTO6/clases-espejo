@@ -18,6 +18,7 @@ import { basename, join } from 'path';
 import JSZip from 'jszip';
 import { PrismaService } from '../prisma/prisma.service';
 import { ESTADO_PROYECTO_FINALIZADO } from '../common/estados';
+import { ETIQUETA_DOCENTE_INDEPENDIENTE } from '../common/docente-solitario';
 import { contenidoCertificadoAlumno } from '../mail/contenido-correo';
 import { CorreoEncolado, EnviosCorreoService } from '../envios/envios.service';
 import { CAMPOS_POR_DEFECTO, normalizarCampos } from './campos-certificado';
@@ -656,11 +657,17 @@ export class CertificadosService {
             asignacionOrigen: {
               select: {
                 docenteInstitucion: {
-                  select: { institucion: { select: { nombre: true } } },
+                  select: {
+                    institucion: {
+                      select: { nombre: true, esTemporal: true },
+                    },
+                  },
                 },
               },
             },
-            institucionDestino: { select: { nombre: true } },
+            institucionDestino: {
+              select: { nombre: true, esTemporal: true },
+            },
           },
         },
         participantes: {
@@ -668,18 +675,30 @@ export class CertificadosService {
             rol: { in: ['ORIGEN', 'DESTINO', 'COLABORADORA'] },
             estado: { in: ['APROBADA', 'CONGELADA'] },
           },
-          select: { institucion: { select: { nombre: true } } },
+          select: {
+            institucion: { select: { nombre: true, esTemporal: true } },
+          },
           orderBy: { id: 'asc' },
         },
       },
     });
 
     const solicitud = proyecto?.solicitud;
-    const origen =
-      solicitud?.asignacionOrigen.docenteInstitucion.institucion.nombre ?? '';
-    const destino = solicitud?.institucionDestino.nombre ?? '';
+    // La institución técnica nunca se nombra como institución: en el correo al
+    // alumno se dice «Docente independiente», igual que en el certificado.
+    const nombreVisible = (institucion?: {
+      nombre: string;
+      esTemporal: boolean;
+    }) =>
+      institucion?.esTemporal
+        ? ETIQUETA_DOCENTE_INDEPENDIENTE
+        : (institucion?.nombre ?? '');
+    const origen = nombreVisible(
+      solicitud?.asignacionOrigen.docenteInstitucion.institucion,
+    );
+    const destino = nombreVisible(solicitud?.institucionDestino);
     const participantes =
-      proyecto?.participantes.map((p) => p.institucion.nombre) ?? [];
+      proyecto?.participantes.map((p) => nombreVisible(p.institucion)) ?? [];
     return {
       titulo: solicitud?.titulo ?? 'Clase espejo',
       instituciones: (participantes.length > 0
@@ -777,6 +796,71 @@ export class CertificadosService {
   // --- Piezas de la emisión ---
 
   /** Genera el PDF, lo archiva y guarda la fila del certificado. */
+  /**
+   * Las instituciones que se imprimen en el certificado.
+   *
+   * Las **instituciones técnicas** (las de un docente sin institución) no se
+   * imprimen nunca: en su lugar va **un solo sello de la CACE** con la etiqueta
+   * «Docente independiente». Da igual que las dos partes sean docentes sin
+   * institución: el certificado lleva un aval, no dos.
+   */
+  private institucionesDelCertificado(
+    participantes: {
+      rol: string;
+      institucion: {
+        nombre: string;
+        pais: string;
+        codigoPais: string;
+        logoUrl: string | null;
+        esTemporal: boolean;
+      };
+    }[],
+    logoCace: string | null,
+  ) {
+    // Lo que se imprime de cada participante. `esTemporal` es solo para decidir
+    // aquí: no se pasa al PDF.
+    const visible = (fila: {
+      nombre: string;
+      pais: string;
+      codigoPais: string;
+      logoUrl: string | null;
+      rol: string;
+    }) => ({
+      nombre: fila.nombre,
+      pais: fila.pais,
+      codigoPais: fila.codigoPais,
+      logoUrl: fila.logoUrl,
+      rol: fila.rol,
+    });
+
+    const plenas = participantes.map((participante) => ({
+      nombre: participante.institucion.nombre,
+      pais: participante.institucion.pais,
+      codigoPais: participante.institucion.codigoPais,
+      logoUrl: participante.institucion.logoUrl,
+      rol: participante.rol,
+      esTemporal: participante.institucion.esTemporal,
+    }));
+
+    const reales = plenas.filter((fila) => !fila.esTemporal);
+    const independientes = plenas.filter((fila) => fila.esTemporal);
+    if (independientes.length === 0) {
+      return plenas.map(visible);
+    }
+
+    const sello = {
+      nombre: ETIQUETA_DOCENTE_INDEPENDIENTE,
+      pais: independientes[0].pais,
+      codigoPais: independientes[0].codigoPais,
+      // El logo vigente de la CACE manda; si la presidencia todavía no ha
+      // subido uno, se usa el que tenga guardada la institución técnica.
+      logoUrl: logoCace ?? independientes[0].logoUrl,
+      rol: independientes[0].rol,
+    };
+
+    return [...reales.map(visible), sello];
+  }
+
   private async emitirUno(entrada: {
     alumno: { id: number; nombre: string; matricula: string };
     proyecto: Awaited<
@@ -790,15 +874,12 @@ export class CertificadosService {
     if (!proyecto) throw new NotFoundException('Esa clase espejo no existe.');
 
     const configuracion = await this.prisma.configuracionCace.findFirst({
-      select: { certificadosQrHabilitado: true },
+      select: { certificadosQrHabilitado: true, logoUrl: true },
     });
-    const instituciones = proyecto.participantes.map((participante) => ({
-      nombre: participante.institucion.nombre,
-      pais: participante.institucion.pais,
-      codigoPais: participante.institucion.codigoPais,
-      logoUrl: participante.institucion.logoUrl,
-      rol: participante.rol,
-    }));
+    const instituciones = this.institucionesDelCertificado(
+      proyecto.participantes,
+      configuracion?.logoUrl ?? null,
+    );
 
     const datos: DatosCertificado = {
       folio: '',
@@ -997,6 +1078,7 @@ export class CertificadosService {
                 pais: true,
                 codigoPais: true,
                 logoUrl: true,
+                esTemporal: true,
               },
             },
           },

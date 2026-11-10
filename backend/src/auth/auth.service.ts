@@ -830,12 +830,17 @@ export class AuthService {
    * Crea un token de confirmación de correo y lo manda. Devuelve si el correo
    * salió: un fallo no rompe el registro (la cuenta ya existe y el enlace se
    * puede pedir otra vez desde el acceso).
+   *
+   * Es público porque la ruta del **docente sin institución** también lo usa al
+   * registrarse: el enlace y su vigencia tienen que ser los mismos que en el
+   * alta institucional, y así no hay dos versiones del mismo correo.
    */
-  private async enviarVerificacionCorreo(
+  async enviarVerificacionCorreo(
     usuarioId: number,
     correo: string,
     peticion: Request | undefined,
     motivo: 'registro' | 'cambio',
+    opciones?: { docenteIndependiente?: boolean },
   ): Promise<boolean> {
     const token = generarTokenRecuperacion();
     const ahora = new Date();
@@ -859,7 +864,9 @@ export class AuthService {
       ? resolverUrlPublica(peticion)
       : (process.env.FRONTEND_URL ?? 'http://localhost:3000');
     try {
-      await this.mail.sendConfirmacionCorreo(correo, token, url, motivo);
+      await this.mail.sendConfirmacionCorreo(correo, token, url, motivo, {
+        docenteIndependiente: opciones?.docenteIndependiente === true,
+      });
       return true;
     } catch (error) {
       this.logger.warn(

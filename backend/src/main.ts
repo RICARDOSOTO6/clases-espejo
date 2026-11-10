@@ -27,6 +27,12 @@ const PREFIJOS_API_CONOCIDOS = [
   '/metricas',
   // Cola de correo (Fase 2): el progreso de un lote también es API.
   '/envios',
+  // Ruta del docente sin institución (Fase 1 del docente solitario): perfil,
+  // clases e invitaciones privadas. Son rutas de API **y** de pantalla
+  // (`/unirse/<token>` es una página), por eso hace falta lo mismo que con
+  // `/verificar`: sin esto, la llamada de la propia página recibiría el HTML.
+  '/docente-solitario',
+  '/invitaciones-clase',
   // La verificación pública de un certificado se llama igual que su página
   // (`/verificar/<folio>`), así que tiene que estar aquí: si no, la llamada de
   // la propia página recibiría el `index.html` en lugar del JSON. La navegación
@@ -41,7 +47,10 @@ const PREFIJOS_API_CONOCIDOS = [
  */
 function prefijosApi(app: NestExpressApplication): string[] {
   const express = app.getHttpAdapter().getInstance();
-  const capas: any[] = express?._router?.stack ?? [];
+  // Express 5 expone el router en `router`; las versiones anteriores, en
+  // `_router`. Sin esta segunda forma la lista de prefijos se quedaba solo con
+  // los conocidos y un módulo nuevo devolvía el `index.html` en lugar de JSON.
+  const capas: any[] = express?.router?.stack ?? express?._router?.stack ?? [];
   const prefijos = new Set<string>(PREFIJOS_API_CONOCIDOS);
   for (const capa of capas) {
     const ruta = capa?.route?.path;

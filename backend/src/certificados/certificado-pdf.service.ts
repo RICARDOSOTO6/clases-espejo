@@ -349,11 +349,21 @@ export class CertificadoPdfService {
       });
   }
 
-  /** Traduce `/logos/archivo.png` a la ruta local de la carpeta de logos. */
+  /**
+   * Traduce la URL de un logo a la ruta local del archivo.
+   *
+   * Hay dos carpetas y las dos valen: `/logos/...` es el logo de una institución
+   * y `/cace-logo/...` es el sello de la CACE, que es el que llevan los
+   * certificados de los docentes sin institución. `basename` evita que una ruta
+   * manipulada salga de su carpeta.
+   */
   private rutaLogo(logoUrl: string | null): string | null {
     if (!logoUrl) return null;
     const archivo = basename(logoUrl);
-    const ruta = join(process.cwd(), 'uploads', 'instituciones', archivo);
+    const esSelloCace = logoUrl.startsWith('/cace-logo/');
+    const ruta = esSelloCace
+      ? join(process.cwd(), 'uploads', 'cace', archivo)
+      : join(process.cwd(), 'uploads', 'instituciones', archivo);
     return existsSync(ruta) ? ruta : null;
   }
 

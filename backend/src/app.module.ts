@@ -21,6 +21,8 @@ import { CertificadosModule } from './certificados/certificados.module';
 import { EnviosModule } from './envios/envios.module';
 import { MetricasModule } from './metricas/metricas.module';
 import { MetricasMiddleware } from './metricas/metricas.middleware';
+import { DocenteSolitarioModule } from './docente-solitario/docente-solitario.module';
+import { InvitacionesClaseModule } from './invitaciones-clase/invitaciones-clase.module';
 
 @Module({
   imports: [
@@ -41,6 +43,9 @@ import { MetricasMiddleware } from './metricas/metricas.middleware';
     ProyectosModule,
     RecordatoriosModule,
     MetricasModule,
+    // Ruta del docente sin institución (Fase 1 del docente solitario).
+    DocenteSolitarioModule,
+    InvitacionesClaseModule,
   ],
   controllers: [AppController],
   providers: [AppService, MetricasMiddleware],

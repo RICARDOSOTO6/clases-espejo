@@ -142,31 +142,90 @@ export class MailService {
    * El mismo enlace sirve para las dos cosas; el servidor distingue si el correo
    * del token es el actual (verificación de la cuenta) o uno nuevo (cambio de
    * correo). Se avisa de que si no fue la persona, no pasa nada.
+   *
+   * `docenteIndependiente` añade el aviso de que la cuenta es de un docente sin
+   * institución: lo pide la ruta del docente solitario y así la persona sabe
+   * desde el primer correo con qué tipo de cuenta se está quedando.
    */
   async sendConfirmacionCorreo(
     to: string,
     token: string,
     urlPublica: string,
     motivo: 'registro' | 'cambio',
+    opciones?: { docenteIndependiente?: boolean },
   ): Promise<void> {
     const link = `${urlPublica}/confirmar-correo?token=${encodeURIComponent(token)}`;
     const esCambio = motivo === 'cambio';
+    const esIndependiente = opciones?.docenteIndependiente === true;
     const asunto = esCambio
       ? 'Confirma tu nuevo correo - Clases Espejo'
       : 'Confirma tu cuenta - Clases Espejo';
     const intro = esCambio
       ? 'Recibimos una solicitud para cambiar el correo de tu cuenta en <strong>Clases Espejo</strong>.'
       : 'Gracias por registrarte en <strong>Clases Espejo</strong>.';
+    const introTexto = esCambio
+      ? 'Recibimos una solicitud para cambiar el correo de tu cuenta en Clases Espejo.'
+      : 'Gracias por registrarte en Clases Espejo.';
+    const nota = esIndependiente
+      ? ' Tu cuenta es la de un <strong>docente independiente</strong> (sin institución): no necesitas que nadie la apruebe, y los certificados que emitas llevan el sello de la CACE.'
+      : '';
+    const notaTexto = esIndependiente
+      ? ' Tu cuenta es la de un docente independiente (sin institución): no necesitas que nadie la apruebe, y los certificados que emitas llevan el sello de la CACE.'
+      : '';
 
     await this.transporter.sendMail({
       from: process.env.MAIL_FROM ?? 'no-reply@clasesespejo.local',
       to,
       subject: asunto,
-      text: `${intro} Confirma el correo con este enlace: ${link}\nEl enlace caduca en 48 horas. Si no lo pediste, puedes ignorarlo.`,
+      text: `${introTexto}${notaTexto} Confirma el correo con este enlace: ${link}\nEl enlace caduca en 48 horas. Si no lo pediste, puedes ignorarlo.`,
       html: `
-        <p>${intro}</p>
+        <p>${intro}</p>${nota ? `\n        <p>${nota.trim()}</p>` : ''}
         <p><a href="${link}">Confirmar el correo</a></p>
         <p>El enlace caduca en 48 horas. Si no lo pediste, puedes ignorar este correo.</p>
+      `,
+    });
+  }
+
+  /**
+   * Aviso al **creador** de una clase de que otro docente aceptó su invitación.
+   * La clase espejo ya existe cuando sale este correo.
+   */
+  async sendClaseAceptadaAlCreador(
+    to: string,
+    datos: {
+      nombreInvitado: string;
+      titulo: string;
+      proyectoId: number;
+      urlPublica: string;
+    },
+  ): Promise<void> {
+    const enlace = `${datos.urlPublica}/proyectos/${datos.proyectoId}`;
+    await this.transporter.sendMail({
+      from: process.env.MAIL_FROM ?? 'no-reply@clasesespejo.local',
+      to,
+      subject: `${datos.nombreInvitado} aceptó tu clase - Clases Espejo`,
+      text: `${datos.nombreInvitado} aceptó tu invitación y ya forma parte de «${datos.titulo}». La clase espejo está creada: entra a ${enlace} para revisar las sesiones y subir tu lista de alumnos.`,
+      html: `
+        <p><strong>${datos.nombreInvitado}</strong> aceptó tu invitación y ya forma parte de «${datos.titulo}».</p>
+        <p>La clase espejo está creada. Entra en <a href="${enlace}">la clase</a> para revisar las sesiones y subir tu lista de alumnos.</p>
+      `,
+    });
+  }
+
+  /** Aviso al **invitado** de que ya forma parte de la clase. */
+  async sendClaseAceptadaAlInvitado(
+    to: string,
+    datos: { titulo: string; proyectoId: number; urlPublica: string },
+  ): Promise<void> {
+    const enlace = `${datos.urlPublica}/proyectos/${datos.proyectoId}`;
+    await this.transporter.sendMail({
+      from: process.env.MAIL_FROM ?? 'no-reply@clasesespejo.local',
+      to,
+      subject: `Ya formas parte de «${datos.titulo}» - Clases Espejo`,
+      text: `Ya formas parte de la clase espejo «${datos.titulo}». Entra a ${enlace} para revisar las sesiones y subir tu lista de alumnos.`,
+      html: `
+        <p>Ya formas parte de la clase espejo <strong>«${datos.titulo}»</strong>.</p>
+        <p>Entra en <a href="${enlace}">la clase</a> para revisar las sesiones y subir tu lista de alumnos.</p>
       `,
     });
   }

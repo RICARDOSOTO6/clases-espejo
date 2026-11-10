@@ -30,6 +30,9 @@ export class InstitucionesService {
         activa: true,
         registroCompleto: true,
         estadoCace: ESTADO_CACE_APROBADA,
+        // La institución técnica de un docente sin institución no es un destino
+        // posible: no se ofrece a nadie.
+        esTemporal: false,
         id: { notIn: propias },
       },
       select: {
@@ -62,14 +65,19 @@ export class InstitucionesService {
   async directorio(texto?: string) {
     const q = (texto ?? '').trim();
     return this.prisma.institucion.findMany({
-      where: q
-        ? {
-            OR: [
-              { nombre: { contains: q, mode: 'insensitive' } },
-              { pais: { contains: q, mode: 'insensitive' } },
-            ],
-          }
-        : undefined,
+      where: {
+        // Las instituciones técnicas (docente sin institución) no son
+        // instituciones reales: nadie se registra «dentro» de ellas.
+        esTemporal: false,
+        ...(q
+          ? {
+              OR: [
+                { nombre: { contains: q, mode: 'insensitive' } },
+                { pais: { contains: q, mode: 'insensitive' } },
+              ],
+            }
+          : {}),
+      },
       select: {
         id: true,
         nombre: true,

@@ -18,12 +18,12 @@ import { nombreCompleto } from '../common/nombre-completo';
  * - El `UID` es estable (`sesion-<id>@clasesconjuntas`). Volver a descargar el
  *   archivo y abrirlo **actualiza** el mismo evento en lugar de duplicarlo.
  *
- * El modelo `Sesion` no guarda hora de fin, así que se asume una duración de
- * clase (`MINUTOS_SESION`): sin `DTEND` la mayoría de calendarios inventan una
- * duración peor.
+ * La duración de cada evento es la de su sesión (`duracionMinutos`); las
+ * sesiones anteriores a esa columna siguen a 60 minutos. Sin `DTEND` la mayoría
+ * de calendarios inventan una duración peor.
  */
 
-/** Duración asumida de una sesión, en minutos (el modelo no tiene hora de fin). */
+/** Duración de respaldo, en minutos, para sesiones anteriores a la columna. */
 const MINUTOS_SESION = 60;
 
 /** Dominio de los `UID`: los identificadores solo tienen que ser únicos y estables. */
@@ -48,10 +48,10 @@ export interface ProyectoCalendario {
   solicitud: {
     titulo: string;
     objetivo?: string | null;
-    institucionDestino: { nombre: string; pais: string };
+    institucionDestino: InstitucionCalendario;
     asignacionOrigen: {
       docenteInstitucion: {
-        institucion: { nombre: string; pais: string };
+        institucion: InstitucionCalendario;
         docente?: { usuario: UsuarioCalendario } | null;
       };
     };
@@ -60,12 +60,23 @@ export interface ProyectoCalendario {
     rol?: string | null;
     asignacionDocente: {
       docenteInstitucion: {
-        institucion: { nombre: string; pais: string };
+        institucion: InstitucionCalendario;
         docente?: { usuario: UsuarioCalendario } | null;
       };
     };
   }[];
   sesiones?: SesionCalendario[];
+}
+
+/**
+ * Una institución del calendario. `esTemporal` marca la institución técnica de
+ * un docente sin institución: no se nombra (se dice «Docente independiente»),
+ * porque no es una institución de verdad.
+ */
+interface InstitucionCalendario {
+  nombre: string;
+  pais: string;
+  esTemporal?: boolean;
 }
 
 interface UsuarioCalendario {
@@ -78,6 +89,8 @@ export interface SesionCalendario {
   id: number;
   titulo: string;
   fechaHora: Date;
+  /** Duración en minutos (opcional: las sesiones antiguas no la tenían). */
+  duracionMinutos?: number;
   enlaceVirtual: string | null;
   estado: string;
   actualizadoEn: Date;
@@ -197,7 +210,13 @@ export class CalendarioIcsService {
     sesion: SesionCalendario,
   ): string[] {
     const inicio = new Date(sesion.fechaHora);
-    const fin = new Date(inicio.getTime() + MINUTOS_SESION * 60 * 1000);
+    // La duración es la de la sesión; 60 minutos si la fila es de antes de que
+    // la columna existiera.
+    const minutos =
+      Number.isFinite(sesion.duracionMinutos) && sesion.duracionMinutos! > 0
+        ? sesion.duracionMinutos!
+        : MINUTOS_SESION;
+    const fin = new Date(inicio.getTime() + minutos * 60 * 1000);
     // El sello y la secuencia salen del `actualizadoEn` de la sesión: así el
     // archivo es reproducible (dos descargas seguidas dan lo mismo) y la
     // secuencia sube sola cuando la sesión cambia, que es lo que hace que los
@@ -277,8 +296,19 @@ export class CalendarioIcsService {
 
     return [origen, destino]
       .filter(Boolean)
-      .map((i) => `${i.nombre} (${i.pais})`)
+      .map((i) => `${this.nombreDeInstitucion(i)} (${i.pais})`)
       .join(' · ');
+  }
+
+  /**
+   * El nombre que se puede imprimir de una institución: el de verdad o, si es
+   * la institución técnica de un docente sin institución, la etiqueta de
+   * docente independiente (su nombre interno lleva el nombre de la persona).
+   */
+  private nombreDeInstitucion(institucion: InstitucionCalendario): string {
+    return institucion.esTemporal
+      ? 'Docente independiente'
+      : institucion.nombre;
   }
 
   /** Las dos instituciones y los docentes de la clase espejo. */
@@ -294,7 +324,7 @@ export class CalendarioIcsService {
         const di = pd.asignacionDocente?.docenteInstitucion;
         const usuario = di?.docente?.usuario;
         if (!usuario) return '';
-        return `${nombreCompleto(usuario)} — ${di.institucion.nombre} (${di.institucion.pais})`;
+        return `${nombreCompleto(usuario)} — ${this.nombreDeInstitucion(di.institucion)} (${di.institucion.pais})`;
       })
       .filter(Boolean)
       .join(' · ');
