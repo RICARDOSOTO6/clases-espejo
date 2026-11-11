@@ -22,6 +22,19 @@ export const FONDOS_CERTIFICADO_DIR = join(
 );
 
 /**
+ * Sello de la CACE que se usa cuando la presidencia todavía no ha subido uno
+ * desde Personalización. Vive en `assets` para que el certificado nunca caiga
+ * en una bandera por falta de configuración.
+ */
+export const LOGO_CACE_POR_DEFECTO = '/cace-logo/logo-cace.png';
+export const LOGO_CACE_POR_DEFECTO_ARCHIVO = join(
+  process.cwd(),
+  'assets',
+  'cace',
+  'logo-cace.png',
+);
+
+/**
  * La dirección pública de la aplicación, que es la base del enlace del QR:
  * `{URL_PUBLICA}/verificar/{folio}`.
  *

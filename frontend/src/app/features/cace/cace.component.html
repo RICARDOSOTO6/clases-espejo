@@ -320,6 +320,9 @@
                       <span [class]="claseEstado(institucion.estadoCace)">
                         {{ etiquetaEstado(institucion.estadoCace) }}
                       </span>
+                      @if (institucion.esTemporal) {
+                        <span class="estado temporal">Docente independiente</span>
+                      }
                     </div>
 
                     <p class="text-sm muted">
@@ -1540,8 +1543,7 @@
                 </label>
                 <p class="text-sm muted">
                   Déjalo apagado hasta recibir la autorización. Mientras esté apagado, el
-                  certificado se verifica con el folio impreso. Los PDF ya emitidos no se
-                  modifican.
+                  certificado se verifica con el folio impreso. Los PDF ya emitidos no se modifican.
                 </p>
               </div>
 

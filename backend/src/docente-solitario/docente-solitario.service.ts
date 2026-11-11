@@ -42,6 +42,7 @@ import {
   type SesionBorrador,
 } from '../common/docente-solitario';
 import { RegistroDocenteSolitarioDto } from './dto/registro-docente-solitario.dto';
+import { LOGO_CACE_POR_DEFECTO } from '../certificados/rutas-certificado';
 import { ActualizarPerfilSolitarioDto } from './dto/perfil-solitario.dto';
 import {
   ActualizarClaseSolitariaDto,
@@ -890,12 +891,12 @@ export class DocenteSolitarioService {
     return fecha.toISOString().slice(0, 10);
   }
 
-  /** El logo vigente de la CACE, si la presidencia ya subió uno. */
-  private async logoDeLaCace(): Promise<string | null> {
+  /** El logo vigente de la CACE; si no hay uno configurado, usa el sello local. */
+  private async logoDeLaCace(): Promise<string> {
     const configuracion = await this.prisma.configuracionCace.findFirst({
       select: { logoUrl: true },
     });
-    return configuracion?.logoUrl ?? null;
+    return configuracion?.logoUrl ?? LOGO_CACE_POR_DEFECTO;
   }
 
   private aVista(

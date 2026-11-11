@@ -39,6 +39,8 @@ export interface InstitucionCace {
   logoUrl: string | null;
   /** PENDIENTE, APROBADA, RECHAZADA, VETADA o ARCHIVADA. */
   estadoCace: string;
+  /** Institución técnica de un docente sin institución (no es un destino). */
+  esTemporal: boolean;
   /** Motivo del rechazo o del veto (vacío si no lo hay). */
   motivoCace: string;
   /** Baja con historial: cuándo y por qué quedó inoperable. */

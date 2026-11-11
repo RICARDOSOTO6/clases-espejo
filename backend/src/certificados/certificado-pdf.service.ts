@@ -16,6 +16,7 @@ import {
 } from './campos-certificado';
 import {
   FONDOS_CERTIFICADO_DIR,
+  LOGO_CACE_POR_DEFECTO_ARCHIVO,
   direccionVerificacion,
 } from './rutas-certificado';
 import { certificadoModoDemo } from './modo-demo';
@@ -364,7 +365,11 @@ export class CertificadoPdfService {
     const ruta = esSelloCace
       ? join(process.cwd(), 'uploads', 'cace', archivo)
       : join(process.cwd(), 'uploads', 'instituciones', archivo);
-    return existsSync(ruta) ? ruta : null;
+    if (existsSync(ruta)) return ruta;
+    if (esSelloCace && existsSync(LOGO_CACE_POR_DEFECTO_ARCHIVO)) {
+      return LOGO_CACE_POR_DEFECTO_ARCHIVO;
+    }
+    return null;
   }
 
   /** Bandera local por código ISO. El catálogo cubre los países de la CACE. */

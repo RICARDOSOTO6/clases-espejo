@@ -661,14 +661,13 @@ verificación descrita al final.
   puede: que la cuenta nace con `correoVerificado = false`, que el login
   responde 403 hasta confirmar y que el enlace de confirmación (con su token)
   pone la cuenta en `true`. Revisar un buzón real sigue pendiente.
-- **El sello de la CACE en el PDF**: `backend/uploads/cace` está vacío, así que
-  hoy el certificado caería en la bandera del país. Falta que la presidencia
-  suba el logo desde *Personalización* y emitir un certificado de prueba.
+- **El certificado de alumno de una clase solitaria**: la suite e2e crea una
+  lista directamente y emite un certificado con el sello CACE; no se probó el
+  importador de Excel/CSV ni la descarga desde el navegador.
 - **Pantallas en móvil**: se midió en escritorio (1366×900, sin desbordes
   horizontales). Falta la pasada en móvil.
-- **Fallo de auditoría de la CACE**: la institución técnica aparece marcada
-  (`esTemporal`) en `GET /cace/instituciones`, pero **la pantalla** de la CACE
-  todavía no pinta la etiqueta de «temporal»: el dato está, la etiqueta visual no.
+- **La etiqueta visual de la CACE**: se implementó y el frontend compila, pero
+  no se revisó visualmente en el navegador.
 - **`/agente` y `/institucion`**: no existen como rutas propias en esta versión
   (el panel institucional se sirve en `/panel`); un docente sin institución no
   las alcanza porque no tiene rol de agente, y su ruta no las enlaza.
@@ -678,13 +677,14 @@ verificación descrita al final.
 - `backend`: `tsc --noEmit`, `nest build`, `npm run lint:ci` y 76 pruebas
   unitarias en verde (18 suites).
 - `frontend`: `tsc`, `ngc` (plantillas), `eslint --max-warnings=0` y `ng build`.
-- **e2e completas** contra `clasesconjuntasbd_test`: 26 suites y 190 pruebas en
-  verde, incluida toda la ruta institucional (regresión).
-- **API real en el puerto 3001** con dos cuentas nuevas: **79 comprobaciones,
-  79 correctas**, sobre registro, confirmación, perfil, borrador, publicación,
-  enlace revocado/vencido/usado/cancelado, aceptación, creación formal de la
-  clase (solicitud aprobada, 2 docentes, 2 participantes, 2 sesiones) y los 403
-  de docente institucional y de agente.
-- **Navegador** (Chrome con el protocolo de DevTools): registro, invitación sin
-  sesión, invitación con sesión, panel y borrador de clase, sin errores de
-  consola ni desbordes horizontales.
+- **e2e completas** contra `clasesconjuntasbd_test`: **27 suites y 191 pruebas**
+  en verde, incluida la suite permanente `docente-solitario.e2e-spec.ts` y toda
+  la ruta institucional de regresión.
+- **Sello CACE**: PDF de prueba generado con `assets/cace/logo-cace.png` como
+  respaldo; el documento contiene una imagen y el texto «Docente independiente».
+- **Comprobación manual previa**: la documentación anterior registró 79
+  comprobaciones en el puerto 3001. No se repitieron allí por la restricción del
+  entorno; la verificación actual se hizo con la suite e2e en proceso y la base
+  `_test`.
+- **Navegador**: se documentó una revisión previa en Chrome, pero esta
+  finalización no repitió la pasada visual.

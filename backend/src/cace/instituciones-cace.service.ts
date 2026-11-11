@@ -599,6 +599,7 @@ export class InstitucionesCaceService {
       pais: string;
       logoUrl: string | null;
       estadoCace: string;
+      esTemporal: boolean;
       motivoCace: string;
       archivadaEn: Date | null;
       archivadaPorUsuarioId: number | null;
@@ -638,6 +639,7 @@ export class InstitucionesCaceService {
       pais: institucion.pais,
       logoUrl: institucion.logoUrl,
       estadoCace: institucion.estadoCace,
+      esTemporal: institucion.esTemporal,
       motivoCace: institucion.motivoCace,
       archivadaEn: institucion.archivadaEn,
       archivadaPorUsuarioId: institucion.archivadaPorUsuarioId,

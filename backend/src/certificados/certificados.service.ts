@@ -29,7 +29,11 @@ import {
 import { codigoVerificacion as codigoDeVerificacion } from './codigo-verificacion';
 import { folioConFirma } from './codigo-verificacion';
 import { PlantillasService } from './plantillas.service';
-import { CERTIFICADOS_DIR, direccionVerificacion } from './rutas-certificado';
+import {
+  CERTIFICADOS_DIR,
+  LOGO_CACE_POR_DEFECTO,
+  direccionVerificacion,
+} from './rutas-certificado';
 import { EmitirCertificadosDto } from './dto/emitir-certificados.dto';
 import { EnviarCertificadosDto } from './dto/enviar-certificado.dto';
 import { TOPE_EMISION_POR_CLASE, mensajeTopeEmision } from './limites';
@@ -878,7 +882,7 @@ export class CertificadosService {
     });
     const instituciones = this.institucionesDelCertificado(
       proyecto.participantes,
-      configuracion?.logoUrl ?? null,
+      configuracion?.logoUrl ?? LOGO_CACE_POR_DEFECTO,
     );
 
     const datos: DatosCertificado = {
