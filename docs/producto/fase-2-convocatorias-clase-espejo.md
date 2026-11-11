@@ -4,6 +4,10 @@
 **Depende de:** fase 1 del docente solitario terminada  
 **Objetivo:** que un docente o una institución publique una clase y encuentre a otro docente interesado sin depender de la CACE para emparejarlos.
 
+> **Trabajo paralelo:** esta fase puede avanzar al mismo tiempo que la fase 3
+> ([tablón de anuncios](fase-3-tablon-anuncios.md)) siguiendo las reglas de
+> propiedad y de integración de la sección 19.
+
 ## 1. Qué agrega esta fase
 
 La fase 1 permite crear una clase y compartir una URL privada con alguien que ya conoces.
@@ -382,3 +386,96 @@ La fase se entrega cuando pasan los criterios de aceptación, no cuando termina 
 - La institución es opcional para publicar.
 - No se exponen correos ni teléfonos.
 - La publicación se cierra al aceptar una postulación.
+
+## 19. Trabajo en paralelo con la fase 3
+
+La fase 3 es el tablón de anuncios de la CACE. Se puede desarrollar al mismo tiempo que la fase 2, pero **no se debe editar libremente el mismo archivo**.
+
+### Propiedad de cada fase
+
+| Zona | Fase 2 | Fase 3 |
+|---|---|---|
+| `backend/src/convocatorias/` | Dueña | No tocar |
+| `backend/src/docente-solitario/` | Dueña | No tocar |
+| `backend/src/solicitudes/` | Dueña | No tocar |
+| `backend/src/proyectos/` | Dueña | No tocar |
+| `backend/src/certificados/` | Dueña | No tocar |
+| `backend/src/anuncios/` | No tocar | Dueña |
+| `frontend/src/app/features/docente-solitario/` | Dueña | No tocar |
+| `frontend/src/app/features/cace/anuncios/` | No tocar | Dueña |
+| `frontend/src/app/shared/components/anuncio-banda/` | No tocar | Dueña |
+| `frontend/src/app/shared/components/layout/` | Solo integración acordada | Solo integración acordada |
+| `frontend/src/app/app.routes.ts` | Solo su ruta | Solo su ruta |
+| `backend/src/app.module.ts` | Solo su módulo | Solo su módulo |
+| `backend/prisma/schema.prisma` | Solo modelos de fase 2 | Solo modelos de fase 3 |
+| `docs/INDICE.md` | Un integrador | Un integrador |
+
+### Reglas de ramas
+
+- Rama de fase 2: `feature/fase-2-convocatorias`.
+- Rama de fase 3: `feature/fase-3-anuncios`.
+- No trabajar las dos fases en la misma rama de trabajo.
+- Antes de abrir el PR, cada rama se actualiza desde `master` y resuelve sus propios conflictos.
+- El merge se hace en una rama de integración, no directamente en las dos ramas.
+
+### Reglas de migraciones
+
+- Fase 2 es dueña de `ConvocatoriaClase` y `PostulacionConvocatoria`.
+- Fase 3 es dueña de los modelos de anuncios.
+- Cada fase crea su propia migración con fecha distinta.
+- **Una sola persona ejecuta `prisma migrate dev`**; las dos no pueden generar migraciones a la vez.
+- El integrador une `schema.prisma`, regenera el cliente una vez y aplica las migraciones en orden.
+- No se edita una migración ya creada por la otra fase.
+
+### Archivos compartidos
+
+Estos archivos solo se tocan en la integración:
+
+- `app.module.ts`;
+- `app.routes.ts`;
+- `layout.component.ts` y `layout.component.html`;
+- menú lateral;
+- estilos globales;
+- `docs/INDICE.md`;
+- configuración de tests compartida.
+
+La fase 2 registra su módulo y sus rutas. La fase 3 registra los suyos. Ninguna reordena ni borra lo de la otra.
+
+### Puntos de integración
+
+- **Menú del docente:** fase 2 añade «Buscar par»; fase 3 no lo toca.
+- **Menú de la CACE:** fase 3 añade «Anuncios»; fase 2 no lo toca.
+- **Inicio:** fase 3 añade la banda de anuncio; fase 2 no la toca.
+- **Clases:** fase 2 modifica creación, postulaciones y clase; fase 3 no toca clases.
+- **Permisos:** fase 2 usa las capacidades existentes de docente; fase 3 usa las de CACE para anuncios. Si una fase necesita una capacidad nueva, se acuerda antes y se agrega una sola vez.
+
+### Pruebas
+
+- Fase 2 usa su propia suite `convocatorias.e2e-spec.ts`.
+- Fase 3 usa su propia suite `anuncios.e2e-spec.ts`.
+- No editar los fixtures compartidos de `base-e2e.ts` sin coordinar.
+- Mientras se desarrolla en paralelo, usar bases separadas:
+  - `clasesconjuntasbd_f2_test`;
+  - `clasesconjuntasbd_f3_test`.
+- La regresión completa se corre una sola vez en la rama de integración, no en las dos a la vez.
+- El build final de `backend/public` se hace una sola vez después del merge.
+
+### Orden de integración
+
+1. Integrar fase 2 primero, porque toca clases y permisos de docente.
+2. Rebase de fase 3 sobre la integración.
+3. Resolver `schema.prisma`, rutas, módulo y menú.
+4. Generar Prisma una vez.
+5. Correr la suite completa.
+6. Hacer un solo build y reiniciar la aplicación.
+
+### Regla de oro
+
+Si una tarea de fase 2 necesita tocar un archivo de fase 3, o al revés:
+
+- no se edita directamente;
+- se anota el cambio de integración;
+- lo resuelve quien integra;
+- se revisa en el PR conjunto.
+
+Así las dos fases avanzan sin bloquearse y sin producir conflictos silenciosos.

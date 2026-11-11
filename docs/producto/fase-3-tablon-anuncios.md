@@ -1,0 +1,378 @@
+# Guía de la fase 3 · Tablón de anuncios de la CACE
+
+**Estado:** plan funcional y técnico para la siguiente actualización  
+**Depende de:** ninguna fase funcional; puede desarrollarse en paralelo con la fase 2  
+**Objetivo:** que la presidencia y las secretarías de la CACE publiquen anuncios vigentes para toda la comunidad, con una banda en el inicio y un tablero de consulta.
+
+## 1. Qué agrega esta fase
+
+- Un módulo de anuncios administrado por la CACE.
+- Anuncios con imagen, título, texto, enlace, vigencia y prioridad.
+- Una banda compacta en el inicio para anuncios de prioridad alta.
+- Una página de todos los anuncios vigentes.
+- Un historial de anuncios vencidos para la CACE.
+
+### Fuera de alcance
+
+- Publicar clases o buscar pares. Eso es la fase 2.
+- Modificar clases, sesiones o certificados.
+- Más de dos docentes por clase.
+- Cuentas de estudiantes.
+- Comentarios, reacciones o notificaciones push.
+- Anuncios creados por docentes o instituciones.
+- Analítica avanzada de lectura.
+
+## 2. Actores y permisos
+
+| Actor | Puede |
+|---|---|
+| Presidencia de la CACE | Crear, editar, publicar, pausar y archivar anuncios |
+| Secretaría de la CACE | Las mismas acciones si tiene la capacidad de anuncios |
+| Docente | Ver anuncios vigentes |
+| Agente | Ver anuncios vigentes |
+| Secretaría de institución | Ver anuncios vigentes |
+
+La capacidad nueva propuesta es `publicarAnuncios`, asignada a presidencia y secretaría de la CACE. Las cuentas de institución no la reciben.
+
+No se usan las capacidades de aprobación de instituciones ni de personalización para publicar anuncios.
+
+## 3. Flujo de la CACE
+
+1. Entra a **CACE → Anuncios**.
+2. Pulsa **Nuevo anuncio**.
+3. Completa:
+   - título;
+   - resumen corto;
+   - texto del anuncio;
+   - imagen 16:9;
+   - texto alternativo de la imagen;
+   - enlace de destino;
+   - fecha y hora de inicio;
+   - fecha y hora de fin;
+   - prioridad: alta, media o baja.
+4. Guarda como borrador.
+5. Previsualiza cómo se verá en la banda y en el tablero.
+6. Publica.
+7. Puede pausarlo, editarlo o archivarlo.
+
+No se borra un anuncio publicado: se archiva. Los vencidos quedan en el historial.
+
+## 4. Reglas de visibilidad
+
+- Solo usuarios autenticados ven los anuncios.
+- Un anuncio aparece desde su fecha de inicio hasta su fecha de fin.
+- El estado `VENCIDO` se calcula al leer; no es necesario un proceso que actualice filas cada minuto.
+- La banda del inicio solo aparece si hay un anuncio vigente de prioridad alta.
+- Si no hay anuncio de prioridad alta, la banda no deja hueco.
+- En el tablero se muestran todos los anuncios vigentes.
+- El anuncio vigente con mayor prioridad ocupa el lugar principal.
+- Si hay empate de prioridad, se muestra primero el que vence antes.
+- Los anuncios vencidos solo los ve la CACE en su historial.
+
+## 5. Prioridad
+
+Orden de prioridad:
+
+1. `ALTA`
+2. `MEDIA`
+3. `BAJA`
+
+La banda compacta usa únicamente `ALTA`.
+
+La prioridad no cambia la fecha de vigencia ni permite saltarse el inicio o el fin.
+
+## 6. Estados del anuncio
+
+```text
+BORRADOR
+  ↓ publicar
+PUBLICADO
+  ↓ fin de vigencia
+VENCIDO
+
+PUBLICADO → PAUSADO
+PAUSADO → PUBLICADO
+PUBLICADO → ARCHIVADO
+```
+
+- `BORRADOR`: solo lo ve la CACE.
+- `PUBLICADO`: visible si está dentro de la vigencia.
+- `PAUSADO`: no se muestra aunque esté dentro de las fechas.
+- `VENCIDO`: pasó la fecha de fin.
+- `ARCHIVADO`: retirado por la CACE y conservado en el historial.
+
+## 7. Campos del anuncio
+
+| Campo | Obligatorio | Regla |
+|---|---|---|
+| Título | Sí | 5–120 caracteres |
+| Resumen | Sí | 20–240 caracteres |
+| Texto | No | Máximo 5.000 caracteres, sin HTML |
+| Imagen | Sí | PNG, JPG o WEBP; máximo 2 MB; proporción recomendada 16:9 |
+| Texto alternativo | Sí | 5–180 caracteres |
+| Enlace | No | Solo `http://` o `https://` |
+| Inicio | Sí | Fecha y hora |
+| Fin | Sí | Posterior al inicio |
+| Prioridad | Sí | `ALTA`, `MEDIA` o `BAJA` |
+| Estado | Sí | Controlado por la API |
+
+La imagen se guarda en una carpeta propia, por ejemplo `uploads/anuncios`. Al reemplazarla se borra la anterior si no está en uso.
+
+## 8. Banda del inicio
+
+La banda:
+
+- es un componente compartido;
+- se carga en el inicio de todos los paneles;
+- solo aparece con un anuncio `ALTA` vigente;
+- ocupa poco alto;
+- permite abrir el anuncio;
+- no muestra datos personales;
+- no se repite en todas las pantallas si ya está en el inicio.
+
+No se permite cerrar la banda de forma permanente en esta fase: si el anuncio está vigente, se muestra. Se puede añadir un cierre temporal después, si se decide.
+
+## 9. Página de anuncios
+
+Ruta propuesta: `/anuncios`.
+
+Muestra:
+
+- anuncio destacado;
+- lista de anuncios vigentes;
+- filtro simple por prioridad;
+- fecha de vigencia;
+- enlace al destino;
+- estados vacíos claros.
+
+La página no muestra anuncios vencidos ni borradores.
+
+## 10. Panel de la CACE
+
+Ruta propuesta: `/panel/cace/anuncios`.
+
+Incluye:
+
+- listado con estado y vigencia;
+- filtro por estado;
+- crear;
+- editar;
+- previsualizar;
+- publicar;
+- pausar;
+- archivar;
+- historial de vencidos;
+- confirmación antes de archivar.
+
+La CACE no edita anuncios de otras instituciones porque no existen: los anuncios son globales de la CACE.
+
+## 11. Modelo de datos propuesto
+
+### `AnuncioCace`
+
+```prisma
+model AnuncioCace {
+  id                 Int       @id @default(autoincrement())
+  titulo             String
+  resumen            String
+  contenido          String    @default("")
+  imagenUrl          String
+  imagenAlt          String
+  enlaceUrl          String    @default("")
+  prioridad          String
+  estado             String    @default("BORRADOR")
+  iniciaEn           DateTime
+  terminaEn          DateTime
+  publicadoEn        DateTime?
+  pausadoEn          DateTime?
+  archivadoEn        DateTime?
+  creadoPorUsuarioId Int
+  actualizadoPorId   Int?
+  creadoEn           DateTime  @default(now())
+  actualizadoEn      DateTime  @updatedAt
+}
+```
+
+Índices:
+
+- `estado`, `iniciaEn`, `terminaEn`;
+- `prioridad`;
+- `creadoPorUsuarioId`.
+
+No se crea una tabla de lectura por usuario en esta fase.
+
+## 12. API propuesta
+
+### Lectura autenticada
+
+| Método | Ruta | Uso |
+|---|---|---|
+| `GET` | `/anuncios` | Anuncios vigentes |
+| `GET` | `/anuncios/:id` | Detalle de un anuncio vigente |
+
+### Administración CACE
+
+| Método | Ruta | Uso |
+|---|---|---|
+| `GET` | `/cace/anuncios` | Listado completo e historial |
+| `POST` | `/cace/anuncios` | Crear borrador |
+| `PATCH` | `/cace/anuncios/:id` | Editar |
+| `POST` | `/cace/anuncios/:id/publicar` | Publicar |
+| `POST` | `/cace/anuncios/:id/pausar` | Pausar |
+| `POST` | `/cace/anuncios/:id/archivar` | Archivar |
+| `POST` | `/cace/anuncios/imagen` | Subir imagen |
+
+Reglas de autorización:
+
+- lectura: cualquier usuario autenticado;
+- escritura: presidencia y secretaría de la CACE con `publicarAnuncios`;
+- imagen: mismas capacidades;
+- no hay rutas públicas sin sesión.
+
+## 13. Pantallas y componentes
+
+### Fase 3
+
+- `frontend/src/app/features/cace/anuncios/`
+- `frontend/src/app/features/anuncios/`
+- `frontend/src/app/shared/components/anuncio-banda/`
+- ruta `/anuncios`;
+- ruta `/panel/cace/anuncios`.
+
+### Integración mínima en archivos compartidos
+
+- `layout.component.html`: una sola inclusión de la banda.
+- `app.routes.ts`: dos rutas nuevas.
+- `cace.component.html`: un acceso a «Anuncios».
+- `app.module.ts`: un módulo backend nuevo.
+
+Todo lo demás debe quedar dentro de los módulos de la fase 3.
+
+## 14. Accesibilidad y seguridad
+
+- Texto alternativo obligatorio.
+- Contraste suficiente en la banda y en las tarjetas.
+- Enlace con foco visible.
+- Imagen sin texto incrustado como única información.
+- Enlace externo con `rel="noopener noreferrer"`.
+- No se acepta HTML en el contenido.
+- Validación de tipo y tamaño de archivo.
+- No se muestran correos ni datos personales.
+- La CACE puede archivar sin borrar el historial.
+- Se registra quién creó, publicó, pausó y archivó.
+
+## 15. Criterios de aceptación
+
+1. La CACE puede crear un anuncio en borrador.
+2. La CACE puede subir una imagen 16:9 con texto alternativo.
+3. La CACE puede publicar un anuncio.
+4. Un usuario autenticado ve el anuncio vigente.
+5. La banda aparece solo con prioridad alta.
+6. Si no hay prioridad alta, la banda no deja hueco.
+7. Un anuncio de prioridad media o baja no ocupa la banda.
+8. El anuncio vencido desaparece del tablero público.
+9. El anuncio vencido permanece en el historial de la CACE.
+10. La CACE puede pausar, editar y archivar.
+11. Un usuario sin capacidad de CACE recibe 403 al intentar escribir.
+12. La ruta de anuncios no altera clases, convocatorias ni certificados.
+13. La fase 1 y la fase 2 siguen funcionando.
+
+## 16. Plan de implementación
+
+| Semana | Trabajo |
+|---|---|
+| 1 | Modelo, migración, permisos y API de lectura/administración |
+| 2 | Formulario, subida de imagen, previsualización y estados |
+| 3 | Banda del inicio, página de anuncios y panel CACE |
+| 4 | Accesibilidad, pruebas, correo/avisos si aplica y estabilización |
+
+## 17. Trabajo en paralelo con la fase 2
+
+La fase 2 es **publicar clases y buscar par**. La fase 3 es **anuncios**. Son dominios distintos y pueden avanzar a la vez si se respetan estas reglas.
+
+### Propiedad de cada fase
+
+| Zona | Fase 2 | Fase 3 |
+|---|---|---|
+| `backend/src/convocatorias/` | Dueña | No tocar |
+| `backend/src/docente-solitario/` | Dueña | No tocar |
+| `backend/src/solicitudes/` | Dueña | No tocar |
+| `backend/src/proyectos/` | Dueña | No tocar |
+| `backend/src/certificados/` | Dueña | No tocar |
+| `backend/src/anuncios/` | No tocar | Dueña |
+| `frontend/src/app/features/docente-solitario/` | Dueña | No tocar |
+| `frontend/src/app/features/cace/anuncios/` | No tocar | Dueña |
+| `frontend/src/app/shared/components/anuncio-banda/` | No tocar | Dueña |
+| `frontend/src/app/shared/components/layout/` | Solo integración | Solo integración |
+| `frontend/src/app/app.routes.ts` | Solo su ruta | Solo su ruta |
+| `backend/src/app.module.ts` | Solo su módulo | Solo su módulo |
+| `backend/prisma/schema.prisma` | Solo modelos de fase 2 | Solo modelos de fase 3 |
+| `docs/INDICE.md` | Un integrador | Un integrador |
+
+### Ramas
+
+- `feature/fase-2-convocatorias`.
+- `feature/fase-3-anuncios`.
+- No trabajar las dos fases en la misma rama.
+- Cada rama actualiza desde `master` antes del PR.
+- El merge se hace en una rama de integración.
+
+### Migraciones
+
+- Fase 2: `ConvocatoriaClase`, `PostulacionConvocatoria`.
+- Fase 3: `AnuncioCace`.
+- Cada fase crea su propia migración con fecha distinta.
+- Una sola persona ejecuta `prisma migrate dev`.
+- El integrador une `schema.prisma`, regenera Prisma una vez y aplica migraciones en orden.
+- No se modifica una migración de la otra fase.
+
+### Archivos compartidos
+
+Solo se tocan en la integración:
+
+- `app.module.ts`;
+- `app.routes.ts`;
+- `layout.component.ts` y `layout.component.html`;
+- menú lateral;
+- estilos globales;
+- `docs/INDICE.md`;
+- configuración de tests.
+
+La fase 2 registra «Buscar par» y sus rutas. La fase 3 registra «Anuncios», la banda y sus rutas. Ninguna reordena ni borra lo de la otra.
+
+### Permisos
+
+- Fase 2 usa las capacidades existentes de docente.
+- Fase 3 añade `publicarAnuncios` para presidencia y secretaría de la CACE.
+- Si se toca `common/capacidades.ts`, lo hace una sola fase; la otra no lo edita.
+
+### Pruebas
+
+- Fase 2: `convocatorias.e2e-spec.ts`.
+- Fase 3: `anuncios.e2e-spec.ts`.
+- No editar `base-e2e.ts` sin coordinar.
+- En paralelo, usar bases separadas:
+  - `clasesconjuntasbd_f2_test`;
+  - `clasesconjuntasbd_f3_test`.
+- La regresión completa se ejecuta una vez en integración.
+- El build de `backend/public` se hace una sola vez después del merge.
+
+### Orden de integración
+
+1. Integrar la fase 2, porque toca clases y permisos de docente.
+2. Hacer rebase de la fase 3 sobre la integración.
+3. Resolver `schema.prisma`, rutas, módulo y menú.
+4. Generar Prisma una vez.
+5. Ejecutar la suite completa.
+6. Hacer un solo build y reiniciar.
+
+### Regla de oro
+
+Si una fase necesita tocar un archivo de la otra:
+
+- no se edita directamente;
+- se anota el cambio de integración;
+- lo resuelve quien integra;
+- se revisa en el PR conjunto.
+
+Así las dos fases avanzan sin bloquearse y sin conflictos silenciosos.
