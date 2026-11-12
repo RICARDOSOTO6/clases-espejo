@@ -2,7 +2,13 @@
 
 **Fecha:** 2026-11-11
 **Guía de la que sale:** [`fase-3-tablon-anuncios.md`](fase-3-tablon-anuncios.md)
-**Estado:** implementada y verificada; pendiente la integración con la fase 2.
+**Estado:** implementada; integración con la fase 2 verificada el 11 de noviembre de 2026.
+
+> **Actualización de la verificación:** la integración con la fase 2 ya está hecha
+> (commit `b2ca35e`). El build completo, el lint, las 213 pruebas e2e y las 103
+> unitarias pasan. La sección 6 conserva las comprobaciones del estado aislado y
+> del puerto 3001; el fallo de build que describe allí **no representa el estado
+> actual**. La verificación de esta pasada se hizo en proceso y en el puerto 3000.
 
 Este documento dice **qué se construyó**, **qué archivos compartidos se tocaron** y
 **qué le queda al integrador**. La guía explica el porqué; aquí está el cómo.
@@ -157,8 +163,9 @@ estaba.
 
 ## 7. Lo que no se comprobó
 
-- El recorrido completo con **la fase 2 integrada** (esa integración no se ha
-  hecho todavía).
+- El recorrido completo con **la fase 2 integrada**: ya está verificado por la
+  regresión e2e (213 pruebas) y por el build completo. No se repitió la navegación
+  manual de esta sección con las dos fases juntas.
 - Correo o avisos al publicar: la guía lo dejaba como «si aplica», y no se
   implementó.
 - Lectura del tablero en un lector de pantalla real. Sí se comprobó lo que se

@@ -1,6 +1,6 @@
 # Guía de la fase 3 · Tablón de anuncios de la CACE
 
-**Estado:** plan funcional y técnico para la siguiente actualización  
+**Estado:** implementada y verificada (11 de noviembre de 2026)  
 **Depende de:** ninguna fase funcional; puede desarrollarse en paralelo con la fase 2  
 **Objetivo:** que la presidencia y las secretarías de la CACE publiquen anuncios vigentes para toda la comunidad, con una banda en el inicio y un tablero de consulta.
 
@@ -376,3 +376,31 @@ Si una fase necesita tocar un archivo de la otra:
 - se revisa en el PR conjunto.
 
 Así las dos fases avanzan sin bloquearse y sin conflictos silenciosos.
+
+## 18. Estado de implementación y verificación
+
+Implementada en:
+
+- `backend/src/anuncios/`;
+- `frontend/src/app/features/anuncios/`;
+- `frontend/src/app/features/cace/anuncios/`;
+- `frontend/src/app/shared/components/anuncio-banda/`;
+- rutas `/anuncios` y `/panel/cace/anuncios`;
+- migración `fase3_anuncios_cace`.
+
+Verificado el **11 de noviembre de 2026**:
+
+- suite `anuncios.e2e-spec.ts`: **10 pruebas correctas**;
+- regresión completa: **213 pruebas e2e**, 29 suites;
+- backend: `tsc`, lint, `nest build`, **103 pruebas unitarias**;
+- frontend: `tsc`, `ngc`, lint y build;
+- API servida en `:3000` respondiendo para la CACE;
+- rutas `/anuncios` y `/panel/cace/anuncios` sirviendo la aplicación.
+
+No verificado en esta pasada:
+
+- revisión visual en navegador y móvil;
+- aparición real de la banda en el inicio con una sesión de navegador;
+- uso de la interfaz con datos de producción.
+
+La banda y el panel están compilados y sus APIs están cubiertas por e2e; la revisión visual sigue pendiente.

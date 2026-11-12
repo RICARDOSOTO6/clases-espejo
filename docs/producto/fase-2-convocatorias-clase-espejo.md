@@ -1,6 +1,6 @@
 # Guía de la fase 2 · Publicar clases y buscar par
 
-**Estado:** plan funcional y técnico para la siguiente actualización  
+**Estado:** implementada y verificada (11 de noviembre de 2026)  
 **Depende de:** fase 1 del docente solitario terminada  
 **Objetivo:** que un docente o una institución publique una clase y encuentre a otro docente interesado sin depender de la CACE para emparejarlos.
 
@@ -479,3 +479,28 @@ Si una tarea de fase 2 necesita tocar un archivo de fase 3, o al revés:
 - se revisa en el PR conjunto.
 
 Así las dos fases avanzan sin bloquearse y sin producir conflictos silenciosos.
+
+## 20. Estado de implementación y verificación
+
+Implementada en:
+
+- `backend/src/convocatorias/`;
+- `frontend/src/app/features/convocatorias/`;
+- rutas `/buscar-par`, `/buscar-par/nueva`, `/buscar-par/mias`,
+  `/buscar-par/:id` y `/panel/cace/convocatorias`;
+- migraciones `convocatorias_buscar_par` y `convocatorias_motivo_cierre`.
+
+Verificado el **11 de noviembre de 2026**:
+
+- suite `convocatorias.e2e-spec.ts`: **12 pruebas correctas**;
+- regresión completa: **213 pruebas e2e**, 29 suites;
+- backend: `tsc`, lint, `nest build`, **103 pruebas unitarias**;
+- frontend: `tsc`, `ngc`, lint y build;
+- API servida en `:3000` respondiendo para docente autenticado;
+- rutas `/buscar-par` y `/buscar-par/mias` sirviendo la aplicación.
+
+No verificado en esta pasada:
+
+- revisión visual en navegador y móvil;
+- notificaciones de correo reales;
+- uso de la interfaz con datos de producción.

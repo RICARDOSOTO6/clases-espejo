@@ -43,9 +43,10 @@
 | Saber qué falta por hacer | [`producto/plan-de-fases-pendientes.md`](producto/plan-de-fases-pendientes.md) | 2026-10-25 |
 | Ver el plan de acción de la CACE (instituciones y certificados) | [`producto/plan-de-accion.md`](producto/plan-de-accion.md) | 2026-10-11 |
 | Repasar la ruta del docente solitario (fases 0 y 1) | [`producto/fase-0-docente-solitario.md`](producto/fase-0-docente-solitario.md) · [`producto/fase-1-docente-solitario.md`](producto/fase-1-docente-solitario.md) | 2026-11-10 |
-| Planear la publicación de clases y búsqueda de par (fase 2) | [`producto/fase-2-convocatorias-clase-espejo.md`](producto/fase-2-convocatorias-clase-espejo.md) | 2026-11-11 |
+| Consultar la guía de publicación de clases y búsqueda de par (fase 2) | [`producto/fase-2-convocatorias-clase-espejo.md`](producto/fase-2-convocatorias-clase-espejo.md) | 2026-11-11 |
 | Ver cómo quedó hecha la fase 2 (pantallas, decisiones, verificación) | [`producto/fase-2-implementacion.md`](producto/fase-2-implementacion.md) | 2026-11-11 |
-| Planear el tablón de anuncios y trabajar en paralelo con la fase 2 (fase 3) | [`producto/fase-3-tablon-anuncios.md`](producto/fase-3-tablon-anuncios.md) | 2026-11-11 |
+| Consultar la guía del tablón de anuncios y el trabajo paralelo (fase 3) | [`producto/fase-3-tablon-anuncios.md`](producto/fase-3-tablon-anuncios.md) | 2026-11-11 |
+| Ver cómo quedó hecha la fase 3 (pantallas, decisiones, verificación) | [`producto/fase-3-anuncios-implementacion.md`](producto/fase-3-anuncios-implementacion.md) | 2026-11-11 |
 | Ver diagramas (casos de uso, entidad-relación, clases, arquitectura…) | [`producto/diagramas/`](producto/diagramas/) | 2026-10-21 |
 | Preparar una exposición | [`presentacion/`](presentacion/) | 2026-09-29 |
 | Trabajar en el informe técnico de la tesis | [`tesis/`](tesis/) | 2026-11-03 |
