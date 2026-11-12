@@ -33,6 +33,13 @@ const PREFIJOS_API_CONOCIDOS = [
   // `/verificar`: sin esto, la llamada de la propia página recibiría el HTML.
   '/docente-solitario',
   '/invitaciones-clase',
+  // Publicar clase y buscar par (fase 2): el tablero también es API.
+  '/convocatorias',
+  // El tablón de anuncios (fase 3): `/anuncios` es la página del tablero **y**
+  // la ruta de la API que la alimenta. Sin esta línea, la llamada de la propia
+  // página recibía el `index.html` en lugar del JSON (la navegación del
+  // navegador sigue recibiendo la página, porque esa pide `text/html`).
+  '/anuncios',
   // La verificación pública de un certificado se llama igual que su página
   // (`/verificar/<folio>`), así que tiene que estar aquí: si no, la llamada de
   // la propia página recibiría el `index.html` en lugar del JSON. La navegación
@@ -227,6 +234,22 @@ async function bootstrap() {
     next();
   });
   app.useStaticAssets(premiosDir, { prefix: '/premios/' });
+
+  // Imágenes del tablón de anuncios (fase 3): se pintan con `<img>` en la banda
+  // del inicio, en el tablero y en el panel de la CACE. Como el resto de
+  // imágenes en línea, van en su propia carpeta y con `nosniff`; no se sirven
+  // desde `/uploads`, donde todo sale forzado como descarga. La ruta es
+  // `/anuncios-imagenes` y no `/anuncios` porque esa ya es la de la API.
+  const anunciosDir = join(uploadsDir, 'anuncios');
+  mkdirSync(anunciosDir, { recursive: true });
+  app.use('/anuncios-imagenes', (_req: any, res: any, next: any) => {
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('Content-Disposition', 'inline');
+    res.setHeader('Content-Security-Policy', "default-src 'none'");
+    res.setHeader('Cross-Origin-Resource-Policy', 'cross-origin');
+    next();
+  });
+  app.useStaticAssets(anunciosDir, { prefix: '/anuncios-imagenes/' });
 
   // Fondos de la plantilla del certificado (fase 4): se pintan con `<img>` en
   // la vista previa del panel, así que van en línea y en su propia carpeta.

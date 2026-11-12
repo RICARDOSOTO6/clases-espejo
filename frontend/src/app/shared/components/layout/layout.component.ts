@@ -33,6 +33,7 @@ import {
 } from '../../../core/constants/guia';
 import { GuiaComponent } from '../guia/guia.component';
 import { ModalComponent } from '../modal/modal.component';
+import { AnuncioBandaComponent } from '../anuncio-banda/anuncio-banda.component';
 /**
  * Iconos del esqueleto (trazo, misma familia Lucide que ya usa la aplicación).
  * Cada entrada es la lista de `d` que se pintan dentro del mismo `<svg>`.
@@ -79,6 +80,11 @@ const ICONOS: Record<string, string[]> = {
   certificado: [
     'M18 8a6 6 0 1 1-12 0 6 6 0 0 1 12 0',
     'M15.477 12.89 17 22l-5-3-5 3 1.523-9.11',
+  ],
+  // Megáfono: el tablón de anuncios de la CACE (fase 3).
+  anuncios: [
+    'm3 11 18-5v12L3 14v-3z',
+    'M11.6 16.8a3 3 0 1 1-5.8-1.6',
   ],
   institucion: [
     'M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18z',
@@ -170,7 +176,10 @@ type PanelAbierto = 'notificaciones' | 'mensajes' | 'usuario' | null;
  */
 @Component({
   selector: 'app-layout',
-  imports: [RouterLink, ModalComponent, GuiaComponent],
+  // `AnuncioBandaComponent` se incluye **una sola vez aquí**, en el inicio de
+  // todos los paneles: el componente decide por su cuenta si se ve (solo en el
+  // inicio y solo con un anuncio de prioridad ALTA vigente).
+  imports: [RouterLink, ModalComponent, GuiaComponent, AnuncioBandaComponent],
   templateUrl: './layout.component.html',
 })
 export class LayoutComponent implements OnInit {
@@ -415,6 +424,14 @@ export class LayoutComponent implements OnInit {
           ruta: '/panel/certificado',
           capacidades: ['disenarCertificados', 'firmarCertificados'],
         },
+        // El tablón de anuncios (fase 3): página propia del panel de la CACE.
+        {
+          id: 'anuncios',
+          etiqueta: 'Anuncios',
+          icono: 'anuncios',
+          ruta: '/panel/cace/anuncios',
+          capacidades: ['publicarAnuncios'],
+        },
         // El perfil y la ayuda van aquí, y no en el bloque de cuenta, porque el
         // menú de la CACE es corto: así queda todo a la vista.
         { id: 'perfil', etiqueta: 'Mi perfil', icono: 'perfil', accion: 'perfil' },
@@ -447,10 +464,17 @@ export class LayoutComponent implements OnInit {
 
     if (this.rol === 'DOCENTE_SOLITARIO') {
       // Menú corto: esta ruta no tiene solicitudes, calendario ni comunidad. Lo
-      // que hay es su perfil y sus clases, sin institución a la vista.
+      // que hay es su perfil, sus clases y el tablero de «Buscar par», sin
+      // institución a la vista.
       return [
         { id: 'inicio', etiqueta: 'Inicio', icono: 'inicio', ruta: this.homeRoute },
         { id: 'nueva', etiqueta: 'Nueva clase', icono: 'clases', ruta: '/clases/nueva' },
+        {
+          id: 'buscar-par',
+          etiqueta: 'Buscar par',
+          icono: 'comunidad',
+          ruta: '/buscar-par',
+        },
         { id: 'perfil', etiqueta: 'Mi perfil', icono: 'perfil', accion: 'perfil' },
         { id: 'ayuda', etiqueta: 'Ayuda', icono: 'ayuda', accion: 'ayuda' },
       ];
@@ -526,6 +550,13 @@ export class LayoutComponent implements OnInit {
         icono: 'clases',
         ancla: 'proyectos',
         contador: 'proyectos',
+      },
+      {
+        // Publicar una clase y encontrar pareja (fase 2).
+        id: 'buscar-par',
+        etiqueta: 'Buscar par',
+        icono: 'comunidad',
+        ruta: '/buscar-par',
       },
       { id: 'comunidad', etiqueta: 'Comunidad', icono: 'comunidad', ancla: 'comunidad' },
     ];

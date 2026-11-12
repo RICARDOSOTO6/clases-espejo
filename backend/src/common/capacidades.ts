@@ -49,6 +49,18 @@ export const CAPACIDADES = [
   'personalizarCace',
   /** Premios y reconocimientos. */
   'publicarPremios',
+  /**
+   * Tablón de anuncios de la comunidad (fase 3): crear, editar, publicar,
+   * pausar y archivar. La tienen la presidencia y la secretaría de la CACE; las
+   * cuentas de institución **no**, que de anuncios solo leen.
+   */
+  'publicarAnuncios',
+  /**
+   * Moderar las publicaciones de «Buscar par» (fase 2): revisarlas, ocultarlas
+   * por abuso y cerrarlas con motivo. No permite publicar ni aceptar por los
+   * docentes. La tienen la presidencia y la secretaría de la CACE.
+   */
+  'moderarConvocatorias',
   /** Crear y editar la plantilla del certificado. */
   'disenarCertificados',
   /** Firmar los certificados emitidos. */
@@ -88,6 +100,8 @@ const MATRIZ: Record<Rol, Capacidad[]> = {
     'gestionarMiembrosCace',
     'personalizarCace',
     'publicarPremios',
+    'publicarAnuncios',
+    'moderarConvocatorias',
     'disenarCertificados',
     'firmarCertificados',
     'anularCertificados',
@@ -98,6 +112,8 @@ const MATRIZ: Record<Rol, Capacidad[]> = {
   SECRETARIA_CACE: [
     'personalizarCace',
     'publicarPremios',
+    'publicarAnuncios',
+    'moderarConvocatorias',
     'solicitarBorradoInstitucion',
     'verRendimientoPiloto',
   ],

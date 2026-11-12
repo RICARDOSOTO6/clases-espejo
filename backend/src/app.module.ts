@@ -23,6 +23,8 @@ import { MetricasModule } from './metricas/metricas.module';
 import { MetricasMiddleware } from './metricas/metricas.middleware';
 import { DocenteSolitarioModule } from './docente-solitario/docente-solitario.module';
 import { InvitacionesClaseModule } from './invitaciones-clase/invitaciones-clase.module';
+import { AnunciosModule } from './anuncios/anuncios.module';
+import { ConvocatoriasModule } from './convocatorias/convocatorias.module';
 
 @Module({
   imports: [
@@ -46,6 +48,10 @@ import { InvitacionesClaseModule } from './invitaciones-clase/invitaciones-clase
     // Ruta del docente sin institución (Fase 1 del docente solitario).
     DocenteSolitarioModule,
     InvitacionesClaseModule,
+    // Tablón de anuncios de la CACE (fase 3).
+    AnunciosModule,
+    // Publicar clase y buscar par (fase 2).
+    ConvocatoriasModule,
   ],
   controllers: [AppController],
   providers: [AppService, MetricasMiddleware],

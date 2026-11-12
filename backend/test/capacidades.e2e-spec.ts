@@ -32,6 +32,8 @@ const CAPACIDADES_ESPERADAS: Record<string, string[]> = {
     'gestionarMiembrosCace',
     'personalizarCace',
     'publicarPremios',
+    'publicarAnuncios',
+    'moderarConvocatorias',
     'disenarCertificados',
     'firmarCertificados',
     'anularCertificados',
@@ -40,6 +42,8 @@ const CAPACIDADES_ESPERADAS: Record<string, string[]> = {
   SECRETARIA_CACE: [
     'personalizarCace',
     'publicarPremios',
+    'publicarAnuncios',
+    'moderarConvocatorias',
     'solicitarBorradoInstitucion',
     'verRendimientoPiloto',
   ],

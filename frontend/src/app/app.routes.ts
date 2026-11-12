@@ -153,6 +153,51 @@ export const routes: Routes = [
     canActivate: [authGuard],
   },
 
+  // --- «Buscar par» (fase 2): publicar una clase y encontrar pareja ---
+  // Cualquier docente entra (con institución o sin ella). `mias` y `nueva` van
+  // antes de `:id` para que no las capture la ruta de detalle.
+  {
+    path: 'buscar-par',
+    loadComponent: () =>
+      import('./features/convocatorias/tablero/tablero.component').then(
+        (m) => m.TableroTableroComponent,
+      ),
+    canActivate: [authGuard],
+  },
+  {
+    path: 'buscar-par/nueva',
+    loadComponent: () =>
+      import('./features/convocatorias/formulario/formulario.component').then(
+        (m) => m.FormularioConvocatoriaComponent,
+      ),
+    canActivate: [authGuard],
+  },
+  {
+    path: 'buscar-par/mias',
+    loadComponent: () =>
+      import('./features/convocatorias/mias/mias.component').then(
+        (m) => m.MisConvocatoriasComponent,
+      ),
+    canActivate: [authGuard],
+  },
+  {
+    // Editar un borrador: misma pantalla que el alta, con el id en la ruta.
+    path: 'buscar-par/:id/editar',
+    loadComponent: () =>
+      import('./features/convocatorias/formulario/formulario.component').then(
+        (m) => m.FormularioConvocatoriaComponent,
+      ),
+    canActivate: [authGuard],
+  },
+  {
+    path: 'buscar-par/:id',
+    loadComponent: () =>
+      import('./features/convocatorias/detalle/detalle.component').then(
+        (m) => m.DetalleConvocatoriaComponent,
+      ),
+    canActivate: [authGuard],
+  },
+
   // --- Secciones de la CACE (páginas propias dentro del mismo panel) ---
   {
     path: 'panel/personalizacion',
@@ -163,6 +208,35 @@ export const routes: Routes = [
     path: 'panel/certificado',
     loadComponent: () => import('./features/cace/cace.component').then((m) => m.CaceComponent),
     canActivate: [authGuard, roleGuard('PRESIDENTE_CACE', 'SECRETARIA_CACE')],
+  },
+  {
+    // Tablón de anuncios de la CACE (fase 3): administración de los anuncios.
+    path: 'panel/cace/anuncios',
+    loadComponent: () =>
+      import('./features/cace/anuncios/panel-anuncios.component').then(
+        (m) => m.PanelAnunciosComponent,
+      ),
+    canActivate: [authGuard, roleGuard('PRESIDENTE_CACE', 'SECRETARIA_CACE')],
+  },
+  {
+    // Moderación de «Buscar par» (fase 2): revisar, ocultar y cerrar con motivo.
+    path: 'panel/cace/convocatorias',
+    loadComponent: () =>
+      import('./features/convocatorias/moderacion/moderacion.component').then(
+        (m) => m.ModeracionConvocatoriasComponent,
+      ),
+    canActivate: [authGuard, roleGuard('PRESIDENTE_CACE', 'SECRETARIA_CACE')],
+  },
+
+  // --- Tablón de anuncios para toda la comunidad (fase 3) ---
+  {
+    // Solo con sesión: los anuncios son para la comunidad dentro de la
+    // aplicación, no una página pública. Lo que muestra lo decide el servidor
+    // (solo anuncia lo vigente).
+    path: 'anuncios',
+    loadComponent: () =>
+      import('./features/anuncios/anuncios.component').then((m) => m.AnunciosComponent),
+    canActivate: [authGuard],
   },
 
   // --- Panel único: la URL no revela el rol ---

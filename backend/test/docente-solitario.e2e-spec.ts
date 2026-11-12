@@ -102,6 +102,8 @@ describe('Fase 1: docente solitario', () => {
     expect(loginA.body.usuario.rol).toBe('DOCENTE');
     expect(loginB.body.usuario.rol).toBe('DOCENTE');
     expect(loginA.body.usuario.roles).toEqual(['DOCENTE']);
+    expect(loginA.body.usuario.docenteIndependiente).toBe(true);
+    expect(loginB.body.usuario.docenteIndependiente).toBe(true);
 
     const tokenA = loginA.body.access_token as string;
     const tokenB = loginB.body.access_token as string;

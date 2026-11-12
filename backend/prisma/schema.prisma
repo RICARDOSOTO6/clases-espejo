@@ -53,6 +53,7 @@ model Institucion {
   premios                Premio[]
   solicitudesBorrado     SolicitudBorradoInstitucion[]
   participantesProyecto  ProyectoParticipante[]
+  convocatorias          ConvocatoriaClase[]   @relation("ConvocatoriaInstitucion")
 
   @@index([estadoCace])
   @@map("INSTITUCION")
@@ -114,6 +115,9 @@ model Usuario {
   invitacionesSecretariaCreadas InvitacionSecretaria[]        @relation("InvitacionSecretariaCreada")
   invitacionesAgenteCreadas     InvitacionAgente[]            @relation("InvitacionAgenteCreada")
   invitacionesClaseCreadas      InvitacionClase[]             @relation("InvitacionClaseCreador")
+  convocatoriasCreadas          ConvocatoriaClase[]           @relation("ConvocatoriaCreador")
+  convocatoriasOcultas          ConvocatoriaClase[]           @relation("ConvocatoriaOculta")
+  postulacionesConvocatoria     PostulacionConvocatoria[]     @relation("PostulacionSolicitante")
   listasAlumnos                 ListaAlumnos[]
   institucionesRevisadas        Institucion[]                 @relation("InstitucionRevisada")
   agentesConfirmados            AgenteInternacionalizacion[]  @relation("AgenteConfirmado")
@@ -237,6 +241,90 @@ model InvitacionClase {
   @@map("INVITACION_CLASE")
 }
 
+/// **Publicación de una clase en el tablero de «Buscar par»** (fase 2).
+///
+/// La segunda vía para encontrar pareja: la URL privada de `INVITACION_CLASE`
+/// sigue existiendo, y esta tabla es la publicación pública que cualquier
+/// docente puede ver y a la que puede postularse. La clase que sale de aquí es
+/// la misma de siempre (`SOLICITUD_CLASE_ESPEJO` + `PROYECTO_CLASE_ESPEJO`).
+///
+/// `institucionId` es la institución **real** del publicador y queda nula si es
+/// docente sin institución: la institución técnica nunca se publica.
+model ConvocatoriaClase {
+  id                  Int             @id @default(autoincrement())
+  docenteCreadorId    Int             @map("docente_creador_id")
+  creadorUsuarioId    Int             @map("creador_usuario_id")
+  institucionId       Int?            @map("institucion_id")
+  titulo              String
+  materia             String
+  nivelEducativo      String          @map("nivel_educativo")
+  objetivo            String
+  pais                String
+  idioma              String          @default("")
+  /// Presencial, virtual o mixta.
+  modalidad           String          @default("")
+  fechaInicio         DateTime        @map("fecha_inicio") @db.Date
+  fechaFin            DateTime        @map("fecha_fin") @db.Date
+  /// Mismas sesiones que el borrador de la fase 1: [{ titulo, fechaHora,
+  /// duracionMinutos, enlaceVirtual }].
+  sesionesJson        Json            @map("sesiones_json")
+  alumnosAproximados  Int             @default(0) @map("alumnos_aproximados")
+  requisitos          String          @default("")
+  /// BORRADOR, PUBLICADA, CON_POSTULACIONES, EMPAREJADA, CERRADA, VENCIDA o
+  /// CANCELADA. `VENCIDA` se calcula al leer (como en la fase 1).
+  estado              String          @default("BORRADOR")
+  publicadaEn         DateTime?       @map("publicada_en")
+  expiraEn            DateTime?       @map("expira_en")
+  cerradaEn           DateTime?       @map("cerrada_en")
+  /// Motivo del cierre: lo escribe el publicador o, al moderar, la CACE.
+  motivoCierre        String          @default("") @map("motivo_cierre")
+  /// Ocultación por la CACE: no sale en el tablero, pero no se borra.
+  oculta              Boolean         @default(false)
+  ocultaEn            DateTime?       @map("oculta_en")
+  ocultaPorUsuarioId  Int?            @map("oculta_por_usuario_id")
+  motivoOculta        String          @default("") @map("motivo_oculta")
+  /// Clase creada al aceptar una postulación.
+  solicitudId         Int?            @map("solicitud_id")
+  proyectoId          Int?            @map("proyecto_id")
+  creadoEn            DateTime        @default(now()) @map("creado_en")
+  actualizadoEn       DateTime        @default(now()) @updatedAt @map("actualizado_en")
+  docenteCreador      Docente         @relation("ConvocatoriaCreada", fields: [docenteCreadorId], references: [id])
+  creador             Usuario         @relation("ConvocatoriaCreador", fields: [creadorUsuarioId], references: [id])
+  institucion         Institucion?    @relation("ConvocatoriaInstitucion", fields: [institucionId], references: [id])
+  ocultaPor           Usuario?        @relation("ConvocatoriaOculta", fields: [ocultaPorUsuarioId], references: [id])
+  postulaciones       PostulacionConvocatoria[]
+
+  @@index([estado, expiraEn])
+  @@index([docenteCreadorId, estado])
+  @@index([pais, materia])
+  @@map("CONVOCATORIA_CLASE")
+}
+
+/// **Postulación de un docente a una publicación** (fase 2).
+///
+/// Se conserva siempre, también rechazada o retirada: la CACE audita quién se
+/// postuló y cuándo. Solo puede haber una por docente y publicación.
+model PostulacionConvocatoria {
+  id                   Int               @id @default(autoincrement())
+  convocatoriaId       Int               @map("convocatoria_id")
+  docenteSolicitanteId Int               @map("docente_solicitante_id")
+  solicitanteUsuarioId Int               @map("solicitante_usuario_id")
+  mensaje              String
+  /// ENVIADA, ACEPTADA, RECHAZADA, RETIRADA o VENCIDA.
+  estado               String            @default("ENVIADA")
+  /// Por qué se resolvió así (lo lee la CACE; el docente ve su propia postulación).
+  motivo               String            @default("")
+  creadoEn             DateTime          @default(now()) @map("creado_en")
+  resueltaEn           DateTime?         @map("resuelta_en")
+  convocatoria         ConvocatoriaClase @relation(fields: [convocatoriaId], references: [id], onDelete: Cascade)
+  docenteSolicitante   Docente           @relation("PostulacionDocente", fields: [docenteSolicitanteId], references: [id])
+  solicitante          Usuario           @relation("PostulacionSolicitante", fields: [solicitanteUsuarioId], references: [id])
+
+  @@unique([convocatoriaId, docenteSolicitanteId], map: "postulacion_convocatoria_unica")
+  @@index([convocatoriaId, estado])
+  @@map("POSTULACION_CONVOCATORIA")
+}
+
 /// Una secretaría por institución. No es un agente: no hereda sus permisos.
 model SecretariaInstitucion {
   id            Int         @id @default(autoincrement())
@@ -292,6 +380,8 @@ model Docente {
   actualizadoEn  DateTime             @default(now()) @updatedAt @map("actualizado_en")
   instituciones  DocenteInstitucion[]
   invitacionesClase InvitacionClase[] @relation("InvitacionClaseDocente")
+  convocatorias  ConvocatoriaClase[]  @relation("ConvocatoriaCreada")
+  postulaciones  PostulacionConvocatoria[] @relation("PostulacionDocente")
 
   @@map("DOCENTE")
 }
@@ -991,4 +1081,55 @@ model EnvioCorreo {
   @@index([loteId])
   @@index([solicitadoPorUsuarioId])
   @@map("ENVIO_CORREO")
+}
+
+/// **Tablón de anuncios de la CACE** (fase 3).
+///
+/// Un anuncio es global: lo publica la CACE para toda la comunidad (docentes,
+/// agentes y secretarías de institución). No pertenece a ninguna institución y
+/// por eso no lleva `institucion_id`.
+///
+/// El estado que se guarda solo puede ser `BORRADOR`, `PUBLICADO`, `PAUSADO` o
+/// `ARCHIVADO`. **`VENCIDO` no se guarda**: se calcula al leer comparando
+/// `termina_en` con la hora, así que no hace falta un proceso que repase las
+/// filas cada minuto ni una tarea de limpieza que las deje bien.
+///
+/// Un anuncio publicado **no se borra**: se archiva, y queda en el historial de
+/// la CACE. Igual que en los premios, se guarda quién hizo cada cambio para que
+/// la decisión tenga responsable.
+model AnuncioCace {
+  id                    Int       @id @default(autoincrement())
+  titulo                String
+  resumen               String
+  /// Texto largo del anuncio. Se guarda como texto plano: no se admite HTML.
+  contenido             String    @default("")
+  /// Ruta de la imagen (se sirve desde `/anuncios-imagenes/<archivo>`).
+  imagenUrl             String    @map("imagen_url")
+  /// Texto alternativo de la imagen: obligatorio, también para quien no la ve.
+  imagenAlt             String    @map("imagen_alt")
+  /// Enlace de destino opcional (solo http:// o https://).
+  enlaceUrl             String    @default("") @map("enlace_url")
+  /// ALTA, MEDIA o BAJA. La banda del inicio solo usa ALTA.
+  prioridad             String
+  /// BORRADOR, PUBLICADO, PAUSADO o ARCHIVADO. VENCIDO se calcula al leer.
+  estado                String    @default("BORRADOR")
+  /// Ventana de vigencia. Fuera de ella el anuncio no se muestra.
+  iniciaEn              DateTime  @map("inicia_en")
+  terminaEn             DateTime  @map("termina_en")
+  publicadoEn           DateTime? @map("publicado_en")
+  pausadoEn             DateTime? @map("pausado_en")
+  archivadoEn           DateTime? @map("archivado_en")
+  creadoPorUsuarioId    Int       @map("creado_por_usuario_id")
+  publicadoPorUsuarioId Int?      @map("publicado_por_usuario_id")
+  pausadoPorUsuarioId   Int?      @map("pausado_por_usuario_id")
+  archivadoPorUsuarioId Int?      @map("archivado_por_usuario_id")
+  actualizadoPorId      Int?      @map("actualizado_por_id")
+  creadoEn              DateTime  @default(now()) @map("creado_en")
+  actualizadoEn         DateTime  @default(now()) @updatedAt @map("actualizado_en")
+
+  /// La consulta de vigentes filtra por estado y ventana de fechas.
+  @@index([estado, iniciaEn, terminaEn])
+  @@index([prioridad])
+  @@index([creadoPorUsuarioId])
+  @@map("ANUNCIO_CACE")
 }

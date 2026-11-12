@@ -244,6 +244,13 @@ export class CaceComponent implements OnInit, OnDestroy {
         ruta: '/panel/certificado',
         capacidades: ['disenarCertificados', 'firmarCertificados'],
       },
+      // El tablón de anuncios (fase 3): página propia del panel de la CACE.
+      {
+        id: 'anuncios',
+        etiqueta: 'Anuncios',
+        ruta: '/panel/cace/anuncios',
+        capacidades: ['publicarAnuncios'],
+      },
     ];
 
     return modulos.filter((modulo) => {

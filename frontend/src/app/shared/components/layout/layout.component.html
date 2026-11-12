@@ -473,6 +473,12 @@
     }
 
     <div class="shell-content">
+      <!--
+        Banda de anuncio de la CACE (fase 3): **una sola inclusión** para todos
+        los paneles. El componente decide si se ve (solo en el inicio y solo con
+        un anuncio de prioridad alta vigente); si no hay, no ocupa espacio.
+      -->
+      <app-anuncio-banda />
       <ng-content />
       <footer class="app-footer">
         <a routerLink="/privacidad" target="_blank" rel="noopener">
