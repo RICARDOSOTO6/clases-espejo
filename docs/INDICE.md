@@ -1,7 +1,7 @@
 # 🧭 Índice — dónde está cada cosa
 
 > **Punto de entrada único de la documentación.** Si dudas, empieza aquí.
-> Revisado el **11 de noviembre de 2026**. La columna «modificado» es la fecha del
+> Revisado el **12 de noviembre de 2026**. La columna «modificado» es la fecha del
 > archivo en disco: sirve para saber si un documento está al día o es viejo.
 >
 > Este índice no describe el producto: solo dice **dónde mirar** y **qué no abrir**.
@@ -47,6 +47,8 @@
 | Ver cómo quedó hecha la fase 2 (pantallas, decisiones, verificación) | [`producto/fase-2-implementacion.md`](producto/fase-2-implementacion.md) | 2026-11-11 |
 | Consultar la guía del tablón de anuncios y el trabajo paralelo (fase 3) | [`producto/fase-3-tablon-anuncios.md`](producto/fase-3-tablon-anuncios.md) | 2026-11-11 |
 | Ver cómo quedó hecha la fase 3 (pantallas, decisiones, verificación) | [`producto/fase-3-anuncios-implementacion.md`](producto/fase-3-anuncios-implementacion.md) | 2026-11-11 |
+| Cerrar formalmente las fases 1, 2 y 3 antes de avanzar | [`producto/cierre-fases-1-3.md`](producto/cierre-fases-1-3.md) | 2026-11-12 |
+| Planear clases con más de dos docentes (fase 4) | [`producto/fase-4-mas-de-dos-docentes.md`](producto/fase-4-mas-de-dos-docentes.md) | 2026-11-12 |
 | Ver diagramas (casos de uso, entidad-relación, clases, arquitectura…) | [`producto/diagramas/`](producto/diagramas/) | 2026-10-21 |
 | Preparar una exposición | [`presentacion/`](presentacion/) | 2026-09-29 |
 | Trabajar en el informe técnico de la tesis | [`tesis/`](tesis/) | 2026-11-03 |
