@@ -17,6 +17,7 @@ import { IdentidadCaceService } from '../../core/services/identidad-cace.service
 import { PlantillaCertificadoService } from '../../core/services/plantilla-certificado.service';
 import { PendienteUi, UiStateService } from '../../core/services/ui-state.service';
 import { LayoutComponent } from '../../shared/components/layout/layout.component';
+import { AnuncioBandaComponent } from '../../shared/components/anuncio-banda/anuncio-banda.component';
 import { DisenoCertificadoComponent } from './diseno-certificado/diseno-certificado.component';
 import { InvitarAgenteComponent } from './invitar-agente.component';
 import { DesempenoComponent } from '../../shared/components/desempeno/desempeno.component';
@@ -127,6 +128,7 @@ function normalizarBusqueda(valor: string | null | undefined): string {
     InvitarAgenteComponent,
     DesempenoComponent,
     SeguridadTotpComponent,
+    AnuncioBandaComponent,
   ],
   templateUrl: './cace.component.html',
   styleUrl: './cace.component.css',

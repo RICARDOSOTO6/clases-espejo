@@ -77,15 +77,9 @@ const ICONOS: Record<string, string[]> = {
     'M18 2H6v7a6 6 0 0 0 12 0V2z',
   ],
   // Medalla del certificado (la misma familia Lucide que el resto).
-  certificado: [
-    'M18 8a6 6 0 1 1-12 0 6 6 0 0 1 12 0',
-    'M15.477 12.89 17 22l-5-3-5 3 1.523-9.11',
-  ],
+  certificado: ['M18 8a6 6 0 1 1-12 0 6 6 0 0 1 12 0', 'M15.477 12.89 17 22l-5-3-5 3 1.523-9.11'],
   // Megáfono: el tablón de anuncios de la CACE (fase 3).
-  anuncios: [
-    'm3 11 18-5v12L3 14v-3z',
-    'M11.6 16.8a3 3 0 1 1-5.8-1.6',
-  ],
+  anuncios: ['m3 11 18-5v12L3 14v-3z', 'M11.6 16.8a3 3 0 1 1-5.8-1.6'],
   institucion: [
     'M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18z',
     'M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2',
@@ -111,15 +105,8 @@ const ICONOS: Record<string, string[]> = {
     'M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3',
     'M12 17h.01',
   ],
-  salir: [
-    'M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4',
-    'm16 17 5-5-5-5',
-    'M21 12H9',
-  ],
-  campana: [
-    'M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9',
-    'M10.3 21a1.94 1.94 0 0 0 3.4 0',
-  ],
+  salir: ['M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4', 'm16 17 5-5-5-5', 'M21 12H9'],
+  campana: ['M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9', 'M10.3 21a1.94 1.94 0 0 0 3.4 0'],
   mensajes: [
     'M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z',
   ],
@@ -205,6 +192,12 @@ export class LayoutComponent implements OnInit {
   @Input() flagAlt = '';
   /** Ruta del panel, usada por el logo y por el elemento "Inicio". */
   @Input() homeRoute = '/panel';
+
+  /**
+   * Oculta la banda compartida cuando la pantalla la coloca dentro de su propio
+   * contenido (el panel de la CACE la pone debajo de su cabecera).
+   */
+  @Input() sinBanda = false;
 
   /**
    * Capacidades del usuario, tal como las devuelve `/cace/capacidades`. Es lo
@@ -304,9 +297,7 @@ export class LayoutComponent implements OnInit {
       // Solo se ofrecen los recorridos de las secciones que este rol ve en el
       // menú: la secretaría no tiene «Miembros» ni «Certificado».
       const visibles = new Set(this.items().map((item) => item.id));
-      return GUIA_CACE.filter(
-        (guia) => guia.id === 'completo' || visibles.has(guia.id),
-      );
+      return GUIA_CACE.filter((guia) => guia.id === 'completo' || visibles.has(guia.id));
     }
     if (this.rol === 'SECRETARIA_INSTITUCION') return GUIA_SECRETARIA;
     return this.rol === 'AGENTE' ? GUIA_AGENTE : GUIA_DOCENTE;
@@ -315,25 +306,17 @@ export class LayoutComponent implements OnInit {
   /** Recorrido del apartado actual: el que ofrece el botón de la ayuda. */
   readonly guiaDelApartado = computed<GuiaSeccion>(() => {
     const guias = this.guiasDisponibles();
-    return (
-      buscarGuia(guias, this.apartadoActual()) ??
-      buscarGuia(guias, 'inicio') ??
-      guias[0]
-    );
+    return buscarGuia(guias, this.apartadoActual()) ?? buscarGuia(guias, 'inicio') ?? guias[0];
   });
 
   /** Recorrido que se está mostrando (el pedido o, si no, el del apartado). */
   readonly guiaEnCurso = computed<GuiaSeccion>(
-    () =>
-      buscarGuia(this.guiasDisponibles(), this.guiaPedida()) ??
-      this.guiaDelApartado(),
+    () => buscarGuia(this.guiasDisponibles(), this.guiaPedida()) ?? this.guiaDelApartado(),
   );
 
   /** Los demás recorridos de esta pantalla, para la lista de la ventana de ayuda. */
   readonly otrosRecorridos = computed<GuiaSeccion[]>(() =>
-    this.guiasDisponibles().filter(
-      (guia) => guia.id !== this.guiaDelApartado().id,
-    ),
+    this.guiasDisponibles().filter((guia) => guia.id !== this.guiaDelApartado().id),
   );
 
   readonly pasosGuia = computed<PasoGuia[]>(() => this.guiaEnCurso().pasos);
@@ -385,10 +368,7 @@ export class LayoutComponent implements OnInit {
           icono: 'solicitudes',
           ancla: 'solicitudes',
           contador: 'solicitudesBorrado',
-          capacidades: [
-            'solicitarBorradoInstitucion',
-            'resolverSolicitudesBorrado',
-          ],
+          capacidades: ['solicitarBorradoInstitucion', 'resolverSolicitudesBorrado'],
         },
         // Las tres secciones de la identidad de la CACE (fase 3), en el orden en
         // que aparecen en la pantalla: primero la imagen, después la comunidad y
@@ -593,11 +573,7 @@ export class LayoutComponent implements OnInit {
   readonly institucionPerfil = computed(() => {
     const p = this.perfil();
     if (!p) return null;
-    return (
-      p.agente?.institucion.nombre ??
-      p.docente?.instituciones[0]?.institucion.nombre ??
-      null
-    );
+    return p.agente?.institucion.nombre ?? p.docente?.instituciones[0]?.institucion.nombre ?? null;
   });
 
   /**
@@ -614,9 +590,7 @@ export class LayoutComponent implements OnInit {
       filas.push({ etiqueta: 'Institución', valor: p.agente.institucion.nombre });
       filas.push({
         etiqueta: 'Ubicación',
-        valor: [p.agente.institucion.ciudad, p.agente.institucion.pais]
-          .filter(Boolean)
-          .join(', '),
+        valor: [p.agente.institucion.ciudad, p.agente.institucion.pais].filter(Boolean).join(', '),
       });
     }
     if (p.miembroCace) {
@@ -706,9 +680,7 @@ export class LayoutComponent implements OnInit {
       if (enElPanel) {
         this.ui.solicitarCalendario();
       } else {
-        void this.router
-          .navigate([this.homeRoute])
-          .then(() => this.ui.solicitarCalendario());
+        void this.router.navigate([this.homeRoute]).then(() => this.ui.solicitarCalendario());
       }
       return;
     }
@@ -836,9 +808,7 @@ export class LayoutComponent implements OnInit {
       preparada = await prepararFotoPerfil(archivo);
     } catch {
       this.subiendoFoto.set(false);
-      this.errorFoto.set(
-        'No se pudo leer la imagen. Prueba con otra foto en JPG o PNG.',
-      );
+      this.errorFoto.set('No se pudo leer la imagen. Prueba con otra foto en JPG o PNG.');
       return;
     }
 
@@ -850,9 +820,7 @@ export class LayoutComponent implements OnInit {
       },
       error: (error: HttpErrorResponse) => {
         this.subiendoFoto.set(false);
-        this.errorFoto.set(
-          extraerMensajeError(error, 'No se pudo subir la foto'),
-        );
+        this.errorFoto.set(extraerMensajeError(error, 'No se pudo subir la foto'));
       },
     });
   }
@@ -869,9 +837,7 @@ export class LayoutComponent implements OnInit {
       },
       error: (error: HttpErrorResponse) => {
         this.subiendoFoto.set(false);
-        this.errorFoto.set(
-          extraerMensajeError(error, 'No se pudo quitar la foto'),
-        );
+        this.errorFoto.set(extraerMensajeError(error, 'No se pudo quitar la foto'));
       },
     });
   }
@@ -928,9 +894,7 @@ export class LayoutComponent implements OnInit {
       },
       error: (error: HttpErrorResponse) => {
         this.cambiandoCorreo.set(false);
-        this.errorCorreo.set(
-          extraerMensajeError(error, 'No se pudo pedir el cambio de correo'),
-        );
+        this.errorCorreo.set(extraerMensajeError(error, 'No se pudo pedir el cambio de correo'));
       },
     });
   }

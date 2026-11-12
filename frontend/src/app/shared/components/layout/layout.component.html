@@ -474,11 +474,14 @@
 
     <div class="shell-content">
       <!--
-        Banda de anuncio de la CACE (fase 3): **una sola inclusión** para todas
-        las pantallas autenticadas. El componente decide si se ve (solo con un
-        anuncio de prioridad alta vigente); si no hay, no ocupa espacio.
+        Banda de anuncio de la CACE (fase 3): una sola inclusión para todas las
+        pantallas autenticadas. El componente decide si se ve; si no hay
+        anuncios, no ocupa espacio. Las pantallas que necesitan colocar la banda
+        dentro de su contenido la ocultan con `sinBanda`.
       -->
-      <app-anuncio-banda />
+      @if (!sinBanda) {
+        <app-anuncio-banda />
+      }
       <ng-content />
       <footer class="app-footer">
         <a routerLink="/privacidad" target="_blank" rel="noopener">

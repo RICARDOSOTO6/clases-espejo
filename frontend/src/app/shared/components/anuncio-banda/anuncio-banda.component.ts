@@ -6,23 +6,20 @@ import { AnunciosService } from '../../../core/services/anuncios.service';
 import { Anuncio } from '../../../core/models/anuncio.models';
 import { urlDeArchivo } from '../../../core/utils/url-archivo.util';
 
+/** Milisegundos que cada anuncio permanece visible antes de pasar al siguiente. */
+const ROTACION_MS = 1000;
+
 /**
- * Banda de anuncio global (fase 3).
+ * Banda de anuncios de la CACE (fase 3).
  *
- * Es un componente **compartido** y se incluye **una sola vez**, en el esqueleto
- * del panel (`layout.component.html`), para que no haya dos copias de la misma
- * banda en la misma pantalla. Se muestra en **todas las pantallas autenticadas**
- * del layout, no solo en el inicio:
+ * Se incluye una sola vez en el layout compartido y, en el panel de la CACE,
+ * dentro de su contenido para que quede debajo de la cabecera. Muestra todos los
+ * anuncios vigentes y los rota automáticamente; el usuario también puede pasar
+ * de uno a otro a mano o abrir sus detalles.
  *
- * - solo si hay un anuncio vigente de prioridad `ALTA`;
- * - y si no hay ninguno, **no deja hueco**: no se pinta nada.
- *
- * No se puede cerrar: mientras el anuncio esté vigente, se muestra. Es
- * deliberado —la guía de la fase deja un cierre temporal para más adelante— y
- * por eso no hay ni botón de cerrar ni estado guardado en el navegador.
- *
- * No enseña datos personales: solo la imagen del anuncio (con su texto
- * alternativo), su título y su resumen.
+ * No se muestra si no hay anuncios. La rotación se pausa al pasar el ratón o al
+ * entrar con el teclado, para que leer un anuncio no sea una carrera contra el
+ * temporizador.
  */
 @Component({
   selector: 'app-anuncio-banda',
@@ -35,32 +32,127 @@ export class AnuncioBandaComponent {
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
 
-  /** El anuncio ALTA que ocupa la banda (o ninguno). */
-  readonly anuncio = signal<Anuncio | null>(null);
-
-  /** Imagen del anuncio, con la base del API cuando toca. */
+  /** Los anuncios vigentes, en el orden que devuelve la API. */
+  readonly lista = signal<Anuncio[]>([]);
+  /** Índice del anuncio que ocupa la banda. */
+  readonly indice = signal(0);
+  /** El anuncio actual, o `null` cuando no hay ninguno. */
+  readonly anuncio = computed(() => this.lista()[this.indice()] ?? null);
+  /** Imagen del anuncio actual, con la base del API cuando toca. */
   readonly imagen = computed(() => urlDeArchivo(this.anuncio()?.imagenUrl ?? null));
+  /** Detalle desplegado del anuncio actual. */
+  readonly expandido = signal(false);
+  /** La rotación se detiene mientras el usuario lee o interactúa. */
+  readonly pausado = signal(false);
+
+  private temporizador: ReturnType<typeof setInterval> | null = null;
 
   constructor() {
+    this.destroyRef.onDestroy(() => this.detenerRotacion());
+
     this.router.events
       .pipe(
         filter((evento): evento is NavigationEnd => evento instanceof NavigationEnd),
         takeUntilDestroyed(this.destroyRef),
       )
-      .subscribe(() => this.cargar());
+      .subscribe(() => {
+        this.expandido.set(false);
+        this.cargar();
+      });
 
     this.cargar();
   }
 
-  /**
-   * Pide los anuncios vigentes y se queda con el de prioridad alta. Un fallo no
-   * se anuncia aquí: la banda es un extra del layout y no debe tapar la
-   * pantalla con un error; simplemente no aparece.
-   */
+  /** Pasa al siguiente anuncio; al llegar al final vuelve al primero. */
+  siguiente(): void {
+    const total = this.lista().length;
+    if (total < 2) return;
+    this.indice.update((indice) => (indice + 1) % total);
+    this.expandido.set(false);
+    this.reiniciarRotacion();
+  }
+
+  /** Vuelve al anuncio anterior. */
+  anterior(): void {
+    const total = this.lista().length;
+    if (total < 2) return;
+    this.indice.update((indice) => (indice - 1 + total) % total);
+    this.expandido.set(false);
+    this.reiniciarRotacion();
+  }
+
+  /** Salta a un anuncio concreto desde los puntos de navegación. */
+  irA(indice: number): void {
+    if (indice < 0 || indice >= this.lista().length) return;
+    this.indice.set(indice);
+    this.expandido.set(false);
+    this.reiniciarRotacion();
+  }
+
+  /** Abre o cierra los detalles del anuncio actual. */
+  alternarDetalle(): void {
+    this.expandido.update((valor) => !valor);
+  }
+
+  /** Pausa mientras el puntero está encima. */
+  pausar(): void {
+    this.pausado.set(true);
+    this.detenerRotacion();
+  }
+
+  /** Reanuda al salir, si hay más de un anuncio. */
+  reanudar(): void {
+    this.pausado.set(false);
+    this.iniciarRotacion();
+  }
+
+  /** Fecha corta en español para el detalle. */
+  fechaLegible(iso: string): string {
+    const fecha = new Date(iso);
+    if (Number.isNaN(fecha.getTime())) return '';
+    return new Intl.DateTimeFormat('es-MX', {
+      day: 'numeric',
+      month: 'short',
+      year: 'numeric',
+    }).format(fecha);
+  }
+
   private cargar(): void {
     this.anuncios.vigentes().subscribe({
-      next: (vigentes) => this.anuncio.set(this.anuncios.anuncioDeLaBanda(vigentes)),
-      error: () => this.anuncio.set(null),
+      next: (vigentes) => {
+        this.lista.set(vigentes);
+        this.indice.set(0);
+        this.expandido.set(false);
+        this.iniciarRotacion();
+      },
+      error: () => {
+        this.lista.set([]);
+        this.indice.set(0);
+        this.detenerRotacion();
+      },
     });
+  }
+
+  private iniciarRotacion(): void {
+    this.detenerRotacion();
+    if (this.lista().length < 2 || this.pausado()) return;
+    this.temporizador = setInterval(() => {
+      const total = this.lista().length;
+      if (total < 2) return;
+      this.indice.update((indice) => (indice + 1) % total);
+      this.expandido.set(false);
+    }, ROTACION_MS);
+  }
+
+  private reiniciarRotacion(): void {
+    if (this.pausado()) return;
+    this.iniciarRotacion();
+  }
+
+  private detenerRotacion(): void {
+    if (this.temporizador !== null) {
+      clearInterval(this.temporizador);
+      this.temporizador = null;
+    }
   }
 }

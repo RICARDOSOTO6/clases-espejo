@@ -11,7 +11,10 @@
 > actual**. La verificación de esta pasada se hizo en proceso y en el puerto 3000.
 >
 > **Banda global:** la banda se extendió a todas las pantallas autenticadas. Las
-> medidas de la sección 6 se tomaron cuando solo aparecía en el inicio.
+> medidas de la sección 6 se tomaron cuando solo aparecía en el inicio; ahora
+> rota entre todos los anuncios vigentes cada segundo, se puede expandir y en la
+> CACE se pinta debajo de la cabecera. La medición actual de esa versión está en
+> la sección 6 del estado de verificación del 12 de noviembre.
 
 Este documento dice **qué se construyó**, **qué archivos compartidos se tocaron** y
 **qué le queda al integrador**. La guía explica el porqué; aquí está el cómo.
@@ -22,8 +25,9 @@ Este documento dice **qué se construyó**, **qué archivos compartidos se tocar
 
 - La CACE (presidencia y secretaría) crea anuncios, sube su imagen, los
   previsualiza, los publica, los pausa, los edita y los archiva.
-- Toda la comunidad **con sesión** los lee: banda compacta en todas las pantallas del panel
-  y tablero en `/anuncios`.
+- Toda la comunidad **con sesión** los lee: banda con rotación automática,
+  detalle expandible y contenedor propio en todas las pantallas del panel; en la
+  CACE queda debajo de la cabecera. El tablero completo está en `/anuncios`.
 - Lo vencido y lo archivado quedan en el historial del panel de la CACE.
 - Un anuncio publicado **no se borra**: se archiva. No hay ruta de borrado.
 

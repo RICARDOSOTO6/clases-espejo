@@ -2,6 +2,7 @@
   [userName]="nombreUsuario"
   [rol]="rolCace()"
   [capacidades]="capacidades()"
+  [sinBanda]="true"
   homeRoute="/panel"
   (logout)="logout()"
 >
@@ -15,6 +16,7 @@
       <p>
         <a class="link-button" routerLink="/panel">← Volver a la CACE</a>
       </p>
+      <app-anuncio-banda />
     }
 
     @if (!soloSeccion()) {
@@ -108,6 +110,8 @@
           <div class="alert alert-success" role="status">{{ exito() }}</div>
         }
       </section>
+
+      <app-anuncio-banda />
 
       @if (!debeCambiarPassword() && !cargandoCapacidades()) {
         @if (kpisCace().length > 0) {

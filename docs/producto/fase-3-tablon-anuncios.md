@@ -8,7 +8,7 @@
 
 - Un módulo de anuncios administrado por la CACE.
 - Anuncios con imagen, título, texto, enlace, vigencia y prioridad.
-- Una banda global para anuncios de prioridad alta.
+- Una banda global con todos los anuncios vigentes, rotación automática y detalle expandible.
 - Una página de todos los anuncios vigentes.
 - Un historial de anuncios vencidos para la CACE.
 
@@ -62,8 +62,8 @@ No se borra un anuncio publicado: se archiva. Los vencidos quedan en el historia
 - Solo usuarios autenticados ven los anuncios.
 - Un anuncio aparece desde su fecha de inicio hasta su fecha de fin.
 - El estado `VENCIDO` se calcula al leer; no es necesario un proceso que actualice filas cada minuto.
-- La banda global aparece en todas las pantallas autenticadas si hay un anuncio vigente de prioridad alta.
-- Si no hay anuncio de prioridad alta, la banda no deja hueco.
+- La banda global aparece en todas las pantallas autenticadas si hay al menos un anuncio vigente.
+- Si no hay anuncios vigentes, la banda no deja hueco.
 - En el tablero se muestran todos los anuncios vigentes.
 - El anuncio vigente con mayor prioridad ocupa el lugar principal.
 - Si hay empate de prioridad, se muestra primero el que vence antes.
@@ -77,7 +77,9 @@ Orden de prioridad:
 2. `MEDIA`
 3. `BAJA`
 
-La banda compacta usa únicamente `ALTA`.
+La banda muestra todos los anuncios vigentes, ordenados por prioridad, y rota
+automáticamente cada segundo. La prioridad decide el orden inicial; no impide que
+los anuncios de prioridad media o baja lleguen a verse.
 
 La prioridad no cambia la fecha de vigencia ni permite saltarse el inicio o el fin.
 
@@ -122,13 +124,16 @@ La imagen se guarda en una carpeta propia, por ejemplo `uploads/anuncios`. Al re
 
 La banda:
 
-- es un componente compartido;
-- se carga en todas las pantallas autenticadas;
-- solo aparece con un anuncio `ALTA` vigente;
-- ocupa poco alto;
-- permite abrir el anuncio;
+- es un componente compartido con su propio contenedor;
+- se muestra en todas las pantallas autenticadas;
+- aparece cuando hay al menos un anuncio vigente;
+- rota automáticamente cada segundo entre todos los anuncios;
+- permite pausar la rotación al pasar el ratón o al navegar con el teclado;
+- permite avanzar y retroceder a mano, y saltar con puntos;
+- permite expandir el anuncio para ver su detalle, fechas, prioridad y enlace;
+- en el panel de la CACE se coloca debajo de la cabecera, no encima;
 - no muestra datos personales;
-- no deja hueco cuando no hay anuncio.
+- no deja hueco cuando no hay anuncios.
 
 No se permite cerrar la banda de forma permanente en esta fase: si el anuncio está vigente, se muestra. Se puede añadir un cierre temporal después, si se decide.
 
@@ -267,9 +272,9 @@ Todo lo demás debe quedar dentro de los módulos de la fase 3.
 2. La CACE puede subir una imagen 16:9 con texto alternativo.
 3. La CACE puede publicar un anuncio.
 4. Un usuario autenticado ve el anuncio vigente.
-5. La banda aparece solo con prioridad alta.
-6. Si no hay prioridad alta, la banda no deja hueco.
-7. Un anuncio de prioridad media o baja no ocupa la banda.
+5. La banda aparece en todas las pantallas autenticadas si hay anuncios vigentes.
+6. La banda rota automáticamente entre todos los anuncios vigentes.
+7. Cada anuncio se puede expandir para ver su detalle.
 8. El anuncio vencido desaparece del tablero público.
 9. El anuncio vencido permanece en el historial de la CACE.
 10. La CACE puede pausar, editar y archivar.
@@ -283,7 +288,7 @@ Todo lo demás debe quedar dentro de los módulos de la fase 3.
 |---|---|
 | 1 | Modelo, migración, permisos y API de lectura/administración |
 | 2 | Formulario, subida de imagen, previsualización y estados |
-| 3 | Banda del inicio, página de anuncios y panel CACE |
+| 3 | Banda global, página de anuncios y panel CACE |
 | 4 | Accesibilidad, pruebas, correo/avisos si aplica y estabilización |
 
 ## 17. Trabajo en paralelo con la fase 2

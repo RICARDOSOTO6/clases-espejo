@@ -1,25 +1,112 @@
 @if (anuncio(); as anuncio) {
-  <section class="banda" aria-label="Anuncio de la CACE">
-    <div class="banda-interior">
-      @if (imagen(); as src) {
-        <img
-          class="banda-imagen"
-          [src]="src"
-          [alt]="anuncio.imagenAlt"
-          width="96"
-          height="54"
-          loading="lazy"
-        />
-      }
-      <div class="banda-texto">
-        <p class="banda-etiqueta">Anuncio de la CACE</p>
-        <p class="banda-titulo">{{ anuncio.titulo }}</p>
-        <p class="banda-resumen">{{ anuncio.resumen }}</p>
+  <section
+    class="banda-contenedor"
+    (mouseenter)="pausar()"
+    (mouseleave)="reanudar()"
+    (focusin)="pausar()"
+    (focusout)="reanudar()"
+  >
+    <section class="banda" aria-label="Anuncios de la CACE">
+      <div class="banda-cabecera">
+        @if (imagen(); as src) {
+          <img
+            class="banda-imagen"
+            [src]="src"
+            [alt]="anuncio.imagenAlt"
+            width="144"
+            height="90"
+            loading="lazy"
+          />
+        }
+        <div class="banda-texto">
+          <p class="banda-etiqueta">
+            Anuncio de la CACE
+            @if (lista().length > 1) {
+              <span class="banda-contador">{{ indice() + 1 }} de {{ lista().length }}</span>
+            }
+          </p>
+          <p class="banda-titulo">{{ anuncio.titulo }}</p>
+          <p class="banda-resumen">{{ anuncio.resumen }}</p>
+          <p class="banda-meta">
+            <span class="banda-prioridad">{{ anuncio.prioridad }}</span>
+            <span>Vigente hasta {{ fechaLegible(anuncio.terminaEn) }}</span>
+          </p>
+        </div>
+        <div class="banda-acciones">
+          <button
+            type="button"
+            class="banda-detalle-boton"
+            [attr.aria-expanded]="expandido()"
+            (click)="alternarDetalle()"
+          >
+            {{ expandido() ? 'Ver menos' : 'Ver más' }}
+          </button>
+          <a
+            class="banda-accion"
+            [routerLink]="['/anuncios']"
+            [queryParams]="{ anuncio: anuncio.id }"
+          >
+            Ver tablero
+            <span class="banda-flecha" aria-hidden="true">→</span>
+          </a>
+        </div>
       </div>
-      <a class="banda-accion" [routerLink]="['/anuncios']" [queryParams]="{ anuncio: anuncio.id }">
-        Ver anuncio
-        <span class="banda-flecha" aria-hidden="true">→</span>
-      </a>
-    </div>
+
+      @if (expandido()) {
+        <div class="banda-detalle">
+          <p class="banda-detalle-texto">
+            {{ anuncio.contenido || anuncio.resumen }}
+          </p>
+          <p class="banda-detalle-meta">
+            Prioridad {{ anuncio.prioridad }} · Del {{ fechaLegible(anuncio.iniciaEn) }} al
+            {{ fechaLegible(anuncio.terminaEn) }}
+          </p>
+          @if (anuncio.enlaceUrl) {
+            <a
+              class="banda-enlace"
+              [href]="anuncio.enlaceUrl"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Abrir enlace del anuncio
+              <span aria-hidden="true">↗</span>
+            </a>
+          }
+        </div>
+      }
+
+      @if (lista().length > 1) {
+        <div class="banda-controles" aria-label="Navegar entre anuncios">
+          <button
+            type="button"
+            class="banda-control"
+            (click)="anterior()"
+            aria-label="Anuncio anterior"
+          >
+            <span aria-hidden="true">←</span>
+          </button>
+          <div class="banda-puntos">
+            @for (item of lista(); track item.id; let i = $index) {
+              <button
+                type="button"
+                class="banda-punto"
+                [class.banda-punto-activo]="i === indice()"
+                [attr.aria-current]="i === indice() ? 'true' : null"
+                [attr.aria-label]="'Ver anuncio ' + (i + 1)"
+                (click)="irA(i)"
+              ></button>
+            }
+          </div>
+          <button
+            type="button"
+            class="banda-control"
+            (click)="siguiente()"
+            aria-label="Anuncio siguiente"
+          >
+            <span aria-hidden="true">→</span>
+          </button>
+        </div>
+      }
+    </section>
   </section>
 }

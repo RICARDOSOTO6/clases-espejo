@@ -1,35 +1,42 @@
 /*
- * Banda de anuncio global.
+ * Banda de anuncios de la CACE.
  *
- * Compacta a propósito: una franja de una sola línea de texto alto, con la
- * imagen pequeña al lado y el enlace a la derecha. Cuando no hay anuncio de
- * prioridad alta, el componente no pinta nada, así que no deja hueco.
+ * Es una tarjeta con su propio contenedor, para que quede alineada con el
+ * contenido y no se pegue al borde ni se superponga con la cabecera. La rotación
+ * y el detalle se controlan desde el componente.
  */
 
-.banda {
-  background: var(--accent-soft);
-  border-bottom: 1px solid var(--neutral-200);
+.banda-contenedor {
+  width: 100%;
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: var(--space-4) var(--space-7) 0;
+  box-sizing: border-box;
 }
 
-.banda-interior {
+.banda {
+  overflow: hidden;
+  border: 1px solid var(--neutral-200);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
+}
+
+.banda-cabecera {
   display: flex;
   align-items: center;
   gap: var(--space-4);
-  /* La misma caja que `.content`, para que la banda quede alineada con la
-     pantalla en lugar de pegada al borde. */
-  max-width: 1280px;
-  margin: 0 auto;
-  padding: var(--space-3) var(--space-7);
+  padding: var(--space-4) var(--space-5);
 }
 
 .banda-imagen {
   flex: 0 0 auto;
-  width: 96px;
-  height: 54px;
+  width: 144px;
+  height: 90px;
   object-fit: cover;
-  border-radius: var(--radius-sm);
   border: 1px solid var(--neutral-200);
-  background: var(--surface);
+  border-radius: var(--radius-md);
+  background: var(--accent-soft);
 }
 
 .banda-texto {
@@ -38,46 +45,102 @@
 }
 
 .banda-etiqueta {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
   margin: 0;
+  color: var(--accent-texto);
   font-size: 0.6875rem;
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--accent-texto);
+}
+
+.banda-contador {
+  color: var(--text-muted);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: normal;
+  text-transform: none;
 }
 
 .banda-titulo {
-  margin: 0;
-  font-size: 0.9375rem;
-  font-weight: 600;
-  color: var(--text);
-  /* Una sola línea: la banda no crece de alto por un título largo. */
+  margin: var(--space-1) 0 0;
   overflow: hidden;
+  color: var(--text);
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.3;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .banda-resumen {
-  margin: 0;
-  font-size: 0.8125rem;
-  color: var(--text-muted);
+  margin: var(--space-1) 0 0;
   overflow: hidden;
+  color: var(--text-muted);
+  font-size: 0.8125rem;
+  line-height: 1.4;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.banda-accion {
+.banda-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: var(--space-2) 0 0;
+  color: var(--text-muted);
+  font-size: 0.75rem;
+}
+
+.banda-prioridad {
+  padding: 0.125rem 0.5rem;
+  border-radius: var(--radius-pill);
+  background: var(--accent-soft);
+  color: var(--accent-texto);
+  font-size: 0.6875rem;
+  font-weight: 700;
+}
+
+.banda-acciones {
+  display: flex;
   flex: 0 0 auto;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--space-2);
+}
+
+.banda-detalle-boton,
+.banda-accion {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 6px;
-  padding: 0.4375rem 0.875rem;
+  padding: 0.4375rem 0.75rem;
   border-radius: var(--radius-field);
-  background: var(--accent);
-  color: var(--white);
-  font-size: 0.875rem;
+  font-size: 0.8125rem;
   font-weight: 600;
   text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.banda-detalle-boton {
+  border: 1px solid var(--neutral-300);
+  background: var(--surface);
+  color: var(--text);
+}
+
+.banda-detalle-boton:hover {
+  background: var(--bg);
+}
+
+.banda-accion {
+  border: 1px solid transparent;
+  background: var(--accent);
+  color: var(--white);
   transition: background-color 0.15s ease;
 }
 
@@ -85,8 +148,11 @@
   background: var(--accent-hover);
 }
 
-/* Foco visible: la banda es un enlace y tiene que verse al llegar con Tab. */
-.banda-accion:focus-visible {
+.banda-detalle-boton:focus-visible,
+.banda-accion:focus-visible,
+.banda-control:focus-visible,
+.banda-punto:focus-visible,
+.banda-enlace:focus-visible {
   outline: 3px solid var(--accent-deep);
   outline-offset: 2px;
 }
@@ -96,20 +162,114 @@
   line-height: 1;
 }
 
-@media (max-width: 960px) {
-  .banda-resumen {
-    display: none;
-  }
+.banda-detalle {
+  padding: var(--space-4) var(--space-5);
+  border-top: 1px solid var(--neutral-200);
+  background: var(--bg);
 }
 
-@media (max-width: 640px) {
-  .banda-interior {
-    gap: var(--space-3);
-    padding: var(--space-3) var(--space-4);
+.banda-detalle-texto {
+  margin: 0;
+  color: var(--text);
+  font-size: 0.875rem;
+  line-height: 1.55;
+  white-space: pre-line;
+}
+
+.banda-detalle-meta {
+  margin: var(--space-2) 0 0;
+  color: var(--text-muted);
+  font-size: 0.75rem;
+}
+
+.banda-enlace {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: var(--space-2);
+  color: var(--accent-texto);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.banda-controles {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-4);
+  border-top: 1px solid var(--neutral-200);
+}
+
+.banda-control {
+  display: inline-grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border: 1px solid var(--neutral-300);
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--text);
+  cursor: pointer;
+}
+
+.banda-control:hover {
+  background: var(--bg);
+}
+
+.banda-puntos {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.banda-punto {
+  width: 7px;
+  height: 7px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--neutral-300);
+  cursor: pointer;
+}
+
+.banda-punto-activo {
+  width: 18px;
+  border-radius: var(--radius-pill);
+  background: var(--accent);
+}
+
+@media (max-width: 720px) {
+  .banda-contenedor {
+    padding: var(--space-3) var(--space-4) 0;
+  }
+
+  .banda-cabecera {
+    flex-wrap: wrap;
+    align-items: flex-start;
+    padding: var(--space-3);
   }
 
   .banda-imagen {
-    width: 64px;
-    height: 36px;
+    width: 100%;
+    height: 132px;
+  }
+
+  .banda-texto {
+    flex-basis: 100%;
+  }
+
+  .banda-titulo,
+  .banda-resumen {
+    white-space: normal;
+  }
+
+  .banda-acciones {
+    flex-direction: row;
+    width: 100%;
+  }
+
+  .banda-acciones > * {
+    flex: 1 1 0;
   }
 }
