@@ -125,6 +125,21 @@ Evidencia del 12 de noviembre de 2026 con dos guiones:
 Capturas en [`capturas-fase-1/`](capturas-fase-1/): panel, formulario y ficha de la
 clase, en escritorio y en móvil.
 
+## 2 quater. Concurrencia de aceptaciones (transversal P1)
+
+Guion [`verificar-concurrencia-aceptacion.mjs`](../../backend/scripts/verificar-concurrencia-aceptacion.mjs),
+contra la base desechable: tres docentes con sesión, una publicación con enlace
+privado y **dos aceptaciones a la vez**.
+
+| Comprobación | Resultado |
+|---|---|
+| Las dos aceptaciones salen en paralelo (`Promise.all`) | una gana (**201**) y la otra recibe **410** |
+| Se crea una sola clase espejo | proyectos **7 → 8**: exactamente uno nuevo |
+| Resultado | **6 comprobaciones, 0 fallos** |
+
+La aceptación perdedora responde **410** («el enlace ya no está disponible»), no
+409; es la respuesta correcta del flujo y así queda anotado.
+
 ## 3. Correo
 
 | Comprobación | Resultado |
@@ -242,7 +257,7 @@ fase 2 además borra la publicación por la API. No se dejan puestos.
 | Fase 1 · docente solitario | *(sin asignar)* | — | §2 ter (24 comprobaciones por API + 7 de navegador, todas en verde) | **Lista para firmar**, salvo L-3 |
 | Fase 2 · buscar par | *(sin asignar)* | — | §2 bis (30 comprobaciones, 0 fallos) + 10 pruebas nuevas de frontend + suite `convocatorias.e2e-spec.ts` | **Lista para firmar** |
 | Fase 3 · anuncios | *(sin asignar)* | — | §2 de este acta + [implementación](fase-3-anuncios-implementacion.md#8-verificación-de-cierre-12-de-noviembre-de-2026) | **Lista para firmar** |
-| Transversal | *(sin asignar)* | — | §1, §3 y §5 de este acta | **Pendiente** (L-2, L-3, L-9) |
+| Transversal | *(sin asignar)* | — | §1, §2 quater, §3 y §5 de este acta | **Pendiente** (L-2, L-3, L-9: contraseñas de demostración, recepción del correo y datos de prueba que se quieran conservar) |
 
 Una fase pasa a **Cerrada** cuando la persona responsable escribe su nombre y la
 fecha en su fila. Este acta no se firma sola.
