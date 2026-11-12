@@ -48,6 +48,8 @@
 | Consultar la guía del tablón de anuncios y el trabajo paralelo (fase 3) | [`producto/fase-3-tablon-anuncios.md`](producto/fase-3-tablon-anuncios.md) | 2026-11-11 |
 | Ver cómo quedó hecha la fase 3 (pantallas, decisiones, verificación) | [`producto/fase-3-anuncios-implementacion.md`](producto/fase-3-anuncios-implementacion.md) | 2026-11-11 |
 | Cerrar formalmente las fases 1, 2 y 3 antes de avanzar | [`producto/cierre-fases-1-3.md`](producto/cierre-fases-1-3.md) | 2026-11-12 |
+| Ver el acta de cierre: qué está comprobado, qué no y qué falta firmar | [`producto/acta-de-cierre-fases-1-3.md`](producto/acta-de-cierre-fases-1-3.md) | 2026-11-12 |
+| Ver las capturas de la fase 3 (banda, tablero y panel, escritorio y móvil) | [`producto/capturas-fase-3/`](producto/capturas-fase-3/) | 2026-11-12 |
 | Planear clases con más de dos docentes (fase 4) | [`producto/fase-4-mas-de-dos-docentes.md`](producto/fase-4-mas-de-dos-docentes.md) | 2026-11-12 |
 | Ver diagramas (casos de uso, entidad-relación, clases, arquitectura…) | [`producto/diagramas/`](producto/diagramas/) | 2026-10-21 |
 | Preparar una exposición | [`presentacion/`](presentacion/) | 2026-09-29 |
@@ -255,3 +257,21 @@ Reordenación de documentos **sin tocar una línea de código ni de configuraci�
 
 **No se movió ni se borró nada** de `backend/`, `frontend/`, `backend/plantillas/`,
 `backend/assets/` ni de ningún archivo que use la aplicación.
+---
+
+## Qué cambió el 12 de noviembre de 2026
+
+Cierre de las fases 1, 2 y 3: **documentación y evidencia, sin funciones nuevas**.
+
+- Se añadió el [`acta de cierre`](producto/acta-de-cierre-fases-1-3.md): qué está
+  comprobado, qué no, qué datos de prueba se borraron y qué falta firmar.
+- La fase 3 tiene su verificación de cierre en
+  [`producto/fase-3-anuncios-implementacion.md`](producto/fase-3-anuncios-implementacion.md)
+  (apartado 8) y sus capturas en
+  [`producto/capturas-fase-3/`](producto/capturas-fase-3/).
+- Se añadieron dos guiones para repetir la evidencia:
+  `backend/scripts/verificar-cierre-fase3-api.mjs` y
+  `backend/scripts/verificar-cierre-fase3-navegador.mjs`.
+- Se limpió la base de demostración: 6 anuncios de prueba y 58 imágenes
+  huérfanas menos; queda el anuncio de demostración «Jornada de
+  internacionalización».

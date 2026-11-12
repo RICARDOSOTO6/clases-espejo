@@ -132,6 +132,12 @@ la fase 2 (`backend/src/convocatorias/`, `backend/src/docente-solitario/`,
 
 ## 6. Cómo se comprobó
 
+> **Nota (2026-11-12).** Esta tabla es la comprobación **del día en que se
+> implementó**, con la fase 2 todavía a medias (por eso el `nest build` fallaba).
+> La verificación **final**, ya con todo integrado y con la base de demostración
+> limpia, está en el apartado 8 de este mismo documento y en el
+> [acta de cierre](acta-de-cierre-fases-1-3.md).
+
 Todo esto está hecho y en verde salvo lo que se anota:
 
 | Comprobación | Resultado |
@@ -176,3 +182,88 @@ estaba.
 - Lectura del tablero en un lector de pantalla real. Sí se comprobó lo que se
   puede medir: texto alternativo obligatorio, foco visible en los enlaces y
   contraste del texto sobre su fondo (23, 32, 51 sobre blanco).
+
+## 8. Verificación de cierre (12 de noviembre de 2026)
+
+Pasada hecha **con todo integrado**, la base de demostración limpia y la
+aplicación levantada en `:3000` (no en `:3001`). Los guiones que producen esta
+evidencia están en
+[`backend/scripts/verificar-cierre-fase3-api.mjs`](../../backend/scripts/verificar-cierre-fase3-api.mjs)
+y
+[`backend/scripts/verificar-cierre-fase3-navegador.mjs`](../../backend/scripts/verificar-cierre-fase3-navegador.mjs),
+así que cualquiera puede repetirla.
+
+### Regresión
+
+| Comprobación | Resultado |
+|---|---|
+| `npx tsc -p tsconfig.json --noEmit` (backend) | sin errores |
+| `npm run lint:ci` (backend) | limpio |
+| `npx nest build` (backend) | correcto |
+| `npm test -- --runInBand` (backend) | **20 suites · 103 pruebas**, en verde |
+| `npx jest --config ./test/jest-e2e.json --runInBand` | **29 suites · 213 pruebas**, en verde |
+| `npx tsc` + `npx ngc` + `npm run lint:ci` (frontend) | sin errores |
+| `npx ng test --watch=false` (frontend) | **12 archivos · 46 pruebas**, en verde |
+| `npx ng build` (frontend) | correcto (aviso de presupuesto de CSS que ya existía) |
+
+### API: matriz de permisos y flujo (26 comprobaciones)
+
+| Caso | Esperado | Obtenido |
+|---|---|---|
+| `GET /anuncios` sin sesión | 401 | 401 |
+| `GET /anuncios` como docente, agente, secretaría CACE y presidencia | 200 | 200 en las cuatro |
+| `GET/POST /cace/anuncios` como docente y como agente | 403 | 403 en los cuatro casos |
+| `GET /cace/anuncios` como presidencia y como secretaría CACE | 200 | 200 |
+| `POST /cace/anuncios/imagen` como secretaría | 201 | 201 |
+| `POST /cace/anuncios` como secretaría | 201 + `BORRADOR` | 201 + `BORRADOR` (id 7, «creadoPor Laura Mendoza Ríos») |
+| `POST /:id/publicar` como secretaría | 201 + `PUBLICADO` | 201 + `PUBLICADO` |
+| Orden del tablero | `ALTA` antes que `BAJA` | `ALTA > ALTA > MEDIA > BAJA` |
+| Validaciones (título corto, fin antes del inicio, enlace no http, HTML, imagen ajena, prioridad inventada) | 400 | 400 en las seis |
+
+La única comprobación que **no** pasó fue el inicio de sesión de la cuenta de
+**secretaría de institución** de demostración (usuario 77): su contraseña no está
+documentada. No es un defecto de la fase 3 —ese rol solo lee anuncios— pero queda
+anotado en el acta como limitación.
+
+### Navegador (Chrome 157 por DevTools, 31 comprobaciones)
+
+| Qué | Medida |
+|---|---|
+| Banda en el inicio de la CACE | presente, **169 px** de alto, debajo de la cabecera, imagen cargada con texto alternativo |
+| Rotación | el título cambia a los **6 s**; con el ratón encima **no** cambia |
+| Detalle expandible | abre con el texto del anuncio; el botón pasa a «Ver menos» y `aria-expanded="true"` |
+| Controles alcanzables con el teclado | **8 de 8** |
+| Banda fuera del inicio (`/anuncios`, `/panel/personalizacion`, `/panel/cace/anuncios`, `/buscar-par`) | **no aparece** en ninguna |
+| Tablero | 1 ficha principal + tarjetas, 4 filtros, enlaces con `rel="noopener noreferrer"`, sin desbordamiento |
+| Panel de la CACE | botón «Nuevo anuncio», 5 filtros, filas con estado y acciones; **la secretaría de la CACE lo ve y puede crear** |
+| Escritorio 1366×900 · tableta 768×1024 · móvil 390×844 | sin desbordamiento horizontal (1351≤1366, 753≤768, 390≤390) y **consola sin errores** |
+| Docente | la banda le aparece arriba del contenido y el menú **no** tiene «Anuncios» (llega por la banda) |
+
+Las capturas del estado final están en
+[`capturas-fase-3/`](capturas-fase-3/): escritorio con la banda, detalle
+desplegado, tablero y panel de la CACE, en escritorio y en móvil.
+
+### Correo
+
+La fase 3 no envía correo (decisión del acta: **no aplica**). El correo de los
+flujos que sí lo usan se comprobó aparte: `verify()` contra
+`smtp.gmail.com` correcto y un mensaje de prueba aceptado con
+`250 2.0.0 OK … gsmtp` el 12 de noviembre de 2026 a las 18:03 UTC. La recepción
+en el buzón queda a confirmación de la persona.
+
+### Limpieza de datos
+
+Se borraron **6 anuncios de prueba** (ids 1, 4, 7, 8, 9 y 10) y **58 imágenes**
+huérfanas de `uploads/anuncios` (las de las pruebas e2e incluidas). Queda **un**
+anuncio, el de demostración: «Jornada de internacionalización» (id 3, `ALTA`,
+publicado), con su imagen.
+
+## 9. Lo que queda abierto para el acta
+
+- Firma de la fase 3: la decide la persona responsable (ver el
+  [acta de cierre](acta-de-cierre-fases-1-3.md)).
+- Prueba con un lector de pantalla real (P2): no se hizo.
+- La banda en móvil ocupa **399 px** de alto. Es usable y no desborda, pero no es
+  «poco alto»: mejora visual pendiente (P2).
+- Correo o avisos al publicar un anuncio (P2): no implementado y decidido como no
+  aplicable en esta fase.

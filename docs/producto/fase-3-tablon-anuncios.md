@@ -1,6 +1,9 @@
 # Guía de la fase 3 · Tablón de anuncios de la CACE
 
-**Estado:** implementada y verificada (11 de noviembre de 2026)  
+**Estado:** implementada y verificada (11 de noviembre de 2026); **revisada para el
+cierre el 12 de noviembre de 2026** (ver el
+[acta de cierre](acta-de-cierre-fases-1-3.md#2-fase-3--anuncios) y el apartado 8 de
+[`fase-3-anuncios-implementacion.md`](fase-3-anuncios-implementacion.md)).  
 **Depende de:** ninguna fase funcional; puede desarrollarse en paralelo con la fase 2  
 **Objetivo:** que la presidencia y las secretarías de la CACE publiquen anuncios vigentes para toda la comunidad, con una banda en el inicio de cada panel y un tablero de consulta.
 
@@ -402,10 +405,25 @@ Verificado el **11 de noviembre de 2026**:
 - API servida en `:3000` respondiendo para la CACE;
 - rutas `/anuncios` y `/panel/cace/anuncios` sirviendo la aplicación.
 
-No verificado en esta pasada:
+Verificado además el **12 de noviembre de 2026** (revisión de cierre, con la base
+de demostración limpia y la aplicación en `:3000`):
 
-- revisión visual en navegador y móvil;
-- aparición real de la banda de inicio en una sesión de navegador;
-- uso de la interfaz con datos de producción.
+- **navegador**: la banda aparece en el inicio de cada panel (169 px en escritorio,
+  debajo de la cabecera en la CACE), rota cada **6 s**, se detiene con el ratón
+  encima, se expande («Ver más» → «Ver menos», `aria-expanded`), y **no** aparece en
+  `/anuncios`, `/panel/personalizacion`, `/panel/cace/anuncios` ni `/buscar-par`;
+- **móvil y tableta**: 390×844 y 768×1024 sin desbordamiento horizontal y con la
+  consola limpia (en la fase 3 y en el tablero de «buscar par»);
+- **teclado**: los 8 controles de la banda se alcanzan y enfocan;
+- **permisos**: matriz de 26 comprobaciones por API (401 sin sesión; 403 en
+  `/cace/anuncios` para docente y agente; 200 y alta para presidencia y secretaría
+  CACE; seis validaciones con 400);
+- **secretaría de la CACE**: entra al panel y ve «Nuevo anuncio»;
+- **limpieza**: 6 anuncios de prueba y 58 imágenes huérfanas borradas; queda el
+  anuncio de demostración «Jornada de internacionalización».
 
-La banda y el panel están compilados y sus APIs están cubiertas por e2e; la revisión visual sigue pendiente.
+La evidencia, las capturas y lo que **no** se comprobó están en el
+[acta de cierre](acta-de-cierre-fases-1-3.md) y en el apartado 8 de
+[`fase-3-anuncios-implementacion.md`](fase-3-anuncios-implementacion.md). Sigue sin
+hacerse la prueba con un **lector de pantalla real** (P2) y no hay correo de
+anuncios porque la decisión del acta es que **no aplica** en esta fase.
