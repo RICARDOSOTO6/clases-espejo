@@ -2,13 +2,13 @@
 
 **Estado:** implementada y verificada (11 de noviembre de 2026)  
 **Depende de:** ninguna fase funcional; puede desarrollarse en paralelo con la fase 2  
-**Objetivo:** que la presidencia y las secretarías de la CACE publiquen anuncios vigentes para toda la comunidad, con una banda en el inicio y un tablero de consulta.
+**Objetivo:** que la presidencia y las secretarías de la CACE publiquen anuncios vigentes para toda la comunidad, con una banda global y un tablero de consulta.
 
 ## 1. Qué agrega esta fase
 
 - Un módulo de anuncios administrado por la CACE.
 - Anuncios con imagen, título, texto, enlace, vigencia y prioridad.
-- Una banda compacta en el inicio para anuncios de prioridad alta.
+- Una banda global para anuncios de prioridad alta.
 - Una página de todos los anuncios vigentes.
 - Un historial de anuncios vencidos para la CACE.
 
@@ -62,7 +62,7 @@ No se borra un anuncio publicado: se archiva. Los vencidos quedan en el historia
 - Solo usuarios autenticados ven los anuncios.
 - Un anuncio aparece desde su fecha de inicio hasta su fecha de fin.
 - El estado `VENCIDO` se calcula al leer; no es necesario un proceso que actualice filas cada minuto.
-- La banda del inicio solo aparece si hay un anuncio vigente de prioridad alta.
+- La banda global aparece en todas las pantallas autenticadas si hay un anuncio vigente de prioridad alta.
 - Si no hay anuncio de prioridad alta, la banda no deja hueco.
 - En el tablero se muestran todos los anuncios vigentes.
 - El anuncio vigente con mayor prioridad ocupa el lugar principal.
@@ -118,17 +118,17 @@ PUBLICADO → ARCHIVADO
 
 La imagen se guarda en una carpeta propia, por ejemplo `uploads/anuncios`. Al reemplazarla se borra la anterior si no está en uso.
 
-## 8. Banda del inicio
+## 8. Banda global
 
 La banda:
 
 - es un componente compartido;
-- se carga en el inicio de todos los paneles;
+- se carga en todas las pantallas autenticadas;
 - solo aparece con un anuncio `ALTA` vigente;
 - ocupa poco alto;
 - permite abrir el anuncio;
 - no muestra datos personales;
-- no se repite en todas las pantallas si ya está en el inicio.
+- no deja hueco cuando no hay anuncio.
 
 No se permite cerrar la banda de forma permanente en esta fase: si el anuncio está vigente, se muestra. Se puede añadir un cierre temporal después, si se decide.
 
@@ -400,7 +400,7 @@ Verificado el **11 de noviembre de 2026**:
 No verificado en esta pasada:
 
 - revisión visual en navegador y móvil;
-- aparición real de la banda en el inicio con una sesión de navegador;
+- aparición real de la banda global en una sesión de navegador;
 - uso de la interfaz con datos de producción.
 
 La banda y el panel están compilados y sus APIs están cubiertas por e2e; la revisión visual sigue pendiente.

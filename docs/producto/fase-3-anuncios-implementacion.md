@@ -9,6 +9,9 @@
 > unitarias pasan. La sección 6 conserva las comprobaciones del estado aislado y
 > del puerto 3001; el fallo de build que describe allí **no representa el estado
 > actual**. La verificación de esta pasada se hizo en proceso y en el puerto 3000.
+>
+> **Banda global:** la banda se extendió a todas las pantallas autenticadas. Las
+> medidas de la sección 6 se tomaron cuando solo aparecía en el inicio.
 
 Este documento dice **qué se construyó**, **qué archivos compartidos se tocaron** y
 **qué le queda al integrador**. La guía explica el porqué; aquí está el cómo.
@@ -19,7 +22,7 @@ Este documento dice **qué se construyó**, **qué archivos compartidos se tocar
 
 - La CACE (presidencia y secretaría) crea anuncios, sube su imagen, los
   previsualiza, los publica, los pausa, los edita y los archiva.
-- Toda la comunidad **con sesión** los lee: banda compacta en el inicio del panel
+- Toda la comunidad **con sesión** los lee: banda compacta en todas las pantallas del panel
   y tablero en `/anuncios`.
 - Lo vencido y lo archivado quedan en el historial del panel de la CACE.
 - Un anuncio publicado **no se borra**: se archiva. No hay ruta de borrado.

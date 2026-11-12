@@ -1,4 +1,4 @@
-@if (enInicio() && anuncio(); as anuncio) {
+@if (anuncio(); as anuncio) {
   <section class="banda" aria-label="Anuncio de la CACE">
     <div class="banda-interior">
       @if (imagen(); as src) {
@@ -16,11 +16,7 @@
         <p class="banda-titulo">{{ anuncio.titulo }}</p>
         <p class="banda-resumen">{{ anuncio.resumen }}</p>
       </div>
-      <a
-        class="banda-accion"
-        [routerLink]="['/anuncios']"
-        [queryParams]="{ anuncio: anuncio.id }"
-      >
+      <a class="banda-accion" [routerLink]="['/anuncios']" [queryParams]="{ anuncio: anuncio.id }">
         Ver anuncio
         <span class="banda-flecha" aria-hidden="true">→</span>
       </a>
