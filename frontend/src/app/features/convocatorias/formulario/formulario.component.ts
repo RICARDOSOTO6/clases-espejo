@@ -1,11 +1,5 @@
 import { Component, computed, inject, signal } from '@angular/core';
-import {
-  FormArray,
-  FormBuilder,
-  FormGroup,
-  ReactiveFormsModule,
-  Validators,
-} from '@angular/forms';
+import { FormArray, FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { HttpErrorResponse } from '@angular/common/http';
 import { AuthService } from '../../../core/services/auth.service';
@@ -19,11 +13,7 @@ import {
 } from '../../../core/models/convocatoria.models';
 import { PAISES } from '../../../core/constants/catalogos';
 import { extraerMensajeError } from '../../../core/utils/http-error.util';
-import {
-  claveLocal,
-  hoyTexto,
-  instanteDesdeLocal,
-} from '../../../core/utils/fecha.util';
+import { claveLocal, hoyTexto, instanteDesdeLocal } from '../../../core/utils/fecha.util';
 import { inicioDe } from '../apoyo';
 
 /** Mínimo y máximo del objetivo (lo mismo que valida la API). */
@@ -69,9 +59,7 @@ export class FormularioConvocatoriaComponent {
   });
 
   readonly rolLayout = computed(() =>
-    this.auth.currentUser()?.docenteIndependiente
-      ? 'DOCENTE_SOLITARIO'
-      : 'DOCENTE',
+    this.auth.currentUser()?.docenteIndependiente ? 'DOCENTE_SOLITARIO' : 'DOCENTE',
   );
 
   readonly homeRoute = computed(() => inicioDe(this.rolLayout()));
@@ -117,9 +105,9 @@ export class FormularioConvocatoriaComponent {
     return Number.isFinite(numero) && numero > 0 ? numero : null;
   }
 
-  private sesionNueva(): FormGroup {
+  private sesionNueva(titulo = 'Sesión 1'): FormGroup {
     return this.fb.group({
-      titulo: ['Sesión ' + (this.sesiones?.length ? this.sesiones.length + 1 : 1)],
+      titulo: [titulo],
       fecha: ['', [Validators.required]],
       duracionMinutos: [60],
       enlaceVirtual: [''],
@@ -127,7 +115,7 @@ export class FormularioConvocatoriaComponent {
   }
 
   agregarSesion(): void {
-    this.sesiones.push(this.sesionNueva());
+    this.sesiones.push(this.sesionNueva(`Sesión ${this.sesiones.length + 1}`));
   }
 
   quitarSesion(indice: number): void {
@@ -196,9 +184,7 @@ export class FormularioConvocatoriaComponent {
     this.guardando.set(true);
     const dto = this.aDto();
     const peticion =
-      this.id !== null
-        ? this.service.actualizar(this.id, dto)
-        : this.service.crear(dto);
+      this.id !== null ? this.service.actualizar(this.id, dto) : this.service.crear(dto);
 
     peticion.subscribe({
       next: (guardada) => {
@@ -208,20 +194,16 @@ export class FormularioConvocatoriaComponent {
           void this.router.navigate(['/buscar-par/mias']);
           return;
         }
-        this.service
-          .publicar(guardada.id, this.formulario.value.vigenciaDias ?? 30)
-          .subscribe({
-            next: () => {
-              this.guardando.set(false);
-              void this.router.navigate(['/buscar-par/mias']);
-            },
-            error: (err: HttpErrorResponse) => {
-              this.guardando.set(false);
-              this.error.set(
-                extraerMensajeError(err, 'No se pudo publicar la clase'),
-              );
-            },
-          });
+        this.service.publicar(guardada.id, this.formulario.value.vigenciaDias ?? 30).subscribe({
+          next: () => {
+            this.guardando.set(false);
+            void this.router.navigate(['/buscar-par/mias']);
+          },
+          error: (err: HttpErrorResponse) => {
+            this.guardando.set(false);
+            this.error.set(extraerMensajeError(err, 'No se pudo publicar la clase'));
+          },
+        });
       },
       error: (err: HttpErrorResponse) => {
         this.guardando.set(false);
