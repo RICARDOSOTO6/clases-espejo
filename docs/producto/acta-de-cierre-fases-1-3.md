@@ -26,7 +26,7 @@ persona responsable, no este documento.
 | `npx tsc -p tsconfig.app.json --noEmit` · frontend | sin errores |
 | `npx ngc -p tsconfig.app.json --noEmit` · frontend | sin errores |
 | `npm run lint:ci` · frontend | limpio |
-| `npx ng test --watch=false` · frontend | **12 archivos · 46 pruebas**, en verde |
+| `npx ng test --watch=false` · frontend | **14 archivos · 56 pruebas**, en verde (las dos specs de «buscar par» entraron el 12-11) |
 | `npx ng build` · frontend | correcto (aviso de presupuesto de CSS ya existente) |
 
 ## 2. Fase 3 · anuncios
@@ -73,7 +73,7 @@ teclado (8 de 8). Capturas en
 Evidencia del 12 de noviembre de 2026 con el guion
 [`verificar-cierre-fase2.mjs`](../../backend/scripts/verificar-cierre-fase2.mjs),
 que recorre el flujo con **dos docentes de verdad** y **borra lo que crea**.
-Resultado: **24 comprobaciones, 0 fallos**. Capturas en
+Resultado: **30 comprobaciones, 0 fallos**. Capturas en
 [`capturas-fase-2/`](capturas-fase-2/).
 
 | Criterio de la guía (§8) | Evidencia | Estado |
@@ -87,8 +87,8 @@ Resultado: **24 comprobaciones, 0 fallos**. Capturas en
 | Publicación llena o cerrada sale del tablero | Al borrarla deja de aparecer (comprobado) | **hecho** |
 | Permisos de agente y de usuario sin sesión | Agente **403**, sin sesión **401** | **hecho** |
 | Texto público sin datos de contacto | Un objetivo con un correo se rechaza con **400** | **hecho** |
-| Móvil revisado | **No** en esta pasada: la revisión móvil de «buscar par» que hay es la del tablero a 390×844 sin desbordamiento (fase 3, sesión de docente) | **pendiente** (P1) |
-| Pruebas de frontend del tablero y del formulario | **No** existen specs propias de esas pantallas | **pendiente** (P1) |
+| Móvil revisado | Tablero, formulario y «mis publicaciones» a **390×844** y **768×1024**: sin desbordamiento y con la consola limpia | **hecho** |
+| Pruebas de frontend del tablero y del formulario | Dos specs nuevas: **10 pruebas** (5 + 5) en verde, con la suite completa en **56** | **hecho** |
 
 ## 3. Correo
 
@@ -116,7 +116,7 @@ envíos masivos. Está explicado en
 | L-5 | Lector de pantalla real: no se probó. Sí se comprobó el texto alternativo, `aria-expanded`, el foco y el contraste | P2 | documentado |
 | L-6 | Correo o avisos al publicar un anuncio: no implementado. Decisión: **no aplica** en la fase 3 (el anuncio se ve en la banda y en el tablero) | P2 | cerrado como decisión |
 | L-7 | Aviso de presupuesto de CSS en `diseno-certificado.component.css` (391 bytes por encima de 12 kB) | P2 | documentado; ya existía |
-| L-8 | Fase 2: **no es móvil revisado del todo** y **no hay specs de frontend** de las pantallas de «buscar par» | P1 | **abierto**; la guía lo pide antes de firmar la fase 2 |
+| L-8 | Fase 2: faltaban la revisión móvil y las specs de frontend de «buscar par» | P1 | **resuelto el 12-11**: medidas a 390×844 y 768×1024 sin desbordamiento, y dos specs nuevas (`tablero.component.spec.ts`, `formulario.component.spec.ts`) con 10 pruebas en verde |
 | L-9 | La base de demostración tiene **datos de pruebas anteriores** que no son de esta pasada: 6 clases espejo/solicitudes (`37, 50, 59, 60, 61, 62`), 5 listas de alumnos y **23 certificados emitidos** (la documentación del proyecto decía «0 emitidos»). No se borraron porque no está claro cuáles se quieren enseñar | P1 | **abierto**; decisión de la persona responsable |
 
 ## 5. Limpieza de datos de la base de demostración
@@ -158,9 +158,9 @@ qué se quiere enseñar; ver limitación L-9):
   acceso; carga de lista desde Excel/CSV; cierre de una clase solitaria; emisión y
   descarga del certificado con sello CACE; enlace privado revocado, vencido y ya
   usado; revisión móvil del panel solitario.
-- **Fase 2 (hecha casi entera el 12-11, ver §2 bis):** quedan la **revisión móvil**
-  de sus pantallas y las **pruebas de frontend** del tablero y del formulario
-  (L-8); la aceptación que crea la clase está cubierta por la suite e2e.
+- **Fase 2 (hecha el 12-11, ver §2 bis):** no queda nada pendiente. La revisión
+  móvil y las pruebas de frontend que faltaban están hechas (L-8 resuelto), y la
+  aceptación que crea la clase está cubierta por la suite e2e.
 - **Transversal:** concurrencia de aceptaciones; comprobación del respaldo antes de
   tocar datos; etiqueta de versión y notas de entrega; y las limitaciones L-2, L-3
   y L-9.
@@ -205,7 +205,7 @@ fase 2 además borra la publicación por la API. No se dejan puestos.
 | Fase | Responsable | Fecha | Evidencia | Estado |
 |---|---|---|---|---|
 | Fase 1 · docente solitario | *(sin asignar)* | — | pendiente: §6 | **Pendiente** |
-| Fase 2 · buscar par | *(sin asignar)* | — | §2 bis (24 comprobaciones, 0 fallos) + suite `convocatorias.e2e-spec.ts` | **Casi lista**: faltan móvil y specs de frontend (L-8) |
+| Fase 2 · buscar par | *(sin asignar)* | — | §2 bis (30 comprobaciones, 0 fallos) + 10 pruebas nuevas de frontend + suite `convocatorias.e2e-spec.ts` | **Lista para firmar** |
 | Fase 3 · anuncios | *(sin asignar)* | — | §2 de este acta + [implementación](fase-3-anuncios-implementacion.md#8-verificación-de-cierre-12-de-noviembre-de-2026) | **Lista para firmar** |
 | Transversal | *(sin asignar)* | — | §1, §3 y §5 de este acta | **Pendiente** (L-2, L-3, L-9) |
 

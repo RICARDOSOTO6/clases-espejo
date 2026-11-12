@@ -258,6 +258,34 @@ const mias = await evaluar(`
 anotar('/buscar-par/mias enseña las publicaciones propias', 'sí', `${mias?.items} bloques`, (mias?.items ?? 0) >= 1, mias?.menciona ? 'menciona postulaciones' : '');
 await captura('05-buscar-par-mias');
 
+// --- Revisión responsive (tableta y móvil) de las pantallas de la fase 2 ---
+for (const [ancho, alto, etiqueta] of [[768, 1024, 'tableta 768×1024'], [390, 844, 'móvil 390×844']]) {
+  await enviar('Emulation.setDeviceMetricsOverride', { width: ancho, height: alto, deviceScaleFactor: 1, mobile: ancho < 700 });
+  await ponerSesion(sesiones.docenteA.token, sesiones.docenteA.usuario);
+  for (const [ruta, nombre] of [['/buscar-par', 'tablero'], ['/buscar-par/nueva', 'formulario'], ['/buscar-par/mias', 'mis publicaciones']]) {
+    errores = [];
+    await ir(ruta, 3500);
+    const m = await evaluar(`
+      return {
+        desborda: document.documentElement.scrollWidth > window.innerWidth + 1,
+        anchoDocumento: document.documentElement.scrollWidth,
+        anchoVentana: window.innerWidth,
+      };
+    `);
+    anotar(
+      `${etiqueta} · ${nombre}: sin desbordamiento ni errores`,
+      'sí / 0',
+      `${m?.anchoDocumento} ≤ ${m?.anchoVentana} · ${errores.length} errores`,
+      !m?.desborda && errores.length === 0,
+    );
+  }
+  if (ancho === 390) {
+    await ir('/buscar-par');
+    await captura('06-buscar-par-tablero-movil');
+  }
+}
+await enviar('Emulation.setDeviceMetricsOverride', { width: 1366, height: 900, deviceScaleFactor: 1, mobile: false });
+
 // A rechaza con motivo: no se crea ninguna clase.
 const rechazo = await pedir('POST', `/convocatorias/${creada.json?.id}/postulaciones/${idPostulacion}/rechazar`, sesiones.docenteA.token, {
   motivo: 'Ya coordiné esta clase con otra institución; gracias por el interés.',

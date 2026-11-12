@@ -71,6 +71,33 @@ misma clase.
 | Recorrido HTTP real sobre `:3001` | 13 de 13 |
 | Pantallas en el navegador | tablero y «mis publicaciones» revisadas con sesión real |
 
+## Verificación de cierre (12 de noviembre de 2026)
+
+Pasada hecha con la aplicación en `:3000`, dos docentes de verdad y **limpieza
+propia**: el guion
+[`backend/scripts/verificar-cierre-fase2.mjs`](../../backend/scripts/verificar-cierre-fase2.mjs)
+recorre el flujo, lo mide y borra la publicación por la API al terminar.
+**30 comprobaciones, 0 fallos.** Capturas en
+[`capturas-fase-2/`](capturas-fase-2/).
+
+- **Formulario**: `/buscar-par/nueva` pinta 17 campos (era el P0 de la pantalla en
+  blanco) y no deja guardar con datos incompletos.
+- **Publicar y ver**: la publicación (201 + `PUBLICADA`) aparece en el tablero de
+  la otra docente; la ficha abre y ofrece «Escribir mi mensaje».
+- **Postularse**: 201 desde la segunda cuenta, **409** al repetir, y el publicador
+  la ve en «Mis publicaciones».
+- **Rechazar con motivo**: 201 y la otra docente sigue con **los mismos proyectos**
+  (no se crea clase). La aceptación que sí la crea está cubierta por
+  `convocatorias.e2e-spec.ts`, porque crearla en la base de demostración dejaría
+  una clase espejo real.
+- **Permisos**: sin sesión **401**; agente **403**; un objetivo con un correo
+  dentro, **400**.
+- **Responsive**: tablero, formulario y «mis publicaciones» a **390×844** y
+  **768×1024** sin desbordamiento horizontal y con la consola limpia.
+- **Pruebas de frontend** nuevas: `tablero.component.spec.ts` y
+  `formulario.component.spec.ts` (10 pruebas), con la suite completa en **56**.
+
+
 ## Lo que quedó pendiente
 
 - La **integración** en los archivos compartidos la hace quien una las fases:
