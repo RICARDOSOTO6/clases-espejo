@@ -6,7 +6,7 @@
 persona responsable, no este documento.
 
 > **Qué cubre esta pasada.** La revisión del 12 de noviembre se hizo sobre la
-> **fase 3 (anuncios)**, sobre la **fase 2 (buscar par)** y sobre lo transversal
+> **fase 3 (anuncios)**, sobre la **fase 2 (buscar par)** y sobre la **fase 1 (docente sin institución)**, y sobre lo transversal
 > que se puede comprobar sin crear clases ni certificados en la base de
 > demostración, que es la división de pistas de la guía (§5). La **fase 1** y los
 > pendientes que tocan clases y certificados siguen abiertos y figuran en §6: no se
@@ -89,6 +89,41 @@ Resultado: **30 comprobaciones, 0 fallos**. Capturas en
 | Texto público sin datos de contacto | Un objetivo con un correo se rechaza con **400** | **hecho** |
 | Móvil revisado | Tablero, formulario y «mis publicaciones» a **390×844** y **768×1024**: sin desbordamiento y con la consola limpia | **hecho** |
 | Pruebas de frontend del tablero y del formulario | Dos specs nuevas: **10 pruebas** (5 + 5) en verde, con la suite completa en **56** | **hecho** |
+
+## 2 ter. Fase 1 · docente solitario
+
+Evidencia del 12 de noviembre de 2026 con dos guiones:
+
+- [`verificar-cierre-fase1.mjs`](../../backend/scripts/verificar-cierre-fase1.mjs):
+  **24 comprobaciones, 0 fallos**, de punta a punta por API.
+- [`verificar-cierre-fase1-navegador.mjs`](../../backend/scripts/verificar-cierre-fase1-navegador.mjs):
+  **7 comprobaciones, 0 fallos**, en escritorio y móvil.
+
+> **Dónde se hizo y qué atajo tiene.** El recorrido se hizo contra una base
+> **desechable** (`clasesconjuntas_f1_test`, servidor en `:3003`), no contra la base
+> de demostración: crear una clase con lista, cierre y certificado deja datos que no
+> se pueden borrar sin tocar clases. El enlace de confirmación del alta va al
+> buzón; para poder seguir con el recorrido, en esa base el correo se marcó como
+> confirmado directamente (`UPDATE` documentado en el propio guion). La
+> **recepción real** se comprobó aparte y sigue pendiente de que la persona confirme
+> el mensaje (L-3).
+
+| Criterio de la guía (§8) | Evidencia | Estado |
+|---|---|---|
+| Registro con correo real | Alta pública de dos docentes independientes: **201** y mensaje «Tu cuenta… Te enviamos…». El SMTP está verificado y el envío lo aceptó el servidor (§3) | **hecho** (recepción: L-3) |
+| Confirmación desde el buzón | El enlace se genera y la cuenta queda operativa; en la base desechable se confirmó por `UPDATE` para no depender del buzón | **parcial** (L-3) |
+| Clase creada y publicada | **201** al crearla y **201** al publicarla, con su enlace privado | **hecho** |
+| Enlace privado aceptado por otra cuenta | La otra docente lo abre (**200**, ve el título) y lo acepta (**201**, clase con dos: proyecto 6) | **hecho** |
+| Enlace ya usado / revocado | Reabrir el enlace usado devuelve **410** | **hecho** |
+| Lista cargada desde Excel/CSV | La plantilla vacía se rechaza con mensaje claro (**400**, «No quedó ningún alumno válido…»); rellenada con 3 alumnos se previsualiza (**201**, 3 filas) y se guarda (**200**, origen `EXCEL`, consentimiento declarado) | **hecho** |
+| Clase cerrada | Reporte de sesión declarado y confirmado por los dos docentes, evaluación final registrada y **cierre 201 → `FINALIZADO`** | **hecho** |
+| Certificado emitido con sello CACE | **3 certificados** emitidos con folio (`CACE-2026-…`); PDF descargado de **71 KB** con firma `%PDF` correcta | **hecho** |
+| Certificado verificable | `GET /verificar/<folio>` sin sesión → **200 · `VALIDO`** («Certificado auténtico: lo emitió la CACE y está vigente») | **hecho** |
+| Móvil revisado | Panel del docente independiente, formulario de clase y ficha de la clase a **390×844** y **1366×900**: sin desbordamiento y consola limpia | **hecho** |
+| Sin P0 ni P1 | Quedan L-2 y L-3 (contraseñas de demostración y recepción del correo) | **parcial** |
+
+Capturas en [`capturas-fase-1/`](capturas-fase-1/): panel, formulario y ficha de la
+clase, en escritorio y en móvil.
 
 ## 3. Correo
 
@@ -204,7 +239,7 @@ fase 2 además borra la publicación por la API. No se dejan puestos.
 
 | Fase | Responsable | Fecha | Evidencia | Estado |
 |---|---|---|---|---|
-| Fase 1 · docente solitario | *(sin asignar)* | — | pendiente: §6 | **Pendiente** |
+| Fase 1 · docente solitario | *(sin asignar)* | — | §2 ter (24 comprobaciones por API + 7 de navegador, todas en verde) | **Lista para firmar**, salvo L-3 |
 | Fase 2 · buscar par | *(sin asignar)* | — | §2 bis (30 comprobaciones, 0 fallos) + 10 pruebas nuevas de frontend + suite `convocatorias.e2e-spec.ts` | **Lista para firmar** |
 | Fase 3 · anuncios | *(sin asignar)* | — | §2 de este acta + [implementación](fase-3-anuncios-implementacion.md#8-verificación-de-cierre-12-de-noviembre-de-2026) | **Lista para firmar** |
 | Transversal | *(sin asignar)* | — | §1, §3 y §5 de este acta | **Pendiente** (L-2, L-3, L-9) |
