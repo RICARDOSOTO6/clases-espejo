@@ -5,13 +5,12 @@
 **Estado:** acta **abierta**. Ninguna fase está firmada: la firma la pone la
 persona responsable, no este documento.
 
-> **Qué cubre esta pasada.** La revisión de este día se hizo sobre la **fase 3
-> (anuncios)** y sobre lo transversal que se puede comprobar sin tocar clases ni
-> certificados, que es la división de pistas de la guía (§5, «pista B»). Los
-> pendientes de la **pista A** (registro con correo real, lista desde Excel/CSV,
-> cierre de clase, certificado, postulación con dos sesiones, concurrencia de
-> aceptaciones) siguen abiertos y figuran al final con su prioridad. No se
-> declaran hechos: no hay evidencia de esta pasada.
+> **Qué cubre esta pasada.** La revisión del 12 de noviembre se hizo sobre la
+> **fase 3 (anuncios)**, sobre la **fase 2 (buscar par)** y sobre lo transversal
+> que se puede comprobar sin crear clases ni certificados en la base de
+> demostración, que es la división de pistas de la guía (§5). La **fase 1** y los
+> pendientes que tocan clases y certificados siguen abiertos y figuran en §6: no se
+> declaran hechos.
 
 ---
 
@@ -69,6 +68,28 @@ teclado (8 de 8). Capturas en
 - [`fase-3-anuncios-implementacion.md`](fase-3-anuncios-implementacion.md) — cómo
   quedó implementado, con la verificación de cierre en su apartado 8.
 
+## 2 bis. Fase 2 · buscar par
+
+Evidencia del 12 de noviembre de 2026 con el guion
+[`verificar-cierre-fase2.mjs`](../../backend/scripts/verificar-cierre-fase2.mjs),
+que recorre el flujo con **dos docentes de verdad** y **borra lo que crea**.
+Resultado: **24 comprobaciones, 0 fallos**. Capturas en
+[`capturas-fase-2/`](capturas-fase-2/).
+
+| Criterio de la guía (§8) | Evidencia | Estado |
+|---|---|---|
+| El formulario abre | `/buscar-par/nueva` pinta **17 campos** (1553 px de alto), sin errores de consola → era el P0 de la pantalla en blanco | **hecho** |
+| La publicación se crea y aparece en el tablero | API 201 + `PUBLICADA`; el tablero la enseña a la **otra docente** | **hecho** |
+| Segunda cuenta se postula | La ficha ofrece «Escribir mi mensaje» y su campo; la postulación (201) aparece en «Mis publicaciones» del publicador | **hecho** |
+| No se puede postular dos veces | **409** | **hecho** |
+| Aceptación crea la clase | Cubierto por `convocatorias.e2e-spec.ts` (suite en verde). **No se aceptó en la base de demostración a propósito**: crea una clase espejo real que no se puede deshacer sin tocar clases | **automático** |
+| Rechazo y retiro no crean clase | Rechazo con motivo: **201**, y la otra docente sigue con **5 proyectos antes y 5 después** | **hecho** |
+| Publicación llena o cerrada sale del tablero | Al borrarla deja de aparecer (comprobado) | **hecho** |
+| Permisos de agente y de usuario sin sesión | Agente **403**, sin sesión **401** | **hecho** |
+| Texto público sin datos de contacto | Un objetivo con un correo se rechaza con **400** | **hecho** |
+| Móvil revisado | **No** en esta pasada: la revisión móvil de «buscar par» que hay es la del tablero a 390×844 sin desbordamiento (fase 3, sesión de docente) | **pendiente** (P1) |
+| Pruebas de frontend del tablero y del formulario | **No** existen specs propias de esas pantallas | **pendiente** (P1) |
+
 ## 3. Correo
 
 | Comprobación | Resultado |
@@ -88,13 +109,15 @@ envíos masivos. Está explicado en
 
 | Id | Hallazgo | Prioridad | Estado |
 |---|---|---|---|
-| L-1 | La base de pruebas `clasesconjuntasbd_test` tiene **una migración fallida registrada** (`20260831155142_agregar_token_invitacion_usuario`, del 10-11-2026). Las tablas están al día y la suite e2e pasa, pero `prisma migrate deploy` se niega a seguir | P1 | **abierto**; se arregla con `prisma migrate resolve --applied` |
-| L-2 | La cuenta de demostración de **secretaría de institución** (usuario 77, `antoniosotobeh@gmail.com`) no tiene contraseña documentada, así que ese rol no se pudo incluir en la matriz por API | P1 | **abierto**; documentarla o fijarla |
+| L-1 | La base de pruebas `clasesconjuntasbd_test` no estaba siguiendo a Prisma: sus tablas se habían creado con `psql` y `_prisma_migrations` arrastraba una migración fallida, así que `prisma migrate deploy` se negaba a seguir | P1 | **resuelto**: se recreó la base, se aplicaron las **46 migraciones** con `migrate deploy` (`Database schema is up to date!`) y la regresión e2e volvió a pasar **213 de 213** |
+| L-2 | La cuenta de demostración de **secretaría de institución** (usuario 77, `antoniosotobeh@gmail.com`) no tiene contraseña documentada, así que ese rol no se pudo incluir en la matriz por API. Las dos cuentas de docente sin institución (`solo.prueba.a` y `solo.prueba.b`) tampoco | P1 | **abierto**; hay que documentar o fijar sus contraseñas |
 | L-3 | Correo: el envío está verificado; la **recepción** en el buzón la tiene que confirmar la persona | P1 | **abierto** hasta confirmación |
 | L-4 | La banda en móvil ocupa **399 px** de alto. No desborda y se usa bien, pero no es «poco alto» | P2 | documentado |
 | L-5 | Lector de pantalla real: no se probó. Sí se comprobó el texto alternativo, `aria-expanded`, el foco y el contraste | P2 | documentado |
 | L-6 | Correo o avisos al publicar un anuncio: no implementado. Decisión: **no aplica** en la fase 3 (el anuncio se ve en la banda y en el tablero) | P2 | cerrado como decisión |
 | L-7 | Aviso de presupuesto de CSS en `diseno-certificado.component.css` (391 bytes por encima de 12 kB) | P2 | documentado; ya existía |
+| L-8 | Fase 2: **no es móvil revisado del todo** y **no hay specs de frontend** de las pantallas de «buscar par» | P1 | **abierto**; la guía lo pide antes de firmar la fase 2 |
+| L-9 | La base de demostración tiene **datos de pruebas anteriores** que no son de esta pasada: 6 clases espejo/solicitudes (`37, 50, 59, 60, 61, 62`), 5 listas de alumnos y **23 certificados emitidos** (la documentación del proyecto decía «0 emitidos»). No se borraron porque no está claro cuáles se quieren enseñar | P1 | **abierto**; decisión de la persona responsable |
 
 ## 5. Limpieza de datos de la base de demostración
 
@@ -106,31 +129,41 @@ Eliminado (registros identificados como prueba, con su id):
 | `ANUNCIO_CACE` | 4 | «Neque porro quisquam…» (`lorem ipsum`) |
 | `ANUNCIO_CACE` | 7 y 8 | «Anuncio de la secretaría (cierre fase 3)» y «Segundo anuncio de prueba (prioridad baja)» |
 | `ANUNCIO_CACE` | 9 y 10 | Los de la repetición de la matriz de permisos |
+| `CONVOCATORIA_CLASE` | 2, 3, 4 y 5 | Publicaciones de la evidencia de la fase 2 (quedaron en `CANCELADA`) |
+| `POSTULACION_CONVOCATORIA` | 2, 3 y 4 | Las postulaciones de esas publicaciones |
 | `uploads/anuncios` | 58 archivos | Imágenes huérfanas (58 de 59; incluidas las de las pruebas e2e) |
 
 Conservado: el anuncio **id 3** «Jornada de internacionalización» (`ALTA`,
 publicado) con su imagen, como dato de demostración.
 
-**Pendiente de revisar en el cierre transversal** (no se tocó en esta pasada porque
-es de la pista A): las cuentas de docente creadas para QA
-(`solo.prueba.a@clasesespejo.mx` y `solo.prueba.b@clasesespejo.mx`, usuarios 83 y
-84), las publicaciones de prueba de «buscar par» y las imágenes de
-`uploads/instituciones`, `uploads/avatares` y `uploads/certificados-fondos`.
+Comprobado después de limpiar: **0 convocatorias** y **0 postulaciones** en la base
+de demostración; la suite e2e de la fase 2 crea y borra las suyas en la base de
+pruebas, no en esta.
 
-## 6. Pendientes de la pista A (sin evidencia en esta pasada)
+**Pendiente de revisar en el cierre transversal** (no se tocó porque no está claro
+qué se quiere enseñar; ver limitación L-9):
 
-Estos criterios de la guía **no** se comprobaron hoy y por eso no se pueden firmar:
+- 6 clases espejo y sus solicitudes (`37, 50, 59, 60, 61, 62`), 5 listas de alumnos
+  y **23 certificados emitidos**;
+- las cuentas de docente sin institución creadas para QA
+  (`solo.prueba.a@clasesespejo.mx` y `solo.prueba.b@clasesespejo.mx`, usuarios 83 y
+  84), cuya contraseña no está documentada;
+- las imágenes de `uploads/instituciones`, `uploads/avatares` y
+  `uploads/certificados-fondos`.
 
-- **Fase 1:** registro con correo real confirmado desde el buzón; recorrido en
-  navegador del registro, la confirmación y el primer acceso; carga de lista
-  desde Excel/CSV; cierre de una clase solitaria; emisión y descarga del
-  certificado con sello CACE; enlace privado revocado, vencido y ya usado.
-- **Fase 2:** postulación con una segunda cuenta; aceptación que crea la clase;
-  rechazo y retiro que no la crean; publicación llena o cerrada que sale del
-  tablero; permisos de agente y de usuario sin sesión; pruebas de frontend del
-  tablero y del formulario.
-- **Transversal:** concurrencia de aceptaciones; comprobación del respaldo antes
-  de tocar datos; etiqueta de versión y notas de entrega.
+## 6. Pendientes de la pista A
+
+- **Fase 1 (nada comprobado en esta pasada):** registro con correo real confirmado
+  desde el buzón; recorrido en navegador del registro, la confirmación y el primer
+  acceso; carga de lista desde Excel/CSV; cierre de una clase solitaria; emisión y
+  descarga del certificado con sello CACE; enlace privado revocado, vencido y ya
+  usado; revisión móvil del panel solitario.
+- **Fase 2 (hecha casi entera el 12-11, ver §2 bis):** quedan la **revisión móvil**
+  de sus pantallas y las **pruebas de frontend** del tablero y del formulario
+  (L-8); la aceptación que crea la clase está cubierta por la suite e2e.
+- **Transversal:** concurrencia de aceptaciones; comprobación del respaldo antes de
+  tocar datos; etiqueta de versión y notas de entrega; y las limitaciones L-2, L-3
+  y L-9.
 
 ## 7. Cómo se reproduce
 
@@ -158,19 +191,23 @@ npx ng build
 # 4. Evidencia de la fase 3 (con Chrome en --remote-debugging-port=9222)
 node backend/scripts/verificar-cierre-fase3-api.mjs
 node backend/scripts/verificar-cierre-fase3-navegador.mjs
+
+# 5. Evidencia de la fase 2: crea y borra sus propias publicaciones
+node backend/scripts/verificar-cierre-fase2.mjs
 ```
 
-Los dos guiones de evidencia **crean** anuncios de prueba y **dicen al final** qué
-ids y qué imágenes hay que borrar. No se dejan puestos.
+Los guiones de evidencia **crean** datos de prueba (anuncios, publicaciones y
+postulaciones) y **dicen al final** qué ids y qué imágenes hay que borrar; el de la
+fase 2 además borra la publicación por la API. No se dejan puestos.
 
 ## 8. Firma
 
 | Fase | Responsable | Fecha | Evidencia | Estado |
 |---|---|---|---|---|
-| Fase 1 · docente solitario | *(sin asignar)* | — | pendiente de la pista A | **Pendiente** |
-| Fase 2 · buscar par | *(sin asignar)* | — | pendiente de la pista A | **Pendiente** |
+| Fase 1 · docente solitario | *(sin asignar)* | — | pendiente: §6 | **Pendiente** |
+| Fase 2 · buscar par | *(sin asignar)* | — | §2 bis (24 comprobaciones, 0 fallos) + suite `convocatorias.e2e-spec.ts` | **Casi lista**: faltan móvil y specs de frontend (L-8) |
 | Fase 3 · anuncios | *(sin asignar)* | — | §2 de este acta + [implementación](fase-3-anuncios-implementacion.md#8-verificación-de-cierre-12-de-noviembre-de-2026) | **Lista para firmar** |
-| Transversal | *(sin asignar)* | — | §1, §3 y §5 de este acta | **Pendiente** (L-1, L-2, L-3) |
+| Transversal | *(sin asignar)* | — | §1, §3 y §5 de este acta | **Pendiente** (L-2, L-3, L-9) |
 
 Una fase pasa a **Cerrada** cuando la persona responsable escribe su nombre y la
 fecha en su fila. Este acta no se firma sola.
