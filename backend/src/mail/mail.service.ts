@@ -231,6 +231,83 @@ export class MailService {
   }
 
   /**
+   * Aviso al publicador de que alguien se interesó en su clase de «Buscar par».
+   *
+   * Lleva el mensaje de la postulación, que es lo único que el publicador ve de
+   * la persona además de su perfil público: **sin correos ni teléfonos**.
+   */
+  async sendPostulacionRecibida(
+    to: string,
+    datos: {
+      titulo: string;
+      nombreInteresado: string;
+      institucionInteresado: string;
+      mensaje: string;
+      urlPublica: string;
+    },
+  ): Promise<void> {
+    const enlace = `${datos.urlPublica}/buscar-par/mias`;
+    const deQuien = datos.institucionInteresado
+      ? `${datos.nombreInteresado} (${datos.institucionInteresado})`
+      : datos.nombreInteresado;
+    await this.transporter.sendMail({
+      from: process.env.MAIL_FROM ?? 'no-reply@clasesespejo.local',
+      to,
+      subject: `${datos.nombreInteresado} quiere dar «${datos.titulo}» contigo - Clases Espejo`,
+      text: `${deQuien} se postuló a tu clase «${datos.titulo}». Su mensaje: ${datos.mensaje}\nEntra a ${enlace} para aceptar o rechazar.`,
+      html: `
+        <p><strong>${deQuien}</strong> se postuló a tu clase <strong>«${datos.titulo}»</strong>.</p>
+        <blockquote>${datos.mensaje}</blockquote>
+        <p>Entra en <a href="${enlace}">Mis publicaciones</a> para aceptar o rechazar.</p>
+      `,
+    });
+  }
+
+  /** Aviso al docente **aceptado**: la clase con dos docentes ya existe. */
+  async sendPostulacionAceptada(
+    to: string,
+    datos: {
+      titulo: string;
+      nombrePublicador: string;
+      proyectoId: number;
+      urlPublica: string;
+    },
+  ): Promise<void> {
+    const enlace = `${datos.urlPublica}/proyectos/${datos.proyectoId}`;
+    await this.transporter.sendMail({
+      from: process.env.MAIL_FROM ?? 'no-reply@clasesespejo.local',
+      to,
+      subject: `Te aceptaron en «${datos.titulo}» - Clases Espejo`,
+      text: `${datos.nombrePublicador} aceptó tu postulación y la clase espejo «${datos.titulo}» ya está creada con los dos docentes. Entra a ${enlace} para revisar las sesiones y subir tu lista de alumnos.`,
+      html: `
+        <p><strong>${datos.nombrePublicador}</strong> aceptó tu postulación: la clase espejo <strong>«${datos.titulo}»</strong> ya está creada con los dos docentes.</p>
+        <p>Entra en <a href="${enlace}">la clase</a> para revisar las sesiones y subir tu lista de alumnos.</p>
+      `,
+    });
+  }
+
+  /** Aviso al docente cuya postulación se rechazó, con el motivo si lo hay. */
+  async sendPostulacionRechazada(
+    to: string,
+    datos: { titulo: string; motivo: string; urlPublica: string },
+  ): Promise<void> {
+    const enlace = `${datos.urlPublica}/buscar-par`;
+    const motivo = datos.motivo
+      ? ` El motivo: ${datos.motivo}`
+      : ' No te dijeron el motivo.';
+    await this.transporter.sendMail({
+      from: process.env.MAIL_FROM ?? 'no-reply@clasesespejo.local',
+      to,
+      subject: `Tu postulación a «${datos.titulo}» no siguió - Clases Espejo`,
+      text: `Tu postulación a «${datos.titulo}» no siguió adelante.${motivo} Puedes seguir buscando otra clase en ${enlace}.`,
+      html: `
+        <p>Tu postulación a <strong>«${datos.titulo}»</strong> no siguió adelante.${datos.motivo ? ` El motivo: ${datos.motivo}` : ''}</p>
+        <p>Puedes seguir buscando otra clase en <a href="${enlace}">Buscar par</a>.</p>
+      `,
+    });
+  }
+
+  /**
    * Envía al presidente de la CACE sus datos de acceso. A diferencia de la
    * invitación, la cuenta ya existe (la crea el propio servidor al arrancar):
    * aquí no hay token de activación, sino una contraseña provisional que el

@@ -1,0 +1,222 @@
+<app-layout
+  [userName]="nombreUsuario()"
+  [rol]="rolLayout()"
+  [homeRoute]="homeRoute()"
+  (logout)="logout()"
+>
+  <main class="content">
+    <p class="muted text-sm"><a class="enlace" routerLink="/buscar-par">← Volver al tablero</a></p>
+
+    <section class="welcome">
+      <div class="welcome-top">
+        <div class="welcome-text">
+          <h1>Mis publicaciones</h1>
+          <p>
+            Desde aquí aceptas a un docente —y la clase queda creada con los dos— o
+            rechazas las postulaciones que no te sirvan. Si nadie se postula, no se
+            crea ninguna clase.
+          </p>
+        </div>
+        <a class="btn btn-primary" routerLink="/buscar-par/nueva">Publicar una clase</a>
+      </div>
+    </section>
+
+    @if (error()) {
+      <div class="alert alert-error" role="alert">{{ error() }}</div>
+    }
+    @if (exito()) {
+      <div class="alert alert-success" role="status">{{ exito() }}</div>
+    }
+
+    <section class="card">
+      <div class="card-head">
+        <h2>Publicaciones</h2>
+        <span class="card-head-count">{{ publicaciones().length }}</span>
+      </div>
+
+      @if (cargando()) {
+        <p class="muted"><span class="spinner" aria-hidden="true"></span> Cargando tus publicaciones…</p>
+      } @else if (publicaciones().length === 0) {
+        <p class="muted">
+          Todavía no has publicado ninguna clase. Publica una: aparecerá en el tablero
+          de «Buscar par» para los demás docentes, además de tu enlace privado.
+        </p>
+        <a class="btn btn-primary" routerLink="/buscar-par/nueva">Publicar una clase</a>
+      } @else {
+        @for (publicacion of publicaciones(); track publicacion.id) {
+          <section class="card">
+            <div class="card-head">
+              <h2>
+                <a class="enlace" [routerLink]="['/buscar-par', publicacion.id]">
+                  {{ publicacion.titulo }}
+                </a>
+              </h2>
+              <span [class]="claseEstado(publicacion.estado)">
+                {{ etiquetaEstado(publicacion.estado) }}
+              </span>
+            </div>
+
+            <div class="muted text-sm">
+              {{ publicacion.materia }} · {{ publicacion.nivelEducativo }} ·
+              {{ publicacion.pais }} · {{ fechas(publicacion) }}
+            </div>
+            @if (publicacion.expiraEn) {
+              <div class="muted text-sm">
+                En el tablero hasta {{ publicacion.expiraEn.slice(0, 10) }}
+                @if (publicacion.diasParaVencer !== null) {
+                  (quedan {{ publicacion.diasParaVencer }}
+                  {{ publicacion.diasParaVencer === 1 ? 'día' : 'días' }})
+                }
+              </div>
+            }
+            @if (publicacion.motivoCierre) {
+              <div class="muted text-sm">Motivo del cierre: {{ publicacion.motivoCierre }}</div>
+            }
+            @if (publicacion.oculta) {
+              <div class="alert alert-warning" role="status">
+                La CACE la ocultó del tablero@if (publicacion.motivoOculta) {
+                  : {{ publicacion.motivoOculta }}
+                }
+              </div>
+            }
+
+            <div class="grupo-acciones">
+              @if (puedePublicar(publicacion)) {
+                <button
+                  class="btn btn-primary"
+                  type="button"
+                  (click)="publicar(publicacion)"
+                  [disabled]="trabajando() === publicacion.id"
+                >
+                  Publicar en el tablero
+                </button>
+              }
+              @if (abierta(publicacion)) {
+                <button class="btn btn-secondary" type="button" (click)="abrirCierre(publicacion)">
+                  Cerrar la publicación
+                </button>
+                <button
+                  class="btn btn-danger"
+                  type="button"
+                  (click)="cancelar(publicacion)"
+                  [disabled]="trabajando() === publicacion.id"
+                >
+                  Cancelar
+                </button>
+              }
+              @if (publicacion.proyectoId) {
+                <a class="btn btn-secondary" [routerLink]="['/proyectos', publicacion.proyectoId]">
+                  Ir a la clase
+                </a>
+              }
+            </div>
+
+            @if (cerrando() === publicacion.id) {
+              <form class="motivo" [formGroup]="motivo" (ngSubmit)="confirmarCierre(publicacion)">
+                <div class="form-field">
+                  <label for="motivo-cierre-{{ publicacion.id }}">
+                    Motivo del cierre (opcional; queda en tu historial)
+                  </label>
+                  <input
+                    id="motivo-cierre-{{ publicacion.id }}"
+                    type="text"
+                    formControlName="texto"
+                    maxlength="500"
+                  />
+                </div>
+                <div class="form-grid-actions">
+                  <button class="btn btn-primary" type="submit">Cerrar ahora</button>
+                  <button class="btn btn-secondary" type="button" (click)="cerrarFormulario()">
+                    Volver
+                  </button>
+                </div>
+              </form>
+            }
+
+            <div class="card-head">
+              <h2>Postulaciones</h2>
+              <span class="card-head-count">{{ (publicacion.postulaciones ?? []).length }}</span>
+            </div>
+
+            @if ((publicacion.postulaciones ?? []).length === 0) {
+              <p class="muted">Nadie se ha postulado todavía.</p>
+            } @else {
+              <ul class="lista">
+                @for (postulacion of publicacion.postulaciones ?? []; track postulacion.id) {
+                  <li class="lista-item">
+                    <div>
+                      <strong>{{ postulacion.docente.nombre }}</strong>
+                      <span [class]="clasePostulacion(postulacion.estado)">
+                        {{ etiquetaDePostulacion(postulacion.estado) }}
+                      </span>
+                      <div class="muted text-sm">
+                        @if (postulacion.docente.institucion) {
+                          {{ postulacion.docente.institucion }} · {{ postulacion.docente.pais }}
+                        } @else {
+                          Docente sin institución · {{ postulacion.docente.pais }}
+                        }
+                        @if (postulacion.docente.especialidad) {
+                          · {{ postulacion.docente.especialidad }}
+                        }
+                      </div>
+                      <blockquote class="mensaje-enviado">{{ postulacion.mensaje }}</blockquote>
+                      @if (postulacion.motivo) {
+                        <div class="muted text-sm">Motivo: {{ postulacion.motivo }}</div>
+                      }
+
+                      @if (postulacion.estado === 'ENVIADA' && abierta(publicacion)) {
+                        <div class="grupo-acciones">
+                          <button
+                            class="btn btn-primary"
+                            type="button"
+                            (click)="aceptar(publicacion, postulacion)"
+                            [disabled]="trabajando() === publicacion.id"
+                          >
+                            Aceptar y crear la clase
+                          </button>
+                          <button
+                            class="btn btn-secondary"
+                            type="button"
+                            (click)="abrirRechazo(postulacion)"
+                          >
+                            Rechazar
+                          </button>
+                        </div>
+                      }
+
+                      @if (rechazando() === postulacion.id) {
+                        <form
+                          class="motivo"
+                          [formGroup]="motivo"
+                          (ngSubmit)="confirmarRechazo(publicacion, postulacion)"
+                        >
+                          <div class="form-field">
+                            <label for="motivo-rechazo-{{ postulacion.id }}">
+                              Motivo del rechazo (se le envía por correo; opcional)
+                            </label>
+                            <input
+                              id="motivo-rechazo-{{ postulacion.id }}"
+                              type="text"
+                              formControlName="texto"
+                              maxlength="500"
+                            />
+                          </div>
+                          <div class="form-grid-actions">
+                            <button class="btn btn-primary" type="submit">Rechazar</button>
+                            <button class="btn btn-secondary" type="button" (click)="cerrarFormulario()">
+                              Volver
+                            </button>
+                          </div>
+                        </form>
+                      }
+                    </div>
+                  </li>
+                }
+              </ul>
+            }
+          </section>
+        }
+      }
+    </section>
+  </main>
+</app-layout>

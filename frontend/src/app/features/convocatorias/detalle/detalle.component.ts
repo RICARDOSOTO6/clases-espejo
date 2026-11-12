@@ -1,0 +1,216 @@
+import { Component, computed, inject, signal } from '@angular/core';
+import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { ActivatedRoute, RouterLink } from '@angular/router';
+import { HttpErrorResponse } from '@angular/common/http';
+import { AuthService } from '../../../core/services/auth.service';
+import { ConvocatoriasService } from '../../../core/services/convocatorias.service';
+import { LayoutComponent } from '../../../shared/components/layout/layout.component';
+import { Publicacion } from '../../../core/models/convocatoria.models';
+import { extraerMensajeError } from '../../../core/utils/http-error.util';
+import { fechaHoraLarga, fechaLarga, fechaTexto } from '../../../core/utils/fecha.util';
+import {
+  claseDeEstadoPublicacion,
+  claseDePostulacion,
+  etiquetaPostulacion,
+  etiquetaPublicacion,
+  inicioDe,
+} from '../apoyo';
+
+/** Mínimo y máximo del mensaje de la postulación (lo mismo que valida la API). */
+const MENSAJE_MINIMO = 40;
+const MENSAJE_MAXIMO = 1000;
+
+/**
+ * Detalle de una publicación de «Buscar par».
+ *
+ * Enseña lo que hace falta para decidir (materia, objetivo, fechas, sesiones) y
+ * **nada de contacto**: la conversación empieza con el mensaje de la postulación.
+ * Si la publicación es del docente que mira, la pantalla lleva a responder las
+ * postulaciones en lugar de ofrecer postularse.
+ */
+@Component({
+  selector: 'app-convocatorias-detalle',
+  imports: [ReactiveFormsModule, RouterLink, LayoutComponent],
+  templateUrl: './detalle.component.html',
+  styleUrl: '../convocatorias.css',
+})
+export class DetalleConvocatoriaComponent {
+  private readonly auth = inject(AuthService);
+  private readonly service = inject(ConvocatoriasService);
+  private readonly fb = inject(FormBuilder);
+  private readonly ruta = inject(ActivatedRoute);
+
+  readonly publicacion = signal<Publicacion | null>(null);
+  readonly cargando = signal(true);
+  readonly error = signal<string | null>(null);
+  readonly errorAccion = signal<string | null>(null);
+  readonly exito = signal<string | null>(null);
+  readonly enviando = signal(false);
+  readonly mostrarPostulacion = signal(false);
+
+  readonly minimoMensaje = MENSAJE_MINIMO;
+
+  readonly nombreUsuario = computed(() => {
+    const u = this.auth.currentUser();
+    return u ? `${u.nombres} ${u.apellidoPaterno}`.trim() : '';
+  });
+
+  readonly rolLayout = computed(() =>
+    this.auth.currentUser()?.docenteIndependiente
+      ? 'DOCENTE_SOLITARIO'
+      : 'DOCENTE',
+  );
+
+  readonly homeRoute = computed(() => inicioDe(this.rolLayout()));
+
+  /** ¿Se puede postular? Abierta, vigente y de otra persona. */
+  readonly puedePostularse = computed(() => {
+    const p = this.publicacion();
+    if (!p || p.soyElCreador) return false;
+    if (p.estado !== 'PUBLICADA' && p.estado !== 'CON_POSTULACIONES') return false;
+    return p.miPostulacion === null;
+  });
+
+  readonly puedeRetirar = computed(
+    () => this.publicacion()?.miPostulacion?.estado === 'ENVIADA',
+  );
+
+  formulario = this.fb.group({
+    mensaje: [
+      '',
+      [
+        Validators.required,
+        Validators.minLength(MENSAJE_MINIMO),
+        Validators.maxLength(MENSAJE_MAXIMO),
+      ],
+    ],
+  });
+
+  constructor() {
+    const id = Number(this.ruta.snapshot.paramMap.get('id'));
+    if (!Number.isFinite(id) || id <= 0) {
+      this.cargando.set(false);
+      this.error.set('Esa publicación no existe.');
+      return;
+    }
+    this.cargar(id);
+  }
+
+  cargar(id: number): void {
+    this.cargando.set(true);
+    this.service.detalle(id).subscribe({
+      next: (publicacion) => {
+        this.publicacion.set(publicacion);
+        this.cargando.set(false);
+      },
+      error: (err: HttpErrorResponse) => {
+        this.cargando.set(false);
+        this.error.set(
+          extraerMensajeError(err, 'No se pudo abrir la publicación'),
+        );
+      },
+    });
+  }
+
+  fechas(): string {
+    const p = this.publicacion();
+    if (!p) return '';
+    return `${fechaLarga(fechaTexto(p.fechaInicio))} – ${fechaLarga(
+      fechaTexto(p.fechaFin),
+    )}`;
+  }
+
+  fechaDeSesion(instante: string): string {
+    return fechaHoraLarga(instante);
+  }
+
+  etiquetaEstado(): string {
+    return etiquetaPublicacion(this.publicacion()?.estado ?? '');
+  }
+
+  claseDeEstado(): string {
+    return claseDeEstadoPublicacion(this.publicacion()?.estado ?? '');
+  }
+
+  etiquetaMiPostulacion(): string {
+    return etiquetaPostulacion(this.publicacion()?.miPostulacion?.estado ?? '');
+  }
+
+  claseDeMiPostulacion(): string {
+    return claseDePostulacion(this.publicacion()?.miPostulacion?.estado ?? '');
+  }
+
+  /** Abre el formulario de «me interesa» con el mensaje ya sugerido. */
+  abrirPostulacion(): void {
+    const p = this.publicacion();
+    const u = this.auth.currentUser();
+    const quien = u ? `${u.nombres} ${u.apellidoPaterno}`.trim() : 'Docente';
+    this.formulario.setValue({
+      mensaje:
+        `Hola, soy ${quien}. Me interesa dar «${p?.titulo ?? ''}» contigo y ` +
+        `podría aportar ${p?.materia ?? 'la materia'} desde mi grupo.`,
+    });
+    this.errorAccion.set(null);
+    this.mostrarPostulacion.set(true);
+  }
+
+  cerrarPostulacion(): void {
+    this.mostrarPostulacion.set(false);
+    this.errorAccion.set(null);
+  }
+
+  postularse(): void {
+    const publicacion = this.publicacion();
+    if (!publicacion) return;
+    if (this.formulario.invalid) {
+      this.formulario.markAllAsTouched();
+      return;
+    }
+    this.enviando.set(true);
+    this.errorAccion.set(null);
+    this.service
+      .postular(publicacion.id, this.formulario.value.mensaje ?? '')
+      .subscribe({
+        next: (actualizada) => {
+          this.publicacion.set(actualizada);
+          this.enviando.set(false);
+          this.mostrarPostulacion.set(false);
+          this.exito.set(
+            'Tu postulación quedó enviada. Quien publicó la clase la verá en «Mis publicaciones» y te responderá.',
+          );
+        },
+        error: (err: HttpErrorResponse) => {
+          this.enviando.set(false);
+          this.errorAccion.set(
+            extraerMensajeError(err, 'No se pudo enviar la postulación'),
+          );
+        },
+      });
+  }
+
+  retirar(): void {
+    const publicacion = this.publicacion();
+    const postulacion = publicacion?.miPostulacion;
+    if (!publicacion || !postulacion) return;
+    this.enviando.set(true);
+    this.errorAccion.set(null);
+    this.service.retirar(publicacion.id, postulacion.id).subscribe({
+      next: () => {
+        this.enviando.set(false);
+        this.exito.set('Retiraste tu postulación: la publicación sigue abierta.');
+        this.cargar(publicacion.id);
+      },
+      error: (err: HttpErrorResponse) => {
+        this.enviando.set(false);
+        this.errorAccion.set(
+          extraerMensajeError(err, 'No se pudo retirar la postulación'),
+        );
+      },
+    });
+  }
+
+  logout(): void {
+    this.auth.logout();
+    location.assign('/login');
+  }
+}

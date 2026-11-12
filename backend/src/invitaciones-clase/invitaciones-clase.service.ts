@@ -9,14 +9,13 @@ import {
 import type { Request } from 'express';
 import { PrismaService } from '../prisma/prisma.service';
 import { MailService } from '../mail/mail.service';
-import { DocenteSolitarioService } from '../docente-solitario/docente-solitario.service';
+import {
+  DocenteSolitarioService,
+  type ContextoIndependiente,
+} from '../docente-solitario/docente-solitario.service';
+import { ClaseFormalService } from '../docente-solitario/clase-formal.service';
 import { resolverUrlPublica } from '../common/url-publica';
 import { hashTokenRecuperacion } from '../common/token-recuperacion';
-import {
-  ESTADO_PROYECTO_INICIAL,
-  ESTADO_SESION_INICIAL,
-  ESTADO_SOLICITUD_APROBADA,
-} from '../common/estados';
 import {
   ESTADO_INVITACION_ACTIVA,
   ESTADO_INVITACION_BORRADOR,
@@ -29,11 +28,6 @@ import {
   sesionesGuardadas,
 } from '../common/docente-solitario';
 
-/** Plataforma del proyecto recién creado (se completa dentro de la clase). */
-const PLATAFORMA_POR_DEFINIR = 'Por definir';
-const ROL_ORIGEN = 'ORIGEN';
-const ROL_DESTINO = 'DESTINO';
-
 /**
  * Invitaciones privadas de una clase espejo de la ruta del docente sin
  * institución.
@@ -41,6 +35,9 @@ const ROL_DESTINO = 'DESTINO';
  * El enlace de la invitación es la única llave: no hay directorio de pares ni
  * búsqueda pública. El token viaja en claro solo en la URL y en la base queda su
  * hash, así que una copia de la base no permite entrar a ninguna clase.
+ *
+ * La clase que se crea al aceptar la pone `ClaseFormalService`, que es el mismo
+ * sitio que usa «Buscar par» (fase 2): las dos vías producen clases idénticas.
  */
 @Injectable()
 export class InvitacionesClaseService {
@@ -50,6 +47,7 @@ export class InvitacionesClaseService {
     private readonly prisma: PrismaService,
     private readonly mail: MailService,
     private readonly solitario: DocenteSolitarioService,
+    private readonly formal: ClaseFormalService,
   ) {}
 
   /** Resumen de la clase que verá el docente invitado, sin aceptar nada. */
@@ -127,7 +125,7 @@ export class InvitacionesClaseService {
    */
   async aceptar(usuarioId: number, token: string, peticion?: Request) {
     const fila = await this.buscarVigente(token);
-    const contexto = await this.solitario.contextoDeDocente(usuarioId);
+    const invitado = await this.solitario.contextoDeDocente(usuarioId);
 
     if (fila.creadorUsuarioId === usuarioId) {
       throw new BadRequestException(
@@ -145,20 +143,14 @@ export class InvitacionesClaseService {
       );
     }
 
-    const asignacionCreadorId = fila.asignacionCreadorId;
-    const sesiones = sesionesGuardadas(fila.sesionesJson);
     const ahora = new Date();
+    // El creador se resuelve con **su** asignación (la del borrador): si la
+    // persona tiene además una institución real, la clase tiene que nacer con la
+    // que se usó al crear el borrador, no con la que toque según el orden.
+    const creador = await this.contextoDelCreador(fila);
+    const sesiones = sesionesGuardadas(fila.sesionesJson);
 
-    // La institución del creador se necesita para el participante de ORIGEN.
-    const creador = await this.prisma.asignacionDocente.findUniqueOrThrow({
-      where: { id: asignacionCreadorId },
-      select: {
-        docenteInstitucionId: true,
-        docenteInstitucion: { select: { institucionId: true } },
-      },
-    });
-
-    const proyecto = await this.prisma.$transaction(async (tx) => {
+    const proyectoId = await this.prisma.$transaction(async (tx) => {
       // Reclamo atómico del enlace: de un solo uso.
       const reclamada = await tx.invitacionClase.updateMany({
         where: { id: fila.id, estado: ESTADO_INVITACION_ACTIVA },
@@ -174,109 +166,88 @@ export class InvitacionesClaseService {
         );
       }
 
-      const { materia, asignacion } = await this.solitario.materiaYAsignacion(
-        tx,
-        contexto,
-        fila.materia,
-      );
-
-      const solicitud = await tx.solicitudClaseEspejo.create({
-        data: {
-          asignacionOrigenId: asignacionCreadorId,
-          asignacionDestinoId: asignacion.id,
-          institucionDestinoId: contexto.institucionId,
-          materiaDestinoId: materia.id,
-          titulo: fila.titulo,
-          objetivo: fila.objetivo,
-          fechaPropuesta: fila.fechaInicio,
-          // La ruta solitaria no ejecuta las aprobaciones de agente: la
-          // solicitud nace aprobada porque las dos partes ya se entendieron por
-          // la URL privada.
-          estado: ESTADO_SOLICITUD_APROBADA,
-        },
+      // La clase es la de siempre: el mismo servicio que usa «Buscar par».
+      const clase = await this.formal.crearClaseFormal(tx, {
+        creador,
+        invitado,
+        materia: fila.materia,
+        titulo: fila.titulo,
+        objetivo: fila.objetivo,
+        fechaInicio: fila.fechaInicio,
+        fechaFin: fila.fechaFin,
+        enlaceVirtual: fila.enlaceVirtual,
+        sesiones,
       });
-
-      const proyecto = await tx.proyectoClaseEspejo.create({
-        data: {
-          solicitudId: solicitud.id,
-          estado: ESTADO_PROYECTO_INICIAL,
-          fechaInicio: fila.fechaInicio,
-          fechaFin: fila.fechaFin,
-          plataforma: PLATAFORMA_POR_DEFINIR,
-        },
-      });
-
-      await tx.proyectoDocente.createMany({
-        data: [
-          {
-            proyectoId: proyecto.id,
-            asignacionDocenteId: asignacionCreadorId,
-            rol: ROL_ORIGEN,
-          },
-          {
-            proyectoId: proyecto.id,
-            asignacionDocenteId: asignacion.id,
-            rol: ROL_DESTINO,
-          },
-        ],
-      });
-
-      // Los participantes son la fuente de verdad para la lista de alumnos y
-      // para los certificados: nacen aprobados, igual que en una clase
-      // institucional (aquí no hay agente que los apruebe).
-      await tx.proyectoParticipante.createMany({
-        data: [
-          {
-            proyectoId: proyecto.id,
-            institucionId: creador.docenteInstitucion.institucionId,
-            docenteInstitucionId: creador.docenteInstitucionId,
-            rol: ROL_ORIGEN,
-            estado: 'APROBADA',
-          },
-          {
-            proyectoId: proyecto.id,
-            institucionId: contexto.institucionId,
-            docenteInstitucionId: contexto.docenteInstitucionId,
-            rol: ROL_DESTINO,
-            estado: 'APROBADA',
-          },
-        ],
-        skipDuplicates: true,
-      });
-
-      if (sesiones.length > 0) {
-        await tx.sesion.createMany({
-          data: sesiones.map((sesion) => ({
-            proyectoId: proyecto.id,
-            titulo: sesion.titulo,
-            fechaHora: new Date(sesion.fechaHora),
-            duracionMinutos: sesion.duracionMinutos,
-            enlaceVirtual: sesion.enlaceVirtual || fila.enlaceVirtual,
-            estado: ESTADO_SESION_INICIAL,
-          })),
-        });
-      }
 
       await tx.invitacionClase.update({
         where: { id: fila.id },
-        data: { solicitudId: solicitud.id, proyectoId: proyecto.id },
+        data: { solicitudId: clase.solicitudId, proyectoId: clase.proyectoId },
       });
 
-      return proyecto;
+      return clase.proyectoId;
     });
 
     await this.avisarALosDos(
       { titulo: fila.titulo, creadorUsuarioId: fila.creadorUsuarioId },
       usuarioId,
-      contexto.nombreCompleto,
-      proyecto.id,
+      invitado.nombreCompleto,
+      proyectoId,
       peticion,
     );
 
     return {
-      proyectoId: proyecto.id,
+      proyectoId,
       mensaje:
         'Ya formas parte de la clase: quedó creada con los dos docentes. Sube tu lista de alumnos desde la clase.',
+    };
+  }
+
+  /**
+   * El contexto del creador, tal como quedó en el borrador: se usa **su**
+   * asignación (y por tanto la institución con la que se publicó), no «la
+   * primera» de la cuenta.
+   */
+  private async contextoDelCreador(fila: {
+    creadorUsuarioId: number;
+    asignacionCreadorId: number | null;
+  }): Promise<ContextoIndependiente> {
+    const asignacion = await this.prisma.asignacionDocente.findUniqueOrThrow({
+      where: { id: fila.asignacionCreadorId! },
+      select: {
+        docenteInstitucionId: true,
+        docenteInstitucion: {
+          select: {
+            institucionId: true,
+            docente: {
+              select: {
+                id: true,
+                usuario: {
+                  select: {
+                    nombres: true,
+                    apellidoPaterno: true,
+                    apellidoMaterno: true,
+                  },
+                },
+              },
+            },
+          },
+        },
+      },
+    });
+
+    const docente = asignacion.docenteInstitucion.docente;
+    return {
+      usuarioId: fila.creadorUsuarioId,
+      docenteId: docente.id,
+      docenteInstitucionId: asignacion.docenteInstitucionId,
+      institucionId: asignacion.docenteInstitucion.institucionId,
+      nombreCompleto: [
+        docente.usuario.nombres,
+        docente.usuario.apellidoPaterno,
+        docente.usuario.apellidoMaterno,
+      ]
+        .filter(Boolean)
+        .join(' '),
     };
   }
 

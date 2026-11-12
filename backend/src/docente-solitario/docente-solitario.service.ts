@@ -683,7 +683,21 @@ export class DocenteSolitarioService {
   }
 
   /** El docente que acepta una invitación: cualquier docente activo con vínculo. */
-  async contextoDeDocente(usuarioId: number): Promise<ContextoIndependiente> {
+  /**
+   * El docente que participa en una clase: cualquier docente activo y con el
+   * correo confirmado.
+   *
+   * `opciones.institucionId` elige con qué vínculo se trabaja cuando la persona
+   * tiene más de uno (la técnica temporal y una real). Se usa en «Buscar par»:
+   * una publicación guarda la institución real con la que se publicó, y la clase
+   * tiene que nacer con **esa**, no con la que toque según el orden de la
+   * consulta. `null` significa «fue una publicación sin institución», o sea la
+   * técnica temporal.
+   */
+  async contextoDeDocente(
+    usuarioId: number,
+    opciones?: { institucionId?: number | null },
+  ): Promise<ContextoIndependiente> {
     const usuario = await this.prisma.usuario.findUnique({
       where: { id: usuarioId },
       select: {
@@ -721,7 +735,8 @@ export class DocenteSolitarioService {
         'Solo un docente puede aceptar una invitación de clase espejo.',
       );
     }
-    const vinculo = usuario.docente.instituciones[0];
+    const vinculos = usuario.docente.instituciones;
+    const vinculo = this.elegirVinculo(vinculos, opciones?.institucionId);
     if (!vinculo) {
       throw new ForbiddenException(
         'Tu cuenta de docente no tiene una institución activa.',
@@ -741,6 +756,23 @@ export class DocenteSolitarioService {
         .filter(Boolean)
         .join(' '),
     };
+  }
+
+  /**
+   * Elige el vínculo del docente con el que se va a trabajar.
+   *
+   * Sin preferencia se queda el primero (lo que hacía antes esta función). Con
+   * `institucionId` se busca ese; con `null` se busca la institución técnica
+   * temporal, porque es la que usa quien publicó sin institución real.
+   */
+  private elegirVinculo<
+    T extends { institucionId: number; institucion: { esTemporal: boolean } },
+  >(vinculos: T[], institucionId?: number | null): T | undefined {
+    if (institucionId === undefined) return vinculos[0];
+    if (institucionId === null) {
+      return vinculos.find((vinculo) => vinculo.institucion.esTemporal);
+    }
+    return vinculos.find((vinculo) => vinculo.institucionId === institucionId);
   }
 
   /**

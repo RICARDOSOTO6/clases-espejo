@@ -1,0 +1,174 @@
+<app-layout
+  [userName]="nombreUsuario()"
+  [rol]="rolLayout()"
+  [homeRoute]="homeRoute()"
+  (logout)="logout()"
+>
+  <main class="content">
+    <section class="welcome">
+      <div class="welcome-top">
+        <div class="welcome-text">
+          <h1>Moderar «Buscar par»</h1>
+          <p>
+            Publicaciones que los docentes pusieron en el tablero. La CACE no publica
+            ni acepta por ellos: revisa, oculta por abuso y cierra con motivo. Las dos
+            acciones quedan registradas con quién las hizo.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <form [formGroup]="filtros" (ngSubmit)="cargar()">
+        <div class="form-grid">
+          <div class="form-field">
+            <label for="m-texto">Buscar</label>
+            <input id="m-texto" type="search" formControlName="texto" placeholder="Título, materia o correo" />
+          </div>
+          <div class="form-field">
+            <label for="m-estado">Estado</label>
+            <select id="m-estado" formControlName="estado">
+              <option value="">Todos</option>
+              <option value="PUBLICADA">En el tablero</option>
+              <option value="CON_POSTULACIONES">Con postulaciones</option>
+              <option value="EMPAREJADA">Con clase creada</option>
+              <option value="CERRADA">Cerrada</option>
+              <option value="VENCIDA">Vencida</option>
+              <option value="CANCELADA">Cancelada</option>
+              <option value="BORRADOR">Borrador</option>
+            </select>
+          </div>
+          <div class="form-grid-actions">
+            <button class="btn btn-primary" type="submit">Filtrar</button>
+          </div>
+        </div>
+      </form>
+    </section>
+
+    @if (error()) {
+      <div class="alert alert-error" role="alert">{{ error() }}</div>
+    }
+    @if (exito()) {
+      <div class="alert alert-success" role="status">{{ exito() }}</div>
+    }
+
+    <section class="card">
+      <div class="card-head">
+        <h2>Publicaciones</h2>
+        <span class="card-head-count">{{ publicaciones().length }}</span>
+      </div>
+
+      @if (cargando()) {
+        <p class="muted"><span class="spinner" aria-hidden="true"></span> Cargando publicaciones…</p>
+      } @else if (publicaciones().length === 0) {
+        <p class="muted">No hay publicaciones con esos filtros.</p>
+      } @else {
+        <ul class="lista">
+          @for (publicacion of publicaciones(); track publicacion.id) {
+            <li class="lista-item">
+              <div>
+                <strong>{{ publicacion.titulo }}</strong>
+                <span [class]="claseEstado(publicacion.estado)">
+                  {{ etiquetaEstado(publicacion.estado) }}
+                </span>
+                <div class="muted text-sm">
+                  {{ publicacion.materia }} · {{ publicacion.pais }} ·
+                  {{ publicacion.docente.nombre }}
+                  @if (publicacion.docente.institucion) {
+                    ({{ publicacion.docente.institucion }})
+                  } @else {
+                    (sin institución)
+                  }
+                  · {{ publicacion.docente.correo }}
+                </div>
+                <div class="muted text-sm">{{ fechas(publicacion) }}</div>
+                <div class="muted text-sm">
+                  {{ publicacion.totalPostulaciones }}
+                  {{ publicacion.totalPostulaciones === 1 ? 'postulación' : 'postulaciones' }}
+                  @if (publicacion.proyectoId) {
+                    · clase creada (#{{ publicacion.proyectoId }})
+                  }
+                </div>
+
+                @if (publicacion.oculta) {
+                  <div class="alert alert-warning" role="status">
+                    Ocultada@if (publicacion.motivoOculta) {
+                      : {{ publicacion.motivoOculta }}
+                    }
+                  </div>
+                }
+                @if (publicacion.motivoCierre) {
+                  <div class="muted text-sm">Motivo del cierre: {{ publicacion.motivoCierre }}</div>
+                }
+
+                @if (publicacion.postulaciones.length > 0) {
+                  <ul class="lista">
+                    @for (postulacion of publicacion.postulaciones; track postulacion.id) {
+                      <li class="lista-item">
+                        <div class="muted text-sm">
+                          {{ postulacion.docente.nombre }} · {{ postulacion.docente.correo }}
+                          · {{ etiquetaDePostulacion(postulacion.estado) }}
+                        </div>
+                        <blockquote class="mensaje-enviado">{{ postulacion.mensaje }}</blockquote>
+                      </li>
+                    }
+                  </ul>
+                }
+
+                @if (abierta(publicacion)) {
+                  <div class="grupo-acciones">
+                    <button
+                      class="btn btn-secondary"
+                      type="button"
+                      (click)="abrir(publicacion.id, 'ocultar')"
+                    >
+                      Ocultar del tablero
+                    </button>
+                    <button
+                      class="btn btn-danger"
+                      type="button"
+                      (click)="abrir(publicacion.id, 'cerrar')"
+                    >
+                      Cerrar la publicación
+                    </button>
+                  </div>
+                }
+
+                @if (accionando()?.id === publicacion.id) {
+                  <form class="motivo" [formGroup]="motivo" (ngSubmit)="confirmar()">
+                    <div class="form-field">
+                      <label for="motivo-cace-{{ publicacion.id }}">
+                        Motivo (obligatorio: queda en la auditoría)
+                      </label>
+                      <input
+                        id="motivo-cace-{{ publicacion.id }}"
+                        type="text"
+                        formControlName="texto"
+                        maxlength="500"
+                      />
+                      @if (motivo.controls.texto.touched && motivo.controls.texto.invalid) {
+                        <p class="field-error">El motivo es obligatorio.</p>
+                      }
+                    </div>
+                    <div class="form-grid-actions">
+                      <button
+                        class="btn btn-primary"
+                        type="submit"
+                        [disabled]="trabajando() === publicacion.id"
+                      >
+                        {{ accionando()?.tipo === 'ocultar' ? 'Ocultar' : 'Cerrar' }}
+                      </button>
+                      <button class="btn btn-secondary" type="button" (click)="cancelarAccion()">
+                        Volver
+                      </button>
+                    </div>
+                  </form>
+                }
+              </div>
+            </li>
+          }
+        </ul>
+      }
+    </section>
+  </main>
+</app-layout>

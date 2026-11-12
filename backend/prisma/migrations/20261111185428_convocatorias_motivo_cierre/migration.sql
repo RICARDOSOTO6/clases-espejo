@@ -1,0 +1,2 @@
+-- AlterTable
+ALTER TABLE "CONVOCATORIA_CLASE" ADD COLUMN     "motivo_cierre" TEXT NOT NULL DEFAULT '';

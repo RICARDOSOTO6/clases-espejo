@@ -1,0 +1,49 @@
+/*
+ * Estilos propios de las pantallas de «Buscar par» (fase 2).
+ *
+ * Se incluyen en cada componente con `styleUrl`, así que no tocan la hoja
+ * global ni las pantallas de otras fases.
+ */
+
+.objetivo-corto {
+  margin: 0.35rem 0 0;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.mensaje-enviado {
+  margin: 0.5rem 0;
+  padding: 0.6rem 0.75rem;
+  border-left: 3px solid var(--border);
+  background: var(--surface-2, rgba(0, 0, 0, 0.03));
+  border-radius: var(--radius-field);
+  white-space: pre-wrap;
+}
+
+.motivo {
+  margin-top: var(--space-3);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--border);
+}
+
+.grupo-acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin-top: var(--space-3);
+}
+
+.pila-sesiones {
+  margin: 0.35rem 0 0;
+  padding-left: 1.1rem;
+}
+
+.pila-sesiones li {
+  margin-bottom: 0.25rem;
+}
+
+.dato-legal {
+  margin-top: var(--space-3);
+}

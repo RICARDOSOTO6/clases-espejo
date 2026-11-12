@@ -1,0 +1,184 @@
+<app-layout
+  [userName]="nombreUsuario()"
+  [rol]="rolLayout()"
+  [homeRoute]="homeRoute()"
+  (logout)="logout()"
+>
+  <main class="content">
+    <p class="muted text-sm"><a class="enlace" routerLink="/buscar-par">← Volver al tablero</a></p>
+
+    <section class="welcome">
+      <div class="welcome-top">
+        <div class="welcome-text">
+          <h1>{{ editando() ? 'Editar el borrador' : 'Publicar una clase' }}</h1>
+          <p>
+            Esta clase la verán los demás docentes en «Buscar par». No lleva datos de
+            contacto: quien se interese te escribirá un mensaje y tú decides.
+          </p>
+        </div>
+        <a class="btn btn-secondary" routerLink="/buscar-par/mias">Mis publicaciones</a>
+      </div>
+    </section>
+
+    @if (error()) {
+      <div class="alert alert-error" role="alert">{{ error() }}</div>
+    }
+    @if (aviso()) {
+      <div class="alert alert-success" role="status">{{ aviso() }}</div>
+    }
+    @if (cargando()) {
+      <p class="muted"><span class="spinner" aria-hidden="true"></span> Cargando el borrador…</p>
+    }
+
+    <form [formGroup]="formulario" (ngSubmit)="guardar(true)">
+      <section class="card">
+        <div class="card-head"><h2>La clase</h2></div>
+        <div class="form-field">
+          <label for="titulo">Título</label>
+          <input id="titulo" type="text" formControlName="titulo" maxlength="120" />
+        </div>
+        <div class="form-grid">
+          <div class="form-field">
+            <label for="materia">Materia</label>
+            <input id="materia" type="text" formControlName="materia" maxlength="160" />
+          </div>
+          <div class="form-field">
+            <label for="nivel">Nivel educativo</label>
+            <select id="nivel" formControlName="nivelEducativo">
+              @for (nivel of niveles; track nivel) {
+                <option [value]="nivel">{{ nivel }}</option>
+              }
+            </select>
+          </div>
+          <div class="form-field">
+            <label for="pais">País</label>
+            <select id="pais" formControlName="paisCodigo">
+              @for (pais of paises; track pais.codigo) {
+                <option [value]="pais.codigo">{{ pais.nombre }}</option>
+              }
+            </select>
+          </div>
+          <div class="form-field">
+            <label for="idioma">Idioma</label>
+            <input id="idioma" type="text" formControlName="idioma" maxlength="40" />
+          </div>
+          <div class="form-field">
+            <label for="modalidad">Modalidad</label>
+            <select id="modalidad" formControlName="modalidad">
+              @for (modalidad of modalidades; track modalidad) {
+                <option [value]="modalidad">{{ modalidad }}</option>
+              }
+            </select>
+          </div>
+          <div class="form-field">
+            <label for="alumnos">Alumnos aproximados</label>
+            <input id="alumnos" type="number" min="0" formControlName="alumnosAproximados" />
+          </div>
+        </div>
+
+        <div class="form-field">
+          <label for="objetivo">
+            Objetivo de aprendizaje (mínimo {{ minimoObjetivo }} caracteres)
+          </label>
+          <textarea id="objetivo" rows="5" formControlName="objetivo"></textarea>
+          @if (formulario.controls.objetivo.touched && formulario.controls.objetivo.invalid) {
+            <p class="field-error">
+              El objetivo necesita al menos {{ minimoObjetivo }} caracteres: es lo que
+              leerán los otros docentes para decidir.
+            </p>
+          }
+        </div>
+
+        <div class="form-field">
+          <label for="requisitos">Requisitos (opcional)</label>
+          <input id="requisitos" type="text" formControlName="requisitos" maxlength="1000" />
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-head"><h2>Fechas y vigencia</h2></div>
+        <div class="form-grid">
+          <div class="form-field">
+            <label for="inicio">Empieza</label>
+            <input id="inicio" type="date" formControlName="fechaInicio" [min]="hoy" />
+          </div>
+          <div class="form-field">
+            <label for="fin">Termina</label>
+            <input id="fin" type="date" formControlName="fechaFin" [min]="hoy" />
+          </div>
+          <div class="form-field">
+            <label for="vigencia">Días en el tablero (1 a 90)</label>
+            <input id="vigencia" type="number" min="1" max="90" formControlName="vigenciaDias" />
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <h2>Sesiones</h2>
+          <span class="card-head-count">{{ sesiones.length }}</span>
+        </div>
+        <div formArrayName="sesiones">
+          @for (sesion of sesiones.controls; track sesion; let i = $index) {
+            <div [formGroupName]="i">
+              <div class="form-grid">
+                <div class="form-field">
+                  <label for="sesion-titulo-{{ i }}">Título de la sesión</label>
+                  <input
+                    id="sesion-titulo-{{ i }}"
+                    type="text"
+                    formControlName="titulo"
+                    maxlength="160"
+                  />
+                </div>
+                <div class="form-field">
+                  <label for="sesion-fecha-{{ i }}">Fecha y hora</label>
+                  <input id="sesion-fecha-{{ i }}" type="datetime-local" formControlName="fecha" />
+                </div>
+                <div class="form-field">
+                  <label for="sesion-min-{{ i }}">Minutos</label>
+                  <input id="sesion-min-{{ i }}" type="number" min="15" formControlName="duracionMinutos" />
+                </div>
+                <div class="form-field">
+                  <label for="sesion-enlace-{{ i }}">Enlace (opcional)</label>
+                  <input id="sesion-enlace-{{ i }}" type="text" formControlName="enlaceVirtual" maxlength="500" />
+                </div>
+                <div class="form-grid-actions">
+                  <button
+                    class="btn btn-secondary"
+                    type="button"
+                    (click)="quitarSesion(i)"
+                    [disabled]="sesiones.length === 1"
+                  >
+                    Quitar esta sesión
+                  </button>
+                </div>
+              </div>
+            </div>
+          }
+        </div>
+        <button class="btn btn-secondary" type="button" (click)="agregarSesion()">
+          Añadir otra sesión
+        </button>
+      </section>
+
+      <div class="form-grid-actions">
+        <button class="btn btn-primary" type="submit" [disabled]="guardando()">
+          Guardar y publicar en el tablero
+        </button>
+        <button
+          class="btn btn-secondary"
+          type="button"
+          (click)="guardar(false)"
+          [disabled]="guardando()"
+        >
+          Guardar solo el borrador
+        </button>
+      </div>
+      <p class="nota-pie">
+        Publicar la deja visible para todos los docentes durante los días que elegiste.
+        Puedes cerrarla cuando quieras, y si nadie se postula no se crea ninguna clase.
+      </p>
+    </form>
+  </main>
+</app-layout>

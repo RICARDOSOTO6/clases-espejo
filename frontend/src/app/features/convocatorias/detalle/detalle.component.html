@@ -1,0 +1,178 @@
+<app-layout
+  [userName]="nombreUsuario()"
+  [rol]="rolLayout()"
+  [homeRoute]="homeRoute()"
+  (logout)="logout()"
+>
+  <main class="content">
+    <p class="muted text-sm"><a class="enlace" routerLink="/buscar-par">← Volver al tablero</a></p>
+
+    @if (cargando()) {
+      <p class="muted"><span class="spinner" aria-hidden="true"></span> Abriendo la publicación…</p>
+    } @else if (error()) {
+      <div class="alert alert-error" role="alert">{{ error() }}</div>
+      <a class="btn btn-secondary" routerLink="/buscar-par">Ir al tablero</a>
+    } @else if (publicacion(); as p) {
+      <section class="welcome">
+        <div class="welcome-top">
+          <div class="welcome-text">
+            <h1>{{ p.titulo }}</h1>
+            <p>
+              <strong>{{ p.materia }}</strong> · {{ p.nivelEducativo }}
+              @if (p.modalidad) {
+                · {{ p.modalidad }}
+              }
+              · {{ p.pais }}
+              @if (p.idioma) {
+                · {{ p.idioma }}
+              }
+            </p>
+            <p class="text-sm">
+              <span [class]="claseDeEstado()">{{ etiquetaEstado() }}</span>
+            </p>
+          </div>
+          <a class="btn btn-secondary" routerLink="/buscar-par">Ver otras clases</a>
+        </div>
+      </section>
+
+      @if (exito()) {
+        <div class="alert alert-success" role="status">{{ exito() }}</div>
+      }
+      @if (errorAccion()) {
+        <div class="alert alert-error" role="alert">{{ errorAccion() }}</div>
+      }
+
+      <div class="row">
+        <section class="card col">
+          <div class="card-head"><h2>Qué se van a llevar los alumnos</h2></div>
+          <p>{{ p.objetivo }}</p>
+          @if (p.requisitos) {
+            <div class="muted text-sm">Requisitos</div>
+            <p>{{ p.requisitos }}</p>
+          }
+          @if (p.alumnosAproximados > 0) {
+            <p class="muted text-sm">Alumnos aproximados: {{ p.alumnosAproximados }}</p>
+          }
+        </section>
+
+        <section class="card col">
+          <div class="card-head"><h2>Quién la publica</h2></div>
+          <p><strong>{{ p.docente.nombre }}</strong></p>
+          <p class="muted text-sm">
+            @if (p.docente.institucion) {
+              {{ p.docente.institucion }} · {{ p.docente.pais }}
+            } @else {
+              Docente sin institución · {{ p.docente.pais }}
+            }
+          </p>
+          @if (p.docente.gradoAcademico || p.docente.especialidad) {
+            <p class="text-sm">
+              {{ p.docente.gradoAcademico }}
+              @if (p.docente.gradoAcademico && p.docente.especialidad) {
+                ·
+              }
+              {{ p.docente.especialidad }}
+            </p>
+          }
+          @if (p.docente.presentacion) {
+            <p>{{ p.docente.presentacion }}</p>
+          }
+          <p class="nota-pie">
+            Los datos de contacto no se publican: el primer mensaje es la postulación.
+          </p>
+        </section>
+      </div>
+
+      <section class="card">
+        <div class="card-head">
+          <h2>Sesiones y fechas</h2>
+          <span class="card-head-count">{{ p.sesiones.length }}</span>
+        </div>
+        <p class="muted text-sm">{{ fechas() }}</p>
+        <ul class="pila-sesiones">
+          @for (sesion of p.sesiones; track sesion.titulo) {
+            <li>
+              <strong>{{ sesion.titulo }}</strong>
+              · {{ fechaDeSesion(sesion.fechaHora) }}
+              @if (sesion.duracionMinutos) {
+                · {{ sesion.duracionMinutos }} min
+              }
+            </li>
+          }
+        </ul>
+      </section>
+
+      @if (p.soyElCreador) {
+        <section class="card">
+          <div class="card-head"><h2>Esta publicación es tuya</h2></div>
+          <p>
+            Las postulaciones las respondes desde «Mis publicaciones»: allí aceptas a
+            un docente —y la clase queda creada con los dos— o rechazas el resto.
+          </p>
+          <p class="muted text-sm">
+            {{ p.postulacionesPendientes }}
+            {{ p.postulacionesPendientes === 1 ? 'postulación esperando' : 'postulaciones esperando' }}
+          </p>
+          <div class="grupo-acciones">
+            <a class="btn btn-primary" routerLink="/buscar-par/mias">Ir a mis publicaciones</a>
+            @if (p.proyectoId) {
+              <a class="btn btn-secondary" [routerLink]="['/proyectos', p.proyectoId]">Ir a la clase</a>
+            }
+          </div>
+        </section>
+      } @else if (p.miPostulacion; as mia) {
+        <section class="card">
+          <div class="card-head"><h2>Tu postulación</h2></div>
+          <p><span [class]="claseDeMiPostulacion()">{{ etiquetaMiPostulacion() }}</span></p>
+          <blockquote class="mensaje-enviado">{{ mia.mensaje }}</blockquote>
+          @if (puedeRetirar()) {
+            <button class="btn btn-secondary" type="button" (click)="retirar()" [disabled]="enviando()">
+              Retirar mi postulación
+            </button>
+          }
+        </section>
+      } @else if (puedePostularse()) {
+        <section class="card">
+          <div class="card-head"><h2>Me interesa esta clase</h2></div>
+          <p>
+            Cuéntale quién eres y qué puedes aportar. Es lo único que verá junto a tu
+            perfil público; no escribas correos ni teléfonos.
+          </p>
+
+          @if (!mostrarPostulacion()) {
+            <button class="btn btn-primary" type="button" (click)="abrirPostulacion()">
+              Escribir mi mensaje
+            </button>
+          } @else {
+            <form [formGroup]="formulario" (ngSubmit)="postularse()">
+              <div class="form-field">
+                <label for="mensaje">Tu mensaje (mínimo {{ minimoMensaje }} caracteres)</label>
+                <textarea id="mensaje" rows="6" formControlName="mensaje"></textarea>
+                @if (formulario.controls.mensaje.touched && formulario.controls.mensaje.invalid) {
+                  <p class="field-error">
+                    El mensaje necesita al menos {{ minimoMensaje }} caracteres y no puede
+                    llevar datos de contacto.
+                  </p>
+                }
+              </div>
+              <div class="form-grid-actions">
+                <button class="btn btn-primary" type="submit" [disabled]="enviando()">
+                  Enviar postulación
+                </button>
+                <button class="btn btn-secondary" type="button" (click)="cerrarPostulacion()">
+                  Cancelar
+                </button>
+              </div>
+            </form>
+          }
+        </section>
+      } @else {
+        <section class="card">
+          <div class="card-head"><h2>Esta publicación ya no recibe postulaciones</h2></div>
+          <p class="muted text-sm">Estado: {{ etiquetaEstado() }}.</p>
+          <a class="btn btn-secondary" routerLink="/buscar-par">Ver otras clases</a>
+        </section>
+      }
+    }
+  </main>
+</app-layout>

@@ -1,0 +1,156 @@
+<app-layout
+  [userName]="nombreUsuario()"
+  [rol]="rolLayout()"
+  [homeRoute]="homeRoute()"
+  (logout)="logout()"
+>
+  <main class="content">
+    <section class="welcome">
+      <div class="welcome-top">
+        <div class="welcome-text">
+          <h1>Buscar par</h1>
+          <p>
+            Clases espejo que otros docentes publicaron y buscan con quién darlas.
+            El emparejamiento se habla por el mensaje de la postulación: aquí no se
+            publican correos ni teléfonos.
+          </p>
+        </div>
+        <div class="row">
+          <a class="btn btn-secondary" routerLink="/buscar-par/mias">Mis publicaciones</a>
+          <a class="btn btn-primary" routerLink="/buscar-par/nueva">Publicar una clase</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <form [formGroup]="filtros" (ngSubmit)="cargar()">
+        <div class="form-grid">
+          <div class="form-field">
+            <label for="f-texto">Buscar</label>
+            <input id="f-texto" type="search" formControlName="texto" placeholder="Título, materia u objetivo" />
+          </div>
+          <div class="form-field">
+            <label for="f-pais">País</label>
+            <select id="f-pais" formControlName="paisCodigo">
+              <option value="">Todos</option>
+              @for (pais of paises; track pais.codigo) {
+                <option [value]="pais.codigo">{{ pais.nombre }}</option>
+              }
+            </select>
+          </div>
+          <div class="form-field">
+            <label for="f-nivel">Nivel educativo</label>
+            <select id="f-nivel" formControlName="nivelEducativo">
+              <option value="">Todos</option>
+              @for (nivel of niveles; track nivel) {
+                <option [value]="nivel">{{ nivel }}</option>
+              }
+            </select>
+          </div>
+          <div class="form-field">
+            <label for="f-modalidad">Modalidad</label>
+            <select id="f-modalidad" formControlName="modalidad">
+              <option value="">Todas</option>
+              @for (modalidad of modalidades; track modalidad) {
+                <option [value]="modalidad">{{ modalidad }}</option>
+              }
+            </select>
+          </div>
+          <div class="form-field">
+            <label for="f-desde">Desde</label>
+            <input id="f-desde" type="date" formControlName="desde" />
+          </div>
+          <div class="form-field">
+            <label for="f-hasta">Hasta</label>
+            <input id="f-hasta" type="date" formControlName="hasta" />
+          </div>
+          <div class="form-field">
+            <label for="f-orden">Orden</label>
+            <select id="f-orden" formControlName="orden">
+              <option value="recientes">Publicadas hace menos</option>
+              <option value="porVencer">Las que vencen antes</option>
+              <option value="inicio">Las que empiezan antes</option>
+            </select>
+          </div>
+          <div class="form-grid-actions">
+            <button class="btn btn-primary" type="submit">Filtrar</button>
+            <button class="btn btn-secondary" type="button" (click)="limpiar()">Limpiar</button>
+          </div>
+        </div>
+      </form>
+    </section>
+
+    @if (error()) {
+      <div class="alert alert-error" role="alert">{{ error() }}</div>
+    }
+
+    <section class="card">
+      <div class="card-head">
+        <h2>Clases publicadas</h2>
+        <span class="card-head-count">{{ total() }}</span>
+      </div>
+
+      @if (cargando()) {
+        <p class="muted"><span class="spinner" aria-hidden="true"></span> Buscando clases…</p>
+      } @else if (total() === 0) {
+        <p class="muted">
+          No hay clases con esos filtros. Puedes probar con menos filtros o publicar
+          tú una: los demás docentes la verán en este mismo tablero.
+        </p>
+        <a class="btn btn-primary" routerLink="/buscar-par/nueva">Publicar una clase</a>
+      } @else {
+        <ul class="lista">
+          @for (publicacion of publicaciones(); track publicacion.id) {
+            <li class="lista-item">
+              <div>
+                <strong>
+                  <a class="enlace" [routerLink]="['/buscar-par', publicacion.id]">
+                    {{ publicacion.titulo }}
+                  </a>
+                </strong>
+                <span [class]="claseDeEstado(publicacion)">
+                  {{ etiquetaEstado(publicacion) }}
+                </span>
+                <div class="muted text-sm">
+                  {{ publicacion.materia }} · {{ publicacion.nivelEducativo }}
+                  @if (publicacion.modalidad) {
+                    · {{ publicacion.modalidad }}
+                  }
+                  · {{ publicacion.pais }} · {{ fechas(publicacion) }}
+                </div>
+                <div class="text-sm">
+                  {{ publicacion.docente.nombre }}
+                  @if (publicacion.docente.institucion) {
+                    · {{ publicacion.docente.institucion }}
+                  } @else {
+                    · docente sin institución
+                  }
+                  · {{ publicacion.sesiones.length }}
+                  {{ publicacion.sesiones.length === 1 ? 'sesión' : 'sesiones' }}
+                </div>
+                <p class="objetivo-corto">{{ publicacion.objetivo }}</p>
+                <div class="muted text-sm">
+                  @if (publicacion.postulacionesPendientes > 0) {
+                    {{ publicacion.postulacionesPendientes }}
+                    {{ publicacion.postulacionesPendientes === 1 ? 'docente interesado' : 'docentes interesados' }}
+                  } @else {
+                    Nadie se ha postulado todavía
+                  }
+                  @if (publicacion.diasParaVencer !== null) {
+                    · quedan {{ publicacion.diasParaVencer }}
+                    {{ publicacion.diasParaVencer === 1 ? 'día' : 'días' }}
+                  }
+                </div>
+              </div>
+              <div class="lista-acciones">
+                <a class="btn btn-secondary" [routerLink]="['/buscar-par', publicacion.id]">
+                  Ver y postularme
+                </a>
+              </div>
+            </li>
+          }
+        </ul>
+      }
+    </section>
+  </main>
+</app-layout>
