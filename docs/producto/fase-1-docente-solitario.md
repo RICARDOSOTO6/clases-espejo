@@ -688,3 +688,40 @@ verificación descrita al final.
   `_test`.
 - **Navegador**: se documentó una revisión previa en Chrome, pero esta
   finalización no repitió la pasada visual.
+
+## Verificación de cierre (12 de noviembre de 2026)
+
+Pasada hecha en una base **desechable** (`clasesconjuntas_f1_test`, servidor en
+`:3003`), no en la de demostración, porque el recorrido crea una clase con lista,
+cierre y certificado. Guiones:
+[`verificar-cierre-fase1.mjs`](../../backend/scripts/verificar-cierre-fase1.mjs)
+(**24 comprobaciones, 0 fallos**) y
+[`verificar-cierre-fase1-navegador.mjs`](../../backend/scripts/verificar-cierre-fase1-navegador.mjs)
+(**7 comprobaciones, 0 fallos**). Capturas en
+[`capturas-fase-1/`](capturas-fase-1/).
+
+Lo que quedó comprobado:
+
+- **alta pública** de dos docentes sin institución (201) y primer acceso;
+- **clase creada y publicada** con su enlace privado;
+- **otra cuenta acepta el enlace** y la clase queda con dos docentes (proyecto
+  creado); el enlace ya usado responde **410**;
+- **lista desde Excel**: la plantilla vacía se rechaza con un mensaje claro y la
+  plantilla rellenada con tres alumnos se previsualiza y se guarda (origen
+  `EXCEL`, consentimiento declarado);
+- **cierre**: reporte de la sesión declarado y **confirmado por los dos
+  docentes**, evaluación final registrada, `POST /proyectos/:id/cerrar` → 201 y
+  estado **FINALIZADO**;
+- **certificado**: tres emitidos con su folio, PDF de 71 KB con firma `%PDF`, y
+  `GET /verificar/<folio>` sin sesión → **200 · VALIDO**;
+- **navegador**: panel del docente independiente, formulario de clase y ficha de
+  la clase a 1366×900 y 390×844, sin desbordamiento y con la consola limpia.
+
+Lo que **no** está comprobado o queda pendiente (está en el
+[acta de cierre](acta-de-cierre-fases-1-3.md)):
+
+- la **recepción** del correo de confirmación en un buzón real (el envío sí está
+  verificado; la persona tiene que confirmar que le llegó) — limitación L-3;
+- las contraseñas de las cuentas de demostración de docente sin institución y de
+  secretaría de institución no están documentadas — limitación L-2;
+- la firma de la fase, que la pone la persona responsable.
