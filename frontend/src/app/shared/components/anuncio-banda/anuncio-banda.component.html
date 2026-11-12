@@ -1,0 +1,29 @@
+@if (enInicio() && anuncio(); as anuncio) {
+  <section class="banda" aria-label="Anuncio de la CACE">
+    <div class="banda-interior">
+      @if (imagen(); as src) {
+        <img
+          class="banda-imagen"
+          [src]="src"
+          [alt]="anuncio.imagenAlt"
+          width="96"
+          height="54"
+          loading="lazy"
+        />
+      }
+      <div class="banda-texto">
+        <p class="banda-etiqueta">Anuncio de la CACE</p>
+        <p class="banda-titulo">{{ anuncio.titulo }}</p>
+        <p class="banda-resumen">{{ anuncio.resumen }}</p>
+      </div>
+      <a
+        class="banda-accion"
+        [routerLink]="['/anuncios']"
+        [queryParams]="{ anuncio: anuncio.id }"
+      >
+        Ver anuncio
+        <span class="banda-flecha" aria-hidden="true">→</span>
+      </a>
+    </div>
+  </section>
+}

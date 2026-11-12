@@ -28,4 +28,6 @@ y decisiones cerradas del proyecto).
   código, no necesitas esa carpeta.
 - **La regla de oro, también fuera del código**: no afirmes que algo funciona si no
   lo has comprobado. Y si no se pudo comprobar, dilo.
-- El índice de la documentación está en [`docs/README.md`](docs/README.md).
+- **El índice de la documentación está en [`docs/INDICE.md`](docs/INDICE.md)**: dice
+  dónde vive cada documento y cuáles ya no se usan. [`docs/README.md`](docs/README.md)
+  **no es un índice**: es el manual técnico (instalación, API, modelo de datos).

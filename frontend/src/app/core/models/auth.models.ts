@@ -26,6 +26,8 @@ export interface Usuario {
   roles?: Rol[];
   tieneAgente?: boolean;
   tieneDocente?: boolean;
+  /** Docente sin institución real: entra al panel solitario. */
+  docenteIndependiente?: boolean;
 }
 
 export interface LoginResponse {

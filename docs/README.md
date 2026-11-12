@@ -1,9 +1,17 @@
 # 🏫 Clases Conjuntas
 
+> **Este archivo NO es el índice.** Es el manual técnico del proyecto (instalación,
+> configuración, base de datos, endpoints, permisos): por eso es tan largo.
+>
+> El índice para encontrar cualquier documento es **[`INDICE.md`](INDICE.md)**.
+> Si vienes a buscar «dónde está el documento de X», ese es el que quieres.
+
 ## 📁 Mapa de la documentación
 
 | Carpeta | Qué hay dentro |
 |---|---|
+| [`INDICE.md`](INDICE.md) | **El índice de verdad**: qué documento sirve para cada tarea y cuáles ya no se usan. Empieza por ahí |
+| [`archivo/`](archivo/) | Restos que se conservan y no se usan: versiones sueltas del informe técnico y material suelto de la raíz |
 | [`producto/`](producto/) | Cómo está diseñado: [`plan-de-accion.md`](producto/plan-de-accion.md) (el plan de la CACE y los certificados por fases), [`certificados-diseno.md`](producto/certificados-diseno.md) y [`diagramas/`](producto/diagramas/) (casos de uso, entidad-relación, clases del dominio, flujo, actividades, secuencias, estados, mapa de pantallas, arquitectura, módulos del backend, permisos, pruebas, cronograma y trazabilidad) |
 | [`guias/`](guias/) | Cómo se usa el producto: [`manual-de-usuario.md`](guias/manual-de-usuario.md), [`guia-diseno-certificado.md`](guias/guia-diseno-certificado.md), [`ramas-piloto-y-sprint.md`](guias/ramas-piloto-y-sprint.md) y [`trabajo-en-el-codigo.md`](guias/trabajo-en-el-codigo.md) (las reglas para tocar código) |
 | [`servidor/`](servidor/) | **Datos del servidor de producción, no del proyecto.** Instalación, operación de las tres instancias, respaldos e informes de despliegue. Solo se escribe con mediciones y con fecha. **Si estás tocando código, no la necesitas**: no describe la aplicación ni su estado |

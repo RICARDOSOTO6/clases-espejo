@@ -1,0 +1,161 @@
+<app-layout
+  [userName]="nombreUsuario()"
+  [rol]="rol()"
+  [homeRoute]="homeRoute()"
+  (logout)="logout()"
+>
+  <main class="content anuncios-pantalla">
+    <p>
+      <a class="link-button" [routerLink]="homeRoute()">← Volver al panel</a>
+    </p>
+
+    <header class="anuncios-cabecera">
+      <div>
+        <p class="anuncios-eyebrow">Comunidad CACE</p>
+        <h1>Anuncios</h1>
+        <p class="anuncios-intro">
+          Lo que la CACE publica para toda la comunidad: jornadas, convocatorias abiertas y
+          recordatorios. Solo se muestran los anuncios vigentes.
+        </p>
+      </div>
+    </header>
+
+    @if (cargando()) {
+      <p class="anuncios-estado" aria-live="polite">Cargando anuncios…</p>
+    } @else if (error(); as mensaje) {
+      <div class="alert alert-error" role="alert">{{ mensaje }}</div>
+    } @else {
+      <!-- Filtro simple por prioridad: no esconde nada, solo acota la lista. -->
+      <div class="anuncios-filtros" role="group" aria-label="Filtrar por prioridad">
+        <button
+          type="button"
+          class="anuncios-filtro"
+          [class.anuncios-filtro--activo]="filtro() === 'TODAS'"
+          [attr.aria-pressed]="filtro() === 'TODAS'"
+          (click)="cambiarFiltro('TODAS')"
+        >
+          Todos
+          <span class="anuncios-filtro-cuenta">{{ anuncios().length }}</span>
+        </button>
+        @for (prioridad of prioridades; track prioridad.valor) {
+          <button
+            type="button"
+            class="anuncios-filtro"
+            [class.anuncios-filtro--activo]="filtro() === prioridad.valor"
+            [attr.aria-pressed]="filtro() === prioridad.valor"
+            (click)="cambiarFiltro(prioridad.valor)"
+          >
+            {{ prioridad.etiqueta }}
+          </button>
+        }
+      </div>
+
+      @if (destacado(); as principal) {
+        <article
+          class="anuncio-principal"
+          [class.anuncio-principal--pedido]="esElPedido(principal)"
+          [attr.id]="'anuncio-' + principal.id"
+        >
+          @if (imagen(principal); as src) {
+            <img
+              class="anuncio-principal-imagen"
+              [src]="src"
+              [alt]="principal.imagenAlt"
+              width="640"
+              height="360"
+            />
+          }
+          <div class="anuncio-principal-cuerpo">
+            <div class="anuncio-etiquetas">
+              <span class="anuncio-prioridad" [class]="'anuncio-prioridad--' + principal.prioridad">
+                {{ etiquetaPrioridad(principal) }}
+              </span>
+              <span class="anuncio-vigencia">{{ vigencia(principal) }}</span>
+            </div>
+            <h2 class="anuncio-principal-titulo">{{ principal.titulo }}</h2>
+            <p class="anuncio-principal-resumen">{{ principal.resumen }}</p>
+            @if (principal.contenido) {
+              <p class="anuncio-principal-texto">{{ principal.contenido }}</p>
+            }
+            @if (principal.enlaceUrl) {
+              <a
+                class="btn btn-primary anuncio-enlace"
+                [href]="principal.enlaceUrl"
+                [attr.aria-label]="
+                  'Más información sobre «' + principal.titulo + '» (se abre en otra pestaña)'
+                "
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Más información
+              </a>
+            }
+          </div>
+        </article>
+      }
+
+      @if (resto().length > 0) {
+        <h2 class="anuncios-lista-titulo">Más anuncios</h2>
+        <ul class="anuncios-lista">
+          @for (anuncio of resto(); track anuncio.id) {
+            <li
+              class="anuncio-tarjeta"
+              [class.anuncio-tarjeta--pedido]="esElPedido(anuncio)"
+              [attr.id]="'anuncio-' + anuncio.id"
+            >
+              @if (imagen(anuncio); as src) {
+                <img
+                  class="anuncio-tarjeta-imagen"
+                  [src]="src"
+                  [alt]="anuncio.imagenAlt"
+                  width="192"
+                  height="108"
+                  loading="lazy"
+                />
+              }
+              <div class="anuncio-tarjeta-cuerpo">
+                <div class="anuncio-etiquetas">
+                  <span class="anuncio-prioridad" [class]="'anuncio-prioridad--' + anuncio.prioridad">
+                    {{ etiquetaPrioridad(anuncio) }}
+                  </span>
+                  <span class="anuncio-vigencia">{{ vigencia(anuncio) }}</span>
+                </div>
+                <h3 class="anuncio-tarjeta-titulo">{{ anuncio.titulo }}</h3>
+                <p class="anuncio-tarjeta-resumen">{{ anuncio.resumen }}</p>
+                @if (anuncio.enlaceUrl) {
+                  <a
+                    class="anuncio-tarjeta-enlace"
+                    [href]="anuncio.enlaceUrl"
+                    [attr.aria-label]="
+                      'Más información sobre «' + anuncio.titulo + '» (se abre en otra pestaña)'
+                    "
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    Más información
+                  </a>
+                }
+              </div>
+            </li>
+          }
+        </ul>
+      }
+
+      @if (visibles().length === 0) {
+        <div class="anuncios-vacio">
+          @if (hayFiltro()) {
+            <p>No hay anuncios vigentes con esa prioridad.</p>
+            <button type="button" class="btn btn-secondary" (click)="quitarFiltro()">
+              Ver todos los anuncios
+            </button>
+          } @else {
+            <p>Ahora mismo no hay anuncios vigentes.</p>
+            <p class="anuncios-vacio-ayuda">
+              Cuando la CACE publique uno, aparecerá aquí y en la banda del inicio.
+            </p>
+          }
+        </div>
+      }
+    }
+  </main>
+</app-layout>

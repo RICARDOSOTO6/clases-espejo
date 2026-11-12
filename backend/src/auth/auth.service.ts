@@ -52,6 +52,12 @@ type UsuarioSeguro = {
   activo: boolean;
   debeCambiarPassword: boolean;
   aceptoAvisoVersion: string;
+  docente?: {
+    instituciones?: {
+      activo: boolean;
+      institucion?: { esTemporal: boolean } | null;
+    }[];
+  } | null;
 };
 
 @Injectable()
@@ -380,7 +386,15 @@ export class AuthService {
       where: { correo: dto.correo },
       include: {
         agente: true,
-        docente: { include: { instituciones: true } },
+        docente: {
+          include: {
+            instituciones: {
+              include: {
+                institucion: { select: { esTemporal: true } },
+              },
+            },
+          },
+        },
         secretariaInstitucion: { select: { activo: true } },
         // El rol de la CACE también es relacional: sin esta fila el presidente
         // entraría sin rol y el frontend no sabría a qué pantalla mandarlo.
@@ -534,7 +548,15 @@ export class AuthService {
       where: { id: payload.sub },
       include: {
         agente: true,
-        docente: { include: { instituciones: true } },
+        docente: {
+          include: {
+            instituciones: {
+              include: {
+                institucion: { select: { esTemporal: true } },
+              },
+            },
+          },
+        },
         secretariaInstitucion: { select: { activo: true } },
         miembroCace: { select: { cargo: true, activo: true } },
       },
@@ -1067,6 +1089,11 @@ export class AuthService {
       roles,
       tieneAgente: roles.includes('AGENTE'),
       tieneDocente: roles.includes('DOCENTE'),
+      docenteIndependiente: Boolean(
+        usuario.docente?.instituciones?.some(
+          (fila) => fila.activo && fila.institucion?.esTemporal === true,
+        ),
+      ),
     };
   }
 }

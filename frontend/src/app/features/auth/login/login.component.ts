@@ -83,7 +83,13 @@ export class LoginComponent implements OnInit {
       return;
     }
     const usuario = this.auth.currentUser();
-    this.router.navigate([usuario?.debeAceptarAviso !== false ? '/aceptar-aviso' : '/panel']);
+    this.router.navigate([
+      usuario?.debeAceptarAviso !== false
+        ? '/aceptar-aviso'
+        : usuario?.docenteIndependiente
+          ? '/panel/docente-solitario'
+          : '/panel',
+    ]);
   }
 
   mensajeDe(campo: 'correo' | 'password'): string | null {

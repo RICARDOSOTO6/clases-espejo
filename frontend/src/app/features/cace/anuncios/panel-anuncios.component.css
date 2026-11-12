@@ -1,0 +1,437 @@
+/*
+ * Panel de anuncios de la CACE (`/panel/cace/anuncios`).
+ *
+ * La lista es una tabla de filas flexibles: imagen pequeña, datos y acciones a
+ * la derecha. Las acciones usan los botones del sistema (`.btn-mini`), así que
+ * heredan el tema de la CACE.
+ */
+
+.panel-anuncios-cabecera {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+  margin-bottom: var(--space-5);
+}
+
+.panel-anuncios-eyebrow {
+  margin: 0 0 4px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent-texto);
+}
+
+.panel-anuncios-cabecera h1 {
+  margin: 0 0 var(--space-2);
+}
+
+.panel-anuncios-intro {
+  margin: 0;
+  max-width: 70ch;
+  color: var(--text-muted);
+}
+
+.panel-anuncios-aviso {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+/* --- Filtros por estado --- */
+
+.panel-anuncios-filtros {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-bottom: var(--space-4);
+}
+
+.panel-anuncios-filtro {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0.375rem 0.75rem;
+  border: 1px solid var(--neutral-300);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text-muted);
+  font: inherit;
+  font-size: 0.875rem;
+  cursor: pointer;
+  transition:
+    border-color 0.15s ease,
+    background-color 0.15s ease,
+    color 0.15s ease;
+}
+
+.panel-anuncios-filtro:hover {
+  border-color: var(--accent);
+  color: var(--accent-texto);
+}
+
+.panel-anuncios-filtro:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.panel-anuncios-filtro--activo {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--white);
+  font-weight: 600;
+}
+
+.panel-anuncios-filtro--activo:hover {
+  color: var(--white);
+}
+
+.panel-anuncios-cuenta {
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--neutral-100);
+  color: var(--text-muted);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.panel-anuncios-filtro--activo .panel-anuncios-cuenta {
+  background: rgba(255, 255, 255, 0.24);
+  color: var(--white);
+}
+
+/* --- Lista --- */
+
+.anuncios-tabla {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.anuncio-fila {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  border: 1px solid var(--neutral-200);
+  border-radius: var(--radius-field);
+  background: var(--surface);
+}
+
+.anuncio-fila-imagen {
+  flex: 0 0 auto;
+  width: 96px;
+  height: 54px;
+  object-fit: cover;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--neutral-200);
+  background: var(--neutral-100);
+}
+
+.anuncio-fila-datos {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.anuncio-fila-titulo-linea {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.anuncio-fila-titulo {
+  margin: 0;
+  font-weight: 600;
+  font-size: 0.9375rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.anuncio-fila-meta {
+  margin: 2px 0 0;
+  font-size: 0.8125rem;
+  color: var(--text-muted);
+}
+
+.anuncio-fila-acciones {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--space-2);
+}
+
+.panel-anuncios-vacio {
+  margin: 0;
+  padding: var(--space-4);
+  border: 1px dashed var(--neutral-300);
+  border-radius: var(--radius-field);
+  color: var(--text-muted);
+  text-align: center;
+}
+
+/* --- Etiquetas de estado y prioridad --- */
+
+.anuncio-estado {
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  border: 1px solid transparent;
+}
+
+.anuncio-estado--BORRADOR {
+  background: var(--neutral-100);
+  border-color: var(--neutral-300);
+  color: var(--neutral-700);
+}
+
+.anuncio-estado--PUBLICADO {
+  background: var(--success-100);
+  border-color: rgba(21, 128, 61, 0.24);
+  color: var(--success-700);
+}
+
+.anuncio-estado--PAUSADO {
+  background: var(--warning-100);
+  border-color: rgba(138, 83, 6, 0.28);
+  color: var(--warning-700);
+}
+
+.anuncio-estado--VENCIDO {
+  background: var(--neutral-100);
+  border-color: var(--neutral-300);
+  color: var(--text-muted);
+}
+
+.anuncio-estado--ARCHIVADO {
+  background: var(--danger-100);
+  border-color: rgba(185, 28, 28, 0.24);
+  color: var(--danger-700);
+}
+
+.anuncio-prioridad {
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  border: 1px solid transparent;
+}
+
+.anuncio-prioridad--ALTA {
+  background: var(--danger-100);
+  border-color: rgba(185, 28, 28, 0.28);
+  color: var(--danger-700);
+}
+
+.anuncio-prioridad--MEDIA {
+  background: var(--warning-100);
+  border-color: rgba(138, 83, 6, 0.28);
+  color: var(--warning-700);
+}
+
+.anuncio-prioridad--BAJA {
+  background: var(--info-100);
+  border-color: rgba(3, 105, 161, 0.24);
+  color: var(--info-700);
+}
+
+.anuncio-etiquetas {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin-bottom: var(--space-2);
+}
+
+.anuncio-vigencia {
+  font-size: 0.8125rem;
+  color: var(--text-muted);
+}
+
+/* --- Formulario --- */
+
+.anuncio-form {
+  display: block;
+}
+
+.anuncio-form-fila {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: var(--space-3);
+}
+
+.anuncio-form-imagen {
+  display: block;
+  width: min(100%, 320px);
+  height: auto;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  margin-top: var(--space-2);
+  border-radius: var(--radius-field);
+  border: 1px solid var(--neutral-200);
+  background: var(--neutral-100);
+}
+
+.anuncio-form-acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-4);
+}
+
+.anuncio-form-acciones .btn {
+  width: auto;
+  margin-top: 0;
+}
+
+.field-hint--aviso {
+  color: var(--warning-700);
+}
+
+/* --- Previsualización --- */
+
+.vista {
+  margin-bottom: var(--space-5);
+}
+
+.vista-titulo {
+  margin: 0 0 var(--space-2);
+  font-size: 0.875rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.vista-banda {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  border-radius: var(--radius-field);
+  background: var(--accent-soft);
+  border: 1px solid var(--neutral-200);
+}
+
+.vista-banda-imagen {
+  width: 96px;
+  height: 54px;
+  object-fit: cover;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--neutral-200);
+  background: var(--surface);
+}
+
+.vista-banda-texto {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.vista-banda-etiqueta {
+  margin: 0;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent-texto);
+}
+
+.vista-banda-titulo {
+  margin: 0;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.vista-banda-resumen {
+  margin: 0;
+  font-size: 0.8125rem;
+  color: var(--text-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.vista-banda-accion {
+  flex: 0 0 auto;
+  padding: 0.375rem 0.75rem;
+  border-radius: var(--radius-field);
+  background: var(--accent);
+  color: var(--white);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.vista-nota {
+  margin: 0;
+  padding: var(--space-3);
+  border-radius: var(--radius-field);
+  background: var(--neutral-100);
+  color: var(--text-muted);
+  font-size: 0.875rem;
+}
+
+.vista-ficha {
+  display: grid;
+  grid-template-columns: minmax(0, 240px) minmax(0, 1fr);
+  gap: var(--space-4);
+  padding: var(--space-4);
+  border: 1px solid var(--neutral-200);
+  border-radius: var(--radius-card);
+}
+
+.vista-ficha-imagen {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  border-radius: var(--radius-field);
+  background: var(--neutral-100);
+}
+
+.vista-ficha-titulo {
+  margin: 0 0 var(--space-2);
+  font-size: 1.125rem;
+}
+
+.vista-ficha-resumen {
+  margin: 0 0 var(--space-2);
+  color: var(--text-muted);
+}
+
+.vista-ficha-texto {
+  margin: 0 0 var(--space-2);
+  white-space: pre-line;
+}
+
+.vista-ficha-enlace {
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--accent-texto);
+  word-break: break-all;
+}
+
+@media (max-width: 820px) {
+  .anuncio-fila {
+    flex-wrap: wrap;
+  }
+
+  .anuncio-fila-acciones {
+    width: 100%;
+    justify-content: flex-start;
+  }
+
+  .vista-ficha {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

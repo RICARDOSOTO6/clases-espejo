@@ -15,7 +15,7 @@ contradecían entre sí.
 
 ## La guía vigente
 
-**[`docs/guias/guia-de-despliegue.md`](../guias/guia-de-despliegue.md)** es la
+**[`docs/servidor/guia-de-despliegue.md`](../servidor/guia-de-despliegue.md)** es la
 única que hay que seguir: pasos numerados, comandos en orden y verificados contra
 los archivos actuales del proyecto (Node 24, PostgreSQL 17, `prisma migrate deploy`,
 `dist/src/main`, `/health`, servicio de systemd, Nginx y Certbot).

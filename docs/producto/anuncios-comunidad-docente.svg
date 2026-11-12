@@ -1,0 +1,225 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 960" width="1440" height="960" font-family="Inter, 'Segoe UI', Arial, sans-serif">
+  <title>Anuncios de comunidad en el inicio del docente</title>
+  <desc>Vista del inicio del docente con una banda compacta de anuncio y el acceso a Comunidad en el menú lateral.</desc>
+  <defs>
+    <linearGradient id="fondo" x1="0" y1="0" x2="1440" y2="960" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#eef5fa"/>
+      <stop offset="1" stop-color="#e7f2f8"/>
+    </linearGradient>
+    <linearGradient id="foto" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0e7490"/>
+      <stop offset="0.6" stop-color="#075985"/>
+      <stop offset="1" stop-color="#063b63"/>
+    </linearGradient>
+    <linearGradient id="miniaturaA" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0e7490"/>
+      <stop offset="1" stop-color="#075985"/>
+    </linearGradient>
+    <linearGradient id="miniaturaB" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f59e0b"/>
+      <stop offset="1" stop-color="#b45309"/>
+    </linearGradient>
+    <linearGradient id="miniaturaC" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#15803d"/>
+      <stop offset="1" stop-color="#166534"/>
+    </linearGradient>
+    <filter id="sombra" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="8" stdDeviation="14" flood-color="#063b63" flood-opacity="0.09"/>
+    </filter>
+    <filter id="sombraSuave" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="3" stdDeviation="6" flood-color="#172033" flood-opacity="0.07"/>
+    </filter>
+    <clipPath id="recorteFoto">
+      <rect x="362" y="289" width="176" height="99" rx="12"/>
+    </clipPath>
+  </defs>
+
+  <rect width="1440" height="960" fill="url(#fondo)"/>
+
+  <!-- Barra superior -->
+  <g filter="url(#sombraSuave)">
+    <rect x="20" y="18" width="1400" height="66" rx="16" fill="#ffffff"/>
+  </g>
+  <circle cx="57" cy="51" r="19" fill="#075985"/>
+  <path d="M45 58c3-11 8-17 12-17s9 6 12 17M49 45c3-4 13-4 16 0M52 51c3-2 7-2 10 0" fill="none" stroke="#bae6fd" stroke-width="1.8" stroke-linecap="round"/>
+  <text x="88" y="48" font-size="18" font-weight="800" fill="#063b63">Clases Espejo</text>
+  <text x="88" y="64" font-size="10" fill="#64748b">Comunidad de apoyo a clases espejo</text>
+
+  <rect x="446" y="33" width="526" height="36" rx="18" fill="#f8fafc" stroke="#e2e8f0"/>
+  <circle cx="469" cy="51" r="7" fill="none" stroke="#64748b" stroke-width="1.6"/>
+  <path d="M474 56l5 5" stroke="#64748b" stroke-width="1.6" stroke-linecap="round"/>
+  <text x="488" y="55" font-size="11" fill="#94a3b8">Buscar en esta pantalla...</text>
+
+  <circle cx="1196" cy="51" r="17" fill="#e0f2fe"/>
+  <path d="M1189 57c1-5 4-8 7-9v-3h0c3 1 6 4 7 9M1196 56v3" fill="none" stroke="#075985" stroke-width="1.5" stroke-linecap="round"/>
+  <circle cx="1252" cy="51" r="17" fill="#e0f2fe"/>
+  <path d="M1244 45h16v11h-6l-3 3v-3h-7z" fill="none" stroke="#075985" stroke-width="1.4" stroke-linejoin="round"/>
+  <circle cx="1285" cy="51" r="19" fill="#f59e0b"/>
+  <text x="1285" y="56" text-anchor="middle" font-size="11" font-weight="800" fill="#ffffff">SG</text>
+  <text x="1314" y="48" font-size="11" font-weight="800" fill="#172033">Sofía Gómez</text>
+  <text x="1314" y="62" font-size="10" fill="#64748b">Docente</text>
+  <path d="M1380 47h8M1380 51h8M1380 55h8" stroke="#64748b" stroke-width="1.5" stroke-linecap="round"/>
+
+  <!-- Barra lateral -->
+  <g filter="url(#sombraSuave)">
+    <rect x="20" y="100" width="300" height="840" rx="18" fill="#ffffff"/>
+  </g>
+  <text x="42" y="132" font-size="9" font-weight="800" fill="#94a3b8" letter-spacing="1.4">PLATAFORMA</text>
+
+  <rect x="32" y="148" width="276" height="44" rx="10" fill="#e0f2fe"/>
+  <path d="M51 164l8-6 8 6v10h-5v-6h-6v6h-5z" fill="none" stroke="#075985" stroke-width="1.6" stroke-linejoin="round"/>
+  <text x="78" y="175" font-size="13" font-weight="800" fill="#075985">Inicio</text>
+
+  <path d="M52 208h14v12H52zM50 211l8-5 8 5" fill="none" stroke="#64748b" stroke-width="1.6" stroke-linejoin="round"/>
+  <text x="78" y="218" font-size="12" font-weight="600" fill="#475569">Mis clases</text>
+
+  <path d="M52 250h14v12H52zM55 244h8v8h-8z" fill="none" stroke="#64748b" stroke-width="1.5" stroke-linejoin="round"/>
+  <text x="78" y="260" font-size="12" font-weight="600" fill="#475569">Solicitudes</text>
+
+  <circle cx="59" cy="301" r="7" fill="none" stroke="#64748b" stroke-width="1.6"/>
+  <path d="M55 301h8M59 297v8M46 314c7-5 19-5 26 0" fill="none" stroke="#64748b" stroke-width="1.5" stroke-linecap="round"/>
+  <text x="78" y="304" font-size="12" font-weight="700" fill="#075985">Comunidad</text>
+  <rect x="217" y="289" width="28" height="22" rx="11" fill="#fef3c7"/>
+  <text x="231" y="304" text-anchor="middle" font-size="10" font-weight="800" fill="#8a5306">1</text>
+
+  <path d="M51 348h8v14h-8zM63 353h8v9h-8z" fill="none" stroke="#64748b" stroke-width="1.5"/>
+  <circle cx="55" cy="345" r="4" fill="none" stroke="#64748b" stroke-width="1.4"/>
+  <text x="78" y="357" font-size="12" font-weight="600" fill="#475569">Certificados</text>
+
+  <circle cx="59" cy="399" r="7" fill="none" stroke="#64748b" stroke-width="1.5"/>
+  <circle cx="59" cy="394" r="3" fill="none" stroke="#64748b" stroke-width="1.4"/>
+  <path d="M46 410c7-5 19-5 26 0" fill="none" stroke="#64748b" stroke-width="1.4"/>
+  <text x="78" y="402" font-size="12" font-weight="600" fill="#475569">Mi perfil</text>
+
+  <circle cx="59" cy="445" r="7" fill="none" stroke="#64748b" stroke-width="1.5"/>
+  <text x="59" y="449" text-anchor="middle" font-size="9" font-weight="800" fill="#64748b">?</text>
+  <text x="78" y="449" font-size="12" font-weight="600" fill="#475569">Ayuda</text>
+
+  <line x1="38" y1="846" x2="302" y2="846" stroke="#e2e8f0"/>
+  <path d="M51 875h12M55 870v0c-2 2-4 5-4 8s2 6 4 8M64 870c2 2 4 5 4 8s-2 6-4 8" fill="none" stroke="#b91c1c" stroke-width="1.5" stroke-linecap="round"/>
+  <text x="78" y="881" font-size="12" font-weight="700" fill="#b91c1c">Cerrar sesión</text>
+
+  <!-- Bienvenida -->
+  <g filter="url(#sombraSuave)">
+    <rect x="344" y="108" width="1056" height="136" rx="16" fill="#ffffff"/>
+  </g>
+  <rect x="366" y="128" width="92" height="26" rx="13" fill="#e0f2fe"/>
+  <circle cx="380" cy="141" r="4" fill="#075985"/>
+  <text x="390" y="145" font-size="9" font-weight="800" fill="#075985">DOCENTE</text>
+  <text x="366" y="185" font-size="27" font-weight="800" fill="#172033">Bienvenida, Sofía</text>
+  <text x="366" y="208" font-size="12" fill="#64748b">Panel del Docente · Clases espejo colaborativas</text>
+  <text x="366" y="226" font-size="10" fill="#64748b">Instituto Tecnológico Superior de Calkiní · México</text>
+  <rect x="1148" y="151" width="224" height="44" rx="10" fill="#0069aa"/>
+  <text x="1260" y="177" text-anchor="middle" font-size="12" font-weight="800" fill="#ffffff">Nueva solicitud</text>
+
+  <!-- Banda de anuncio compacta -->
+  <g filter="url(#sombra)">
+    <rect x="344" y="266" width="1056" height="138" rx="16" fill="#ffffff"/>
+  </g>
+  <g clip-path="url(#recorteFoto)">
+    <rect x="362" y="289" width="176" height="99" fill="url(#foto)"/>
+    <circle cx="450" cy="339" r="64" fill="#0e7490" opacity="0.55"/>
+    <circle cx="450" cy="339" r="43" fill="#67e8f9" opacity="0.18"/>
+    <circle cx="450" cy="339" r="27" fill="none" stroke="#bae6fd" stroke-width="1.1" opacity="0.7"/>
+    <ellipse cx="450" cy="339" rx="12" ry="27" fill="none" stroke="#bae6fd" stroke-width="1" opacity="0.65"/>
+    <path d="M423 339h54M429 323c14 11 28 11 42 0M429 355c14-11 28-11 42 0" fill="none" stroke="#bae6fd" stroke-width="0.9" opacity="0.55"/>
+    <circle cx="405" cy="371" r="13" fill="#e0f2fe"/>
+    <path d="M390 404c0-20 7-31 15-31s15 11 15 31" fill="#e0f2fe"/>
+    <circle cx="491" cy="374" r="11" fill="#e0f2fe"/>
+    <path d="M478 404c0-17 6-26 13-26s13 9 13 26" fill="#e0f2fe"/>
+  </g>
+  <rect x="374" y="299" width="76" height="22" rx="11" fill="#fbbf24"/>
+  <text x="412" y="314" text-anchor="middle" font-size="8" font-weight="800" fill="#3f2a07">EVENTO</text>
+
+  <text x="558" y="300" font-size="9" font-weight="800" fill="#0069aa" letter-spacing="1.2">COMUNIDAD · ANUNCIO DESTACADO</text>
+  <text x="558" y="325" font-size="20" font-weight="800" fill="#172033">Encuentro de Internacionalización 2026</text>
+  <text x="558" y="344" font-size="11" fill="#475569">Ideas, proyectos y voces de las cuatro instituciones.</text>
+  <g transform="translate(558 358)">
+    <path d="M0 0h10v10H0zM2 4h6M2 7h4" fill="none" stroke="#075985" stroke-width="1.2"/>
+    <text x="16" y="9" font-size="10" font-weight="700" fill="#475569">18 nov 2026 · En línea</text>
+    <rect x="152" y="-5" width="90" height="20" rx="10" fill="#fef3c7"/>
+    <text x="197" y="9" text-anchor="middle" font-size="8" font-weight="800" fill="#8a5306">PRIORIDAD ALTA</text>
+  </g>
+  <text x="558" y="387" font-size="9" fill="#64748b">Se oculta automáticamente al vencer · Enlace externo seguro</text>
+
+  <g transform="translate(1196 293)">
+    <rect width="180" height="38" rx="9" fill="#f0f9ff"/>
+    <text x="16" y="23" font-size="11" font-weight="800" fill="#075985">Ver evento</text>
+    <path d="M150 14h10v10M150 24l10-10" stroke="#075985" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <text x="1300" y="357" text-anchor="end" font-size="9" font-weight="700" fill="#075985">Ver todos los anuncios →</text>
+
+  <!-- Estadísticas -->
+  <g filter="url(#sombraSuave)">
+    <rect x="344" y="430" width="336" height="90" rx="14" fill="#ffffff"/>
+    <rect x="704" y="430" width="336" height="90" rx="14" fill="#ffffff"/>
+    <rect x="1064" y="430" width="336" height="90" rx="14" fill="#ffffff"/>
+  </g>
+  <rect x="344" y="430" width="336" height="4" rx="2" fill="#f59e0b"/>
+  <rect x="704" y="430" width="336" height="4" rx="2" fill="#0069aa"/>
+  <rect x="1064" y="430" width="336" height="4" rx="2" fill="#15803d"/>
+  <text x="368" y="468" font-size="25" font-weight="800" fill="#172033">3</text>
+  <text x="368" y="490" font-size="10" fill="#64748b">Solicitudes</text>
+  <text x="728" y="468" font-size="25" font-weight="800" fill="#172033">2</text>
+  <text x="728" y="490" font-size="10" fill="#64748b">Aprobadas</text>
+  <text x="1088" y="468" font-size="25" font-weight="800" fill="#172033">4</text>
+  <text x="1088" y="490" font-size="10" fill="#64748b">Instituciones</text>
+
+  <!-- Recordatorios -->
+  <g filter="url(#sombraSuave)">
+    <rect x="344" y="548" width="1056" height="238" rx="16" fill="#ffffff"/>
+  </g>
+  <circle cx="372" cy="580" r="13" fill="#e0f2fe"/>
+  <rect x="366" y="574" width="12" height="12" rx="2" fill="none" stroke="#075985" stroke-width="1.4"/>
+  <path d="M369 571v4M375 571v4M366 578h12" stroke="#075985" stroke-width="1.3" stroke-linecap="round"/>
+  <text x="396" y="585" font-size="15" font-weight="800" fill="#172033">Recordatorios y próximos eventos</text>
+  <text x="1160" y="585" font-size="9" fill="#64748b">2 clases próximas · 1 por responder</text>
+  <path d="M1380 580h8M1384 576l4 4-4 4" fill="none" stroke="#075985" stroke-width="1.5" stroke-linecap="round"/>
+
+  <line x1="368" y1="602" x2="1376" y2="602" stroke="#e2e8f0"/>
+  <rect x="368" y="620" width="44" height="44" rx="10" fill="#e0f2fe"/>
+  <text x="390" y="640" text-anchor="middle" font-size="9" font-weight="800" fill="#075985">12</text>
+  <text x="390" y="654" text-anchor="middle" font-size="8" fill="#075985">NOV</text>
+  <text x="428" y="637" font-size="12" font-weight="800" fill="#172033">Sesión 2 · Innovación y sostenibilidad</text>
+  <text x="428" y="654" font-size="10" fill="#64748b">16:00 · Clase espejo con Colombia y Sevilla</text>
+  <rect x="1222" y="626" width="132" height="25" rx="12" fill="#f0f9ff"/>
+  <text x="1288" y="643" text-anchor="middle" font-size="9" font-weight="700" fill="#075985">En 8 días</text>
+
+  <line x1="368" y1="680" x2="1376" y2="680" stroke="#eef2f7"/>
+  <rect x="368" y="696" width="44" height="44" rx="10" fill="#fef3c7"/>
+  <text x="390" y="716" text-anchor="middle" font-size="9" font-weight="800" fill="#8a5306">10</text>
+  <text x="390" y="730" text-anchor="middle" font-size="8" fill="#8a5306">NOV</text>
+  <text x="428" y="713" font-size="12" font-weight="800" fill="#172033">Solicitud por responder</text>
+  <text x="428" y="730" font-size="10" fill="#64748b">Universidad Nacional de Colombia · Propuesta de clase</text>
+  <rect x="1222" y="702" width="132" height="25" rx="12" fill="#fef3c7"/>
+  <text x="1288" y="719" text-anchor="middle" font-size="9" font-weight="700" fill="#8a5306">Vence pronto</text>
+
+  <!-- Segunda fila de contenido -->
+  <g filter="url(#sombraSuave)">
+    <rect x="344" y="804" width="1056" height="136" rx="16" fill="#ffffff"/>
+  </g>
+  <text x="370" y="836" font-size="15" font-weight="800" fill="#172033">Comunidad</text>
+  <text x="370" y="853" font-size="10" fill="#64748b">Anuncios y eventos de las instituciones participantes.</text>
+  <g transform="translate(370 868)">
+    <rect width="210" height="52" rx="9" fill="#f8fafc"/>
+    <rect x="7" y="7" width="52" height="38" rx="6" fill="url(#miniaturaA)"/>
+    <text x="70" y="22" font-size="9" font-weight="800" fill="#075985">TALLER · 24 NOV</text>
+    <text x="70" y="38" font-size="10" font-weight="700" fill="#172033">Diseñar una clase espejo</text>
+  </g>
+  <g transform="translate(594 868)">
+    <rect width="210" height="52" rx="9" fill="#f8fafc"/>
+    <rect x="7" y="7" width="52" height="38" rx="6" fill="url(#miniaturaB)"/>
+    <text x="70" y="22" font-size="9" font-weight="800" fill="#8a5306">NOTICIA · 30 NOV</text>
+    <text x="70" y="38" font-size="10" font-weight="700" fill="#172033">Nuevas instituciones</text>
+  </g>
+  <g transform="translate(818 868)">
+    <rect width="210" height="52" rx="9" fill="#f8fafc"/>
+    <rect x="7" y="7" width="52" height="38" rx="6" fill="url(#miniaturaC)"/>
+    <text x="70" y="22" font-size="9" font-weight="800" fill="#15803d">ENCUENTRO · 4 DIC</text>
+    <text x="70" y="38" font-size="10" font-weight="700" fill="#172033">Voces de la comunidad</text>
+  </g>
+  <text x="1300" y="896" text-anchor="end" font-size="10" font-weight="700" fill="#075985">Ver Comunidad →</text>
+
+  <!-- Nota de diseño -->
+  <text x="344" y="934" font-size="9" fill="#64748b">La banda solo aparece si hay un anuncio vigente de prioridad alta; si no, desaparece sin dejar hueco.</text>
+</svg>

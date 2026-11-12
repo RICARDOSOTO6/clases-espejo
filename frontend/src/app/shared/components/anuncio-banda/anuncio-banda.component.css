@@ -1,0 +1,115 @@
+/*
+ * Banda de anuncio del inicio.
+ *
+ * Compacta a propósito: una franja de una sola línea de texto alto, con la
+ * imagen pequeña al lado y el enlace a la derecha. Cuando no hay anuncio de
+ * prioridad alta, el componente no pinta nada, así que no deja hueco.
+ */
+
+.banda {
+  background: var(--accent-soft);
+  border-bottom: 1px solid var(--neutral-200);
+}
+
+.banda-interior {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  /* La misma caja que `.content`, para que la banda quede alineada con la
+     pantalla en lugar de pegada al borde. */
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: var(--space-3) var(--space-7);
+}
+
+.banda-imagen {
+  flex: 0 0 auto;
+  width: 96px;
+  height: 54px;
+  object-fit: cover;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--neutral-200);
+  background: var(--surface);
+}
+
+.banda-texto {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.banda-etiqueta {
+  margin: 0;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent-texto);
+}
+
+.banda-titulo {
+  margin: 0;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--text);
+  /* Una sola línea: la banda no crece de alto por un título largo. */
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.banda-resumen {
+  margin: 0;
+  font-size: 0.8125rem;
+  color: var(--text-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.banda-accion {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0.4375rem 0.875rem;
+  border-radius: var(--radius-field);
+  background: var(--accent);
+  color: var(--white);
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background-color 0.15s ease;
+}
+
+.banda-accion:hover {
+  background: var(--accent-hover);
+}
+
+/* Foco visible: la banda es un enlace y tiene que verse al llegar con Tab. */
+.banda-accion:focus-visible {
+  outline: 3px solid var(--accent-deep);
+  outline-offset: 2px;
+}
+
+.banda-flecha {
+  font-size: 0.9375rem;
+  line-height: 1;
+}
+
+@media (max-width: 960px) {
+  .banda-resumen {
+    display: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .banda-interior {
+    gap: var(--space-3);
+    padding: var(--space-3) var(--space-4);
+  }
+
+  .banda-imagen {
+    width: 64px;
+    height: 36px;
+  }
+}

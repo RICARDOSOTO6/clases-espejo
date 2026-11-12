@@ -1,0 +1,496 @@
+<app-layout
+  [userName]="nombreUsuario()"
+  [rol]="rol()"
+  [capacidades]="capacidades()"
+  homeRoute="/panel"
+  (logout)="logout()"
+>
+  <main class="content panel-anuncios">
+    <p>
+      <a class="link-button" routerLink="/panel">← Volver a la CACE</a>
+    </p>
+
+    <header class="panel-anuncios-cabecera">
+      <div>
+        <p class="panel-anuncios-eyebrow">Tablón de anuncios</p>
+        <h1>Anuncios de la CACE</h1>
+        <p class="panel-anuncios-intro">
+          Lo que publiques aquí lo ve toda la comunidad con sesión. El anuncio de prioridad
+          <strong>alta</strong> y vigente ocupa además la banda del inicio; los de prioridad media o
+          baja solo aparecen en el tablero de anuncios.
+        </p>
+      </div>
+      <button type="button" class="btn btn-primary" (click)="nuevo()">Nuevo anuncio</button>
+    </header>
+
+    @if (aviso(); as a) {
+      <div
+        class="alert panel-anuncios-aviso"
+        [class.alert-success]="a.tipo === 'ok'"
+        [class.alert-error]="a.tipo === 'error'"
+        [attr.role]="a.tipo === 'error' ? 'alert' : 'status'"
+      >
+        <span>{{ a.texto }}</span>
+        <button type="button" class="btn btn-secondary" (click)="cerrarAviso()">Entendido</button>
+      </div>
+    }
+
+    @if (cargando()) {
+      <p aria-live="polite">Cargando anuncios…</p>
+    } @else if (error(); as mensaje) {
+      <div class="alert alert-error" role="alert">{{ mensaje }}</div>
+    } @else {
+      <!-- Filtro por estado: incluye el historial como un estado más del panel. -->
+      <div class="panel-anuncios-filtros" role="group" aria-label="Filtrar por estado">
+        <button
+          type="button"
+          class="panel-anuncios-filtro"
+          [class.panel-anuncios-filtro--activo]="filtro() === 'TODOS'"
+          [attr.aria-pressed]="filtro() === 'TODOS'"
+          (click)="cambiarFiltro('TODOS')"
+        >
+          En gestión
+          <span class="panel-anuncios-cuenta">{{ anuncios().length - historial().length }}</span>
+        </button>
+        <button
+          type="button"
+          class="panel-anuncios-filtro"
+          [class.panel-anuncios-filtro--activo]="filtro() === 'BORRADOR'"
+          [attr.aria-pressed]="filtro() === 'BORRADOR'"
+          (click)="cambiarFiltro('BORRADOR')"
+        >
+          Borradores
+          <span class="panel-anuncios-cuenta">{{ cuentaDe('BORRADOR') }}</span>
+        </button>
+        <button
+          type="button"
+          class="panel-anuncios-filtro"
+          [class.panel-anuncios-filtro--activo]="filtro() === 'PUBLICADO'"
+          [attr.aria-pressed]="filtro() === 'PUBLICADO'"
+          (click)="cambiarFiltro('PUBLICADO')"
+        >
+          Publicados
+          <span class="panel-anuncios-cuenta">{{ cuentaDe('PUBLICADO') }}</span>
+        </button>
+        <button
+          type="button"
+          class="panel-anuncios-filtro"
+          [class.panel-anuncios-filtro--activo]="filtro() === 'PAUSADO'"
+          [attr.aria-pressed]="filtro() === 'PAUSADO'"
+          (click)="cambiarFiltro('PAUSADO')"
+        >
+          Pausados
+          <span class="panel-anuncios-cuenta">{{ cuentaDe('PAUSADO') }}</span>
+        </button>
+        <button
+          type="button"
+          class="panel-anuncios-filtro"
+          [class.panel-anuncios-filtro--activo]="verHistorial()"
+          [attr.aria-pressed]="verHistorial()"
+          (click)="cambiarFiltro('HISTORIAL')"
+        >
+          Historial
+          <span class="panel-anuncios-cuenta">{{ historial().length }}</span>
+        </button>
+      </div>
+
+      @if (verHistorial()) {
+        <!-- Historial: lo vencido y lo archivado. Solo lo ve la CACE. -->
+        <section class="card" aria-labelledby="titulo-historial">
+          <div class="card-head">
+            <h2 id="titulo-historial">Historial de anuncios</h2>
+            <span class="card-head-count">{{ historial().length }}</span>
+          </div>
+          @if (historial().length === 0) {
+            <p class="panel-anuncios-vacio">
+              Todavía no hay anuncios vencidos ni archivados. Cuando uno termine su vigencia o se
+              archive, aparecerá aquí.
+            </p>
+          } @else {
+            <ul class="anuncios-tabla">
+              @for (anuncio of historial(); track anuncio.id) {
+                <li class="anuncio-fila">
+                  <div class="anuncio-fila-datos">
+                    <div class="anuncio-fila-titulo-linea">
+                      <span
+                        class="anuncio-estado"
+                        [class]="'anuncio-estado--' + anuncio.estado"
+                        >{{ etiquetaEstado[anuncio.estado] }}</span
+                      >
+                      <p class="anuncio-fila-titulo">{{ anuncio.titulo }}</p>
+                    </div>
+                    <p class="anuncio-fila-meta">{{ vigencia(anuncio) }}</p>
+                    <p class="anuncio-fila-meta">
+                      @if (anuncio.archivadoEn) {
+                        Archivado {{ anuncio.archivadoPor || 'por la CACE' }}.
+                      } @else {
+                        Terminó su vigencia y salió del tablero.
+                      }
+                    </p>
+                  </div>
+                  <div class="anuncio-fila-acciones">
+                    <button
+                      type="button"
+                      class="btn btn-secondary btn-mini"
+                      (click)="previsualizar(anuncio)"
+                    >
+                      Ver
+                    </button>
+                  </div>
+                </li>
+              }
+            </ul>
+          }
+        </section>
+      } @else {
+        <section class="card" aria-labelledby="titulo-anuncios">
+          <div class="card-head">
+            <h2 id="titulo-anuncios">Anuncios</h2>
+            <span class="card-head-count">{{ enGestion().length }}</span>
+          </div>
+
+          @if (enGestion().length === 0) {
+            <p class="panel-anuncios-vacio">
+              No hay anuncios con este filtro. Pulsa «Nuevo anuncio» para crear el primero: se
+              guarda como borrador y se publica cuando tú lo decidas.
+            </p>
+          } @else {
+            <ul class="anuncios-tabla">
+              @for (anuncio of enGestion(); track anuncio.id) {
+                <li class="anuncio-fila">
+                  @if (imagenDe(anuncio); as src) {
+                    <img
+                      class="anuncio-fila-imagen"
+                      [src]="src"
+                      alt=""
+                      width="96"
+                      height="54"
+                      loading="lazy"
+                    />
+                  }
+                  <div class="anuncio-fila-datos">
+                    <div class="anuncio-fila-titulo-linea">
+                      <span
+                        class="anuncio-estado"
+                        [class]="'anuncio-estado--' + anuncio.estado"
+                        >{{ etiquetaEstado[anuncio.estado] }}</span
+                      >
+                      <span class="anuncio-prioridad" [class]="'anuncio-prioridad--' + anuncio.prioridad">
+                        {{ anuncio.prioridad }}
+                      </span>
+                      <p class="anuncio-fila-titulo">{{ anuncio.titulo }}</p>
+                    </div>
+                    <p class="anuncio-fila-meta">{{ vigencia(anuncio) }}</p>
+                    <p class="anuncio-fila-meta">
+                      Creado por {{ anuncio.creadoPor || 'la CACE' }}
+                      @if (anuncio.publicadoEn) {
+                        · publicado el {{ fechaHora(anuncio.publicadoEn) }}
+                      }
+                      @if (anuncio.pausadoEn) {
+                        · pausado el {{ fechaHora(anuncio.pausadoEn) }}
+                      }
+                    </p>
+                  </div>
+                  <div class="anuncio-fila-acciones">
+                    @if (sePuedePublicar(anuncio)) {
+                      <button
+                        type="button"
+                        class="btn btn-primary btn-mini"
+                        [disabled]="ocupado() === anuncio.id"
+                        (click)="publicar(anuncio)"
+                      >
+                        Publicar
+                      </button>
+                    }
+                    @if (sePuedePausar(anuncio)) {
+                      <button
+                        type="button"
+                        class="btn btn-secondary btn-mini"
+                        [disabled]="ocupado() === anuncio.id"
+                        (click)="pausar(anuncio)"
+                      >
+                        Pausar
+                      </button>
+                    }
+                    @if (sePuedeEditar(anuncio)) {
+                      <button
+                        type="button"
+                        class="btn btn-secondary btn-mini"
+                        (click)="editar(anuncio)"
+                      >
+                        Editar
+                      </button>
+                    }
+                    <button
+                      type="button"
+                      class="btn btn-secondary btn-mini"
+                      (click)="previsualizar(anuncio)"
+                    >
+                      Previsualizar
+                    </button>
+                    @if (sePuedeArchivar(anuncio)) {
+                      <button
+                        type="button"
+                        class="btn btn-danger btn-mini"
+                        [disabled]="ocupado() === anuncio.id"
+                        (click)="pedirArchivar(anuncio)"
+                      >
+                        Archivar
+                      </button>
+                    }
+                  </div>
+                </li>
+              }
+            </ul>
+          }
+        </section>
+      }
+    }
+  </main>
+</app-layout>
+
+<!-- Formulario de alta y edición -->
+@if (formAbierto()) {
+  <app-modal
+    [title]="enEdicion() ? 'Editar anuncio' : 'Nuevo anuncio'"
+    size="lg"
+    (cerrado)="cerrarFormulario()"
+  >
+    <form [formGroup]="formulario" (ngSubmit)="guardar()" novalidate class="anuncio-form">
+      @if (errorForm(); as mensaje) {
+        <div class="alert alert-error" role="alert">{{ mensaje }}</div>
+      }
+
+      <div class="form-field">
+        <label for="anuncio-titulo">Título</label>
+        <input
+          id="anuncio-titulo"
+          type="text"
+          formControlName="titulo"
+          maxlength="120"
+          required
+          aria-required="true"
+          placeholder="Jornada de clases espejo 2027"
+        />
+        @if (mensaje('titulo'); as msg) {
+          <p class="field-error">{{ msg }}</p>
+        } @else {
+          <p class="field-hint">Entre 5 y 120 caracteres.</p>
+        }
+      </div>
+
+      <div class="form-field">
+        <label for="anuncio-resumen">Resumen corto</label>
+        <textarea
+          id="anuncio-resumen"
+          formControlName="resumen"
+          required
+          aria-required="true"
+          rows="3"
+          maxlength="240"
+          placeholder="Una frase que explique el anuncio; es lo que se lee en la banda y en la ficha."
+        ></textarea>
+        @if (mensaje('resumen'); as msg) {
+          <p class="field-error">{{ msg }}</p>
+        } @else {
+          <p class="field-hint">Entre 20 y 240 caracteres.</p>
+        }
+      </div>
+
+      <div class="form-field">
+        <label for="anuncio-contenido">Texto del anuncio (opcional)</label>
+        <textarea
+          id="anuncio-contenido"
+          formControlName="contenido"
+          rows="6"
+          maxlength="5000"
+          placeholder="El detalle, si hace falta. Sin HTML: se muestra como texto."
+        ></textarea>
+        @if (mensaje('contenido'); as msg) {
+          <p class="field-error">{{ msg }}</p>
+        } @else {
+          <p class="field-hint">Hasta 5000 caracteres, en texto plano.</p>
+        }
+      </div>
+
+      <div class="form-field">
+        <label for="anuncio-imagen">Imagen (PNG, JPG o WEBP · 16:9 · máximo 2 MB)</label>
+        <input
+          id="anuncio-imagen"
+          type="file"
+          accept="image/png,image/jpeg,image/webp"
+          (change)="alElegirImagen($event)"
+        />
+        @if (subiendoImagen()) {
+          <p class="field-hint" aria-live="polite">Subiendo la imagen…</p>
+        }
+        @if (imagenFormulario(); as src) {
+          <img class="anuncio-form-imagen" [src]="src" alt="Imagen del anuncio" />
+        }
+        @if (avisoProporcion(); as avisoProporcion) {
+          <p class="field-hint field-hint--aviso">{{ avisoProporcion }}</p>
+        }
+      </div>
+
+      <div class="form-field">
+        <label for="anuncio-imagen-alt">Texto alternativo de la imagen</label>
+        <input
+          id="anuncio-imagen-alt"
+          type="text"
+          formControlName="imagenAlt"
+          required
+          aria-required="true"
+          maxlength="180"
+          placeholder="Qué se ve en la imagen, para quien no puede verla"
+        />
+        @if (mensaje('imagenAlt'); as msg) {
+          <p class="field-error">{{ msg }}</p>
+        } @else {
+          <p class="field-hint">Obligatorio: describe la imagen en una frase.</p>
+        }
+      </div>
+
+      <div class="form-field">
+        <label for="anuncio-enlace">Enlace de destino (opcional)</label>
+        <input
+          id="anuncio-enlace"
+          type="url"
+          formControlName="enlaceUrl"
+          maxlength="500"
+          placeholder="https://…"
+        />
+        @if (mensaje('enlaceUrl'); as msg) {
+          <p class="field-error">{{ msg }}</p>
+        } @else {
+          <p class="field-hint">Tiene que empezar por http:// o https://.</p>
+        }
+      </div>
+
+      <div class="anuncio-form-fila">
+        <div class="form-field">
+          <label for="anuncio-inicio">Empieza</label>
+          <input id="anuncio-inicio" type="datetime-local" formControlName="iniciaEn" />
+          @if (mensaje('iniciaEn'); as msg) {
+            <p class="field-error">{{ msg }}</p>
+          }
+        </div>
+
+        <div class="form-field">
+          <label for="anuncio-fin">Termina</label>
+          <input id="anuncio-fin" type="datetime-local" formControlName="terminaEn" />
+          @if (mensaje('terminaEn'); as msg) {
+            <p class="field-error">{{ msg }}</p>
+          } @else {
+            <p class="field-hint">Tiene que ser posterior al inicio.</p>
+          }
+        </div>
+
+        <div class="form-field">
+          <label for="anuncio-prioridad">Prioridad</label>
+          <select id="anuncio-prioridad" formControlName="prioridad">
+            @for (prioridad of prioridades; track prioridad.valor) {
+              <option [value]="prioridad.valor">{{ prioridad.etiqueta }}</option>
+            }
+          </select>
+          <p class="field-hint">Solo la prioridad alta ocupa la banda del inicio.</p>
+        </div>
+      </div>
+
+      <div class="anuncio-form-acciones">
+        <button
+          type="button"
+          class="btn btn-secondary"
+          (click)="previsualizarFormulario()"
+          [disabled]="guardando()"
+        >
+          Previsualizar
+        </button>
+        <button type="submit" class="btn btn-primary" [disabled]="guardando() || subiendoImagen()">
+          {{ guardando() ? 'Guardando…' : 'Guardar borrador' }}
+        </button>
+        <button type="button" class="btn btn-ghost" (click)="cerrarFormulario()">Cancelar</button>
+      </div>
+      <p class="field-hint">
+        Se guarda como borrador: nadie lo ve hasta que pulses «Publicar» en la lista.
+      </p>
+    </form>
+  </app-modal>
+}
+
+<!-- Previsualización: la banda y la ficha, con los datos de ahora mismo -->
+@if (vistaPrevia(); as vista) {
+  <app-modal title="Así se verá" size="lg" (cerrado)="cerrarPrevisualizacion()">
+    <section class="vista" aria-labelledby="vista-banda">
+      <h3 id="vista-banda" class="vista-titulo">En la banda del inicio</h3>
+      @if (vista.prioridad === 'ALTA') {
+        <div class="vista-banda">
+          @if (imagenDeVista(vista); as src) {
+            <img class="vista-banda-imagen" [src]="src" [alt]="vista.imagenAlt" />
+          }
+          <div class="vista-banda-texto">
+            <p class="vista-banda-etiqueta">Anuncio de la CACE</p>
+            <p class="vista-banda-titulo">{{ vista.titulo }}</p>
+            <p class="vista-banda-resumen">{{ vista.resumen }}</p>
+          </div>
+          <span class="vista-banda-accion" aria-hidden="true">Ver anuncio →</span>
+        </div>
+      } @else {
+        <p class="vista-nota">
+          Con prioridad {{ vista.prioridad }} este anuncio <strong>no</strong> ocupa la banda del
+          inicio: solo se verá en el tablero de anuncios.
+        </p>
+      }
+    </section>
+
+    <section class="vista" aria-labelledby="vista-tablero">
+      <h3 id="vista-tablero" class="vista-titulo">En el tablero de anuncios</h3>
+      <article class="vista-ficha">
+        @if (imagenDeVista(vista); as src) {
+          <img class="vista-ficha-imagen" [src]="src" [alt]="vista.imagenAlt" />
+        }
+        <div>
+          <div class="anuncio-etiquetas">
+            <span class="anuncio-prioridad" [class]="'anuncio-prioridad--' + vista.prioridad">
+              {{ vista.prioridad }}
+            </span>
+            <span class="anuncio-vigencia">{{ vigencia(vista) }}</span>
+          </div>
+          <h4 class="vista-ficha-titulo">{{ vista.titulo }}</h4>
+          <p class="vista-ficha-resumen">{{ vista.resumen }}</p>
+          @if (vista.contenido) {
+            <p class="vista-ficha-texto">{{ vista.contenido }}</p>
+          }
+          @if (vista.enlaceUrl) {
+            <p class="vista-ficha-enlace">Enlace: {{ vista.enlaceUrl }}</p>
+          }
+        </div>
+      </article>
+    </section>
+
+    <div class="anuncio-form-acciones">
+      <button type="button" class="btn btn-secondary" (click)="cerrarPrevisualizacion()">
+        Cerrar
+      </button>
+    </div>
+  </app-modal>
+}
+
+<!-- Confirmación antes de archivar -->
+@if (porArchivar(); as anuncio) {
+  <app-modal title="Archivar anuncio" size="sm" (cerrado)="cerrarConfirmacion()">
+    <p>
+      ¿Archivar «<strong>{{ anuncio.titulo }}</strong
+      >»?
+    </p>
+    <p>
+      Dejará de verse en el tablero y quedará en el historial de la CACE. No se borra nada: la
+      imagen y el texto se conservan como estaban.
+    </p>
+    <div class="anuncio-form-acciones">
+      <button type="button" class="btn btn-danger" (click)="confirmarArchivar()">Archivar</button>
+      <button type="button" class="btn btn-secondary" (click)="cerrarConfirmacion()">
+        Cancelar
+      </button>
+    </div>
+  </app-modal>
+}
