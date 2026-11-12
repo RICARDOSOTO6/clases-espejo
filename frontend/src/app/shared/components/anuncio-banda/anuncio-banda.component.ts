@@ -7,15 +7,16 @@ import { Anuncio } from '../../../core/models/anuncio.models';
 import { urlDeArchivo } from '../../../core/utils/url-archivo.util';
 
 /** Milisegundos que cada anuncio permanece visible antes de pasar al siguiente. */
-const ROTACION_MS = 1000;
+const ROTACION_MS = 6000;
 
 /**
  * Banda de anuncios de la CACE (fase 3).
  *
  * Se incluye una sola vez en el layout compartido y, en el panel de la CACE,
- * dentro de su contenido para que quede debajo de la cabecera. Muestra todos los
- * anuncios vigentes y los rota automáticamente; el usuario también puede pasar
- * de uno a otro a mano o abrir sus detalles.
+ * dentro de su contenido para que quede debajo de la cabecera. Solo se pinta en
+ * el inicio de cada panel, no en las secciones internas, para no saturar la
+ * pantalla. Muestra todos los anuncios vigentes y los rota automáticamente; el
+ * usuario también puede pasar de uno a otro a mano o abrir sus detalles.
  *
  * No se muestra si no hay anuncios. La rotación se pausa al pasar el ratón o al
  * entrar con el teclado, para que leer un anuncio no sea una carrera contra el
@@ -44,6 +45,15 @@ export class AnuncioBandaComponent {
   readonly expandido = signal(false);
   /** La rotación se detiene mientras el usuario lee o interactúa. */
   readonly pausado = signal(false);
+  /** Solo se muestra en el inicio de un panel, no en sus secciones. */
+  readonly enInicio = signal(AnuncioBandaComponent.esInicio(this.router.url));
+
+  private static readonly INICIOS = new Set([
+    '/panel',
+    '/panel/agente',
+    '/panel/docente',
+    '/panel/docente-solitario',
+  ]);
 
   private temporizador: ReturnType<typeof setInterval> | null = null;
 
@@ -55,12 +65,20 @@ export class AnuncioBandaComponent {
         filter((evento): evento is NavigationEnd => evento instanceof NavigationEnd),
         takeUntilDestroyed(this.destroyRef),
       )
-      .subscribe(() => {
+      .subscribe((evento) => {
+        const enInicio = AnuncioBandaComponent.esInicio(evento.urlAfterRedirects);
+        this.enInicio.set(enInicio);
         this.expandido.set(false);
-        this.cargar();
+        if (enInicio) {
+          this.cargar();
+        } else {
+          this.lista.set([]);
+          this.indice.set(0);
+          this.detenerRotacion();
+        }
       });
 
-    this.cargar();
+    if (this.enInicio()) this.cargar();
   }
 
   /** Pasa al siguiente anuncio; al llegar al final vuelve al primero. */
@@ -154,5 +172,11 @@ export class AnuncioBandaComponent {
       clearInterval(this.temporizador);
       this.temporizador = null;
     }
+  }
+
+  /** Ruta sin query ni ancla, para comparar con los inicios conocidos. */
+  private static esInicio(url: string): boolean {
+    const ruta = url.split('?')[0].split('#')[0].replace(/\/+$/, '');
+    return AnuncioBandaComponent.INICIOS.has(ruta === '' ? '/' : ruta);
   }
 }

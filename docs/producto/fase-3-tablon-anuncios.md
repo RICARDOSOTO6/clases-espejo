@@ -2,13 +2,13 @@
 
 **Estado:** implementada y verificada (11 de noviembre de 2026)  
 **Depende de:** ninguna fase funcional; puede desarrollarse en paralelo con la fase 2  
-**Objetivo:** que la presidencia y las secretarías de la CACE publiquen anuncios vigentes para toda la comunidad, con una banda global y un tablero de consulta.
+**Objetivo:** que la presidencia y las secretarías de la CACE publiquen anuncios vigentes para toda la comunidad, con una banda en el inicio de cada panel y un tablero de consulta.
 
 ## 1. Qué agrega esta fase
 
 - Un módulo de anuncios administrado por la CACE.
 - Anuncios con imagen, título, texto, enlace, vigencia y prioridad.
-- Una banda global con todos los anuncios vigentes, rotación automática y detalle expandible.
+- Una banda de inicio con todos los anuncios vigentes, rotación automática y detalle expandible.
 - Una página de todos los anuncios vigentes.
 - Un historial de anuncios vencidos para la CACE.
 
@@ -62,7 +62,7 @@ No se borra un anuncio publicado: se archiva. Los vencidos quedan en el historia
 - Solo usuarios autenticados ven los anuncios.
 - Un anuncio aparece desde su fecha de inicio hasta su fecha de fin.
 - El estado `VENCIDO` se calcula al leer; no es necesario un proceso que actualice filas cada minuto.
-- La banda global aparece en todas las pantallas autenticadas si hay al menos un anuncio vigente.
+- La banda de inicio aparece en el inicio de cada panel autenticado, no en sus secciones internas, si hay al menos un anuncio vigente.
 - Si no hay anuncios vigentes, la banda no deja hueco.
 - En el tablero se muestran todos los anuncios vigentes.
 - El anuncio vigente con mayor prioridad ocupa el lugar principal.
@@ -77,9 +77,9 @@ Orden de prioridad:
 2. `MEDIA`
 3. `BAJA`
 
-La banda muestra todos los anuncios vigentes, ordenados por prioridad, y rota
-automáticamente cada segundo. La prioridad decide el orden inicial; no impide que
-los anuncios de prioridad media o baja lleguen a verse.
+La banda de inicio muestra todos los anuncios vigentes, ordenados por prioridad,
+y rota automáticamente cada 6 segundos. La prioridad decide el orden inicial; no
+impide que los anuncios de prioridad media o baja lleguen a verse.
 
 La prioridad no cambia la fecha de vigencia ni permite saltarse el inicio o el fin.
 
@@ -120,14 +120,14 @@ PUBLICADO → ARCHIVADO
 
 La imagen se guarda en una carpeta propia, por ejemplo `uploads/anuncios`. Al reemplazarla se borra la anterior si no está en uso.
 
-## 8. Banda global
+## 8. Banda de inicio
 
 La banda:
 
 - es un componente compartido con su propio contenedor;
-- se muestra en todas las pantallas autenticadas;
+- se muestra solo en el inicio de cada panel, no en las secciones internas;
 - aparece cuando hay al menos un anuncio vigente;
-- rota automáticamente cada segundo entre todos los anuncios;
+- rota automáticamente cada 6 segundos entre todos los anuncios;
 - permite pausar la rotación al pasar el ratón o al navegar con el teclado;
 - permite avanzar y retroceder a mano, y saltar con puntos;
 - permite expandir el anuncio para ver su detalle, fechas, prioridad y enlace;
@@ -272,8 +272,8 @@ Todo lo demás debe quedar dentro de los módulos de la fase 3.
 2. La CACE puede subir una imagen 16:9 con texto alternativo.
 3. La CACE puede publicar un anuncio.
 4. Un usuario autenticado ve el anuncio vigente.
-5. La banda aparece en todas las pantallas autenticadas si hay anuncios vigentes.
-6. La banda rota automáticamente entre todos los anuncios vigentes.
+5. La banda aparece solo en el inicio de cada panel, si hay anuncios vigentes.
+6. La banda rota automáticamente cada 6 segundos entre todos los anuncios.
 7. Cada anuncio se puede expandir para ver su detalle.
 8. El anuncio vencido desaparece del tablero público.
 9. El anuncio vencido permanece en el historial de la CACE.
@@ -288,7 +288,7 @@ Todo lo demás debe quedar dentro de los módulos de la fase 3.
 |---|---|
 | 1 | Modelo, migración, permisos y API de lectura/administración |
 | 2 | Formulario, subida de imagen, previsualización y estados |
-| 3 | Banda global, página de anuncios y panel CACE |
+| 3 | Banda de inicio, página de anuncios y panel CACE |
 | 4 | Accesibilidad, pruebas, correo/avisos si aplica y estabilización |
 
 ## 17. Trabajo en paralelo con la fase 2
@@ -405,7 +405,7 @@ Verificado el **11 de noviembre de 2026**:
 No verificado en esta pasada:
 
 - revisión visual en navegador y móvil;
-- aparición real de la banda global en una sesión de navegador;
+- aparición real de la banda de inicio en una sesión de navegador;
 - uso de la interfaz con datos de producción.
 
 La banda y el panel están compilados y sus APIs están cubiertas por e2e; la revisión visual sigue pendiente.

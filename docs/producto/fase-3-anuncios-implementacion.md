@@ -10,11 +10,10 @@
 > del puerto 3001; el fallo de build que describe allí **no representa el estado
 > actual**. La verificación de esta pasada se hizo en proceso y en el puerto 3000.
 >
-> **Banda global:** la banda se extendió a todas las pantallas autenticadas. Las
-> medidas de la sección 6 se tomaron cuando solo aparecía en el inicio; ahora
-> rota entre todos los anuncios vigentes cada segundo, se puede expandir y en la
-> CACE se pinta debajo de la cabecera. La medición actual de esa versión está en
-> la sección 6 del estado de verificación del 12 de noviembre.
+> **Banda de inicio:** la banda se extendió a todas las pantallas autenticadas
+> cuando se revisó, pero después se limitó al **inicio de cada panel** para no
+> saturar las secciones internas. Rota entre todos los anuncios vigentes cada
+> 6 segundos, se puede expandir y en la CACE se pinta debajo de la cabecera.
 
 Este documento dice **qué se construyó**, **qué archivos compartidos se tocaron** y
 **qué le queda al integrador**. La guía explica el porqué; aquí está el cómo.
@@ -26,8 +25,8 @@ Este documento dice **qué se construyó**, **qué archivos compartidos se tocar
 - La CACE (presidencia y secretaría) crea anuncios, sube su imagen, los
   previsualiza, los publica, los pausa, los edita y los archiva.
 - Toda la comunidad **con sesión** los lee: banda con rotación automática,
-  detalle expandible y contenedor propio en todas las pantallas del panel; en la
-  CACE queda debajo de la cabecera. El tablero completo está en `/anuncios`.
+  detalle expandible y contenedor propio en el inicio de cada panel; en la CACE
+  queda debajo de la cabecera. El tablero completo está en `/anuncios`.
 - Lo vencido y lo archivado quedan en el historial del panel de la CACE.
 - Un anuncio publicado **no se borra**: se archiva. No hay ruta de borrado.
 
@@ -126,9 +125,8 @@ la fase 2 (`backend/src/convocatorias/`, `backend/src/docente-solitario/`,
   y `/proyectos/:id`). Comprobado: la navegación del navegador sigue recibiendo la
   página y la llamada con `Accept: application/json` recibe JSON (401 sin sesión).
 - **La banda decide sola cuándo se ve**: se incluye una vez en el esqueleto y solo
-  aparece en el inicio de un panel y con un anuncio `ALTA` vigente. Sin anuncio de
-  prioridad alta **no deja hueco** (medido: el contenido empieza exactamente donde
-  acaba la barra superior).
+  aparece en el inicio de un panel. Sin anuncios vigentes **no deja hueco** (medido:
+  el contenido empieza exactamente donde acaba la barra superior).
 - **16:9 recomendado, no obligatorio**: si la imagen no es 16:9 se avisa en el
   formulario, pero no se bloquea (la guía dice «proporción recomendada»).
 
