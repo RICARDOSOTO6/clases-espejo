@@ -51,6 +51,14 @@ export interface Postulacion {
 export interface Publicacion {
   id: number;
   estado: EstadoPublicacion;
+  /** Cupo de docentes de la clase (fase 4). */
+  docentesMaximo: number;
+  /** Docentes que ya tiene: el creador y los aceptados. */
+  docentesActuales: number;
+  /** Lugares que quedan (0 = clase completa). */
+  lugaresDisponibles: number;
+  /** «Falta 1 docente», «Clase completa»… */
+  textoCupo: string;
   titulo: string;
   materia: string;
   nivelEducativo: string;
@@ -108,6 +116,8 @@ export interface PublicacionDto {
   alumnosAproximados?: number;
   requisitos?: string;
   vigenciaDias?: number;
+  /** Cupo de la clase (fase 4): docentes en total, contando al creador (2 a 4). */
+  docentesMaximo?: number;
   zonaHoraria?: string;
   sesiones: {
     titulo: string;

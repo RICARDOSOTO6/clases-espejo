@@ -136,6 +136,13 @@
                   } @else {
                     Nadie se ha postulado todavía
                   }
+                  · {{ publicacion.docentesActuales }} de {{ publicacion.docentesMaximo }} docentes
+                  @if (publicacion.lugaresDisponibles > 0) {
+                    · {{ publicacion.lugaresDisponibles }}
+                    {{ publicacion.lugaresDisponibles === 1 ? 'lugar libre' : 'lugares libres' }}
+                  } @else {
+                    · clase completa
+                  }
                   @if (publicacion.diasParaVencer !== null) {
                     · quedan {{ publicacion.diasParaVencer }}
                     {{ publicacion.diasParaVencer === 1 ? 'día' : 'días' }}

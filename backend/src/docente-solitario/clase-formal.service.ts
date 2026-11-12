@@ -1,4 +1,9 @@
-import { BadRequestException, Injectable } from '@nestjs/common';
+import {
+  BadRequestException,
+  ConflictException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import type { Prisma } from '../../generated/prisma/client';
 import {
   ESTADO_PROYECTO_INICIAL,
@@ -9,6 +14,7 @@ import {
   sesionesGuardadas,
   type SesionBorrador,
 } from '../common/docente-solitario';
+import { problemaParaSumarDocente } from '../common/cupo';
 import {
   DocenteSolitarioService,
   type ContextoIndependiente,
@@ -18,6 +24,9 @@ import {
 const PLATAFORMA_POR_DEFINIR = 'Por definir';
 const ROL_ORIGEN = 'ORIGEN';
 const ROL_DESTINO = 'DESTINO';
+/** Rol del tercer y cuarto docente (ProyectoDocente) y de su institución. */
+const ROL_COLABORADOR = 'COLABORADOR';
+const ROL_COLABORADORA = 'COLABORADORA';
 
 /**
  * Lo que comparten las dos vías de emparejamiento: la URL privada de la fase 1
@@ -151,5 +160,110 @@ export class ClaseFormalService {
     }
 
     return { solicitudId: solicitud.id, proyectoId: proyecto.id };
+  }
+
+  /**
+   * Suma un docente más a una clase que ya existe (fase 4).
+   *
+   * La clase se crea con el primer docente que entra y, a partir de ahí, los
+   * demás se van sumando aquí: la solicitud, el proyecto y las sesiones son los
+   * mismos (las sesiones son compartidas). Se comprueba todo lo que la guía pide
+   * —cupo, que no esté ya dentro y el tope por institución— antes de escribir
+   * nada, y todo ocurre dentro de la transacción de quien llama.
+   *
+   * La institución del que entra **no** crea un participante nuevo si su
+   * institución ya participa: la lista de alumnos y los sellos son por
+   * institución, no por docente.
+   */
+  async sumarDocente(
+    tx: Prisma.TransactionClient,
+    entrada: {
+      proyectoId: number;
+      /** El docente que entra (aceptó la invitación o su postulación). */
+      docente: ContextoIndependiente;
+      materia: string;
+      /** Docentes en total que admite la clase, contando al creador. */
+      cupo: number;
+      /** `true` cuando su institución es la técnica de un docente sin institución. */
+      esIndependiente?: boolean;
+    },
+  ): Promise<{ proyectoId: number; docenteId: number }> {
+    const proyecto = await tx.proyectoClaseEspejo.findUnique({
+      where: { id: entrada.proyectoId },
+      select: {
+        id: true,
+        docentes: {
+          select: {
+            asignacionDocente: {
+              select: {
+                docenteInstitucion: {
+                  select: { docenteId: true, institucionId: true },
+                },
+              },
+            },
+          },
+        },
+        participantes: {
+          where: { estado: 'APROBADA' },
+          select: { institucionId: true, rol: true },
+        },
+      },
+    });
+    if (!proyecto) {
+      throw new NotFoundException('Esa clase ya no existe.');
+    }
+
+    const docentesDentro = proyecto.docentes.map(
+      (fila) => fila.asignacionDocente.docenteInstitucion.docenteId,
+    );
+    // El tope por institución cuenta **docentes**, no participaciones: una
+    // institución con un participante puede tener dos docentes dentro.
+    const docentesDeLaInstitucion = proyecto.docentes.filter(
+      (fila) =>
+        fila.asignacionDocente.docenteInstitucion.institucionId ===
+        entrada.docente.institucionId,
+    ).length;
+    const problema = problemaParaSumarDocente({
+      cupo: entrada.cupo,
+      docentes: docentesDentro.length,
+      yaEstaDentro: docentesDentro.includes(entrada.docente.docenteId),
+      docentesDeSuInstitucion: docentesDeLaInstitucion,
+    });
+    if (problema) {
+      throw new ConflictException(problema);
+    }
+
+    const { asignacion } = await this.solitario.materiaYAsignacion(
+      tx,
+      entrada.docente,
+      entrada.materia,
+    );
+
+    await tx.proyectoDocente.create({
+      data: {
+        proyectoId: proyecto.id,
+        asignacionDocenteId: asignacion.id,
+        // ORIGEN y DESTINO son los dos de siempre; los que se suman después
+        // entran como COLABORADOR, que es como el modelo nombra al tercero.
+        rol: ROL_COLABORADOR,
+      },
+    });
+
+    const yaParticipa = proyecto.participantes.some(
+      (fila) => fila.institucionId === entrada.docente.institucionId,
+    );
+    if (!yaParticipa) {
+      await tx.proyectoParticipante.create({
+        data: {
+          proyectoId: proyecto.id,
+          institucionId: entrada.docente.institucionId,
+          docenteInstitucionId: entrada.docente.docenteInstitucionId,
+          rol: ROL_COLABORADORA,
+          estado: 'APROBADA',
+        },
+      });
+    }
+
+    return { proyectoId: proyecto.id, docenteId: entrada.docente.docenteId };
   }
 }

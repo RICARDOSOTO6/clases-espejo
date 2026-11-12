@@ -201,10 +201,11 @@ export class MisConvocatoriasComponent {
       next: (respuesta) => {
         this.trabajando.set(null);
         this.exito.set(
-          `Aceptaste a ${postulacion.docente.nombre}: la clase quedó creada. Ya puedes entrar a ella.`,
+          `${respuesta.mensaje} ${respuesta.publicacionAbierta ? 'La publicación sigue en el tablero para los docentes que faltan.' : ''}`.trim(),
         );
+        // Se recarga para ver la clase y el cupo al día. No se navega: con un
+        // cupo de tres o cuatro, el creador sigue aceptando desde aquí.
         this.cargar();
-        void this.router.navigate(['/proyectos', respuesta.proyectoId]);
       },
       error: (err: HttpErrorResponse) => {
         this.trabajando.set(null);

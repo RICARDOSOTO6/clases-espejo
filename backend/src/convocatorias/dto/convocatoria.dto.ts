@@ -4,6 +4,7 @@ import {
   IsNotEmpty,
   IsOptional,
   IsString,
+  Max,
   MaxLength,
   Min,
   MinLength,
@@ -111,6 +112,18 @@ export class DatosConvocatoriaDto {
   @Min(1)
   vigenciaDias?: number;
 
+  /**
+   * Cupo de la clase (fase 4): docentes en total, contando al creador. De 2 a 4;
+   * sin dato, la publicación es de dos como en la fase 2.
+   */
+  @IsOptional()
+  @IsInt()
+  @Min(2, { message: 'Una clase espejo tiene al menos dos docentes' })
+  @Max(4, {
+    message: 'Por ahora una clase espejo admite como máximo cuatro docentes',
+  })
+  docentesMaximo?: number;
+
   /** Zona del navegador que la armó (solo informativa, como en la fase 1). */
   @IsOptional()
   @IsString()
@@ -189,6 +202,15 @@ export class ActualizarConvocatoriaDto {
   @IsInt()
   @Min(1)
   vigenciaDias?: number;
+
+  /** Cambiar el cupo mientras la publicación esté en borrador (fase 4). */
+  @IsOptional()
+  @IsInt()
+  @Min(2, { message: 'Una clase espejo tiene al menos dos docentes' })
+  @Max(4, {
+    message: 'Por ahora una clase espejo admite como máximo cuatro docentes',
+  })
+  docentesMaximo?: number;
 
   @IsOptional()
   @IsString()

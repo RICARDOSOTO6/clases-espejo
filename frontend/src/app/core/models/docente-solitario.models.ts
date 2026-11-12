@@ -46,6 +46,15 @@ export interface ClaseSolitaria {
   /** Solo al publicar: la URL privada aparece **una vez**. */
   url?: string;
   aviso?: string;
+  // --- Cupo de docentes (fase 4) ---
+  /** Docentes en total que tendrá la clase, contando al creador (2 a 4). */
+  docentesMaximo: number;
+  /** Cuántos han aceptado el enlace hasta ahora. */
+  aceptados: number;
+  /** Docentes que faltan para completar el cupo (0 = completa). */
+  faltan: number;
+  hayCupo: boolean;
+  textoCupo: string;
 }
 
 /** Perfil del docente sin institución. */
@@ -99,6 +108,8 @@ export interface ClaseSolitariaDto {
   requisitos?: string;
   alumnosAproximados?: number;
   zonaHoraria?: string;
+  /** Cupo de la clase (fase 4): docentes en total, contando al creador (2 a 4). */
+  docentesMaximo?: number;
   sesiones: {
     titulo: string;
     fechaHora: string;
@@ -143,6 +154,12 @@ export interface ResumenInvitacion {
   };
   soyElCreador: boolean;
   yaParticipo: boolean;
+  // --- Cupo (fase 4) ---
+  docentesMaximo: number;
+  aceptados: number;
+  faltan: number;
+  hayCupo: boolean;
+  textoCupo: string;
 }
 
 /** Niveles educativos que ofrece el formulario del borrador. */

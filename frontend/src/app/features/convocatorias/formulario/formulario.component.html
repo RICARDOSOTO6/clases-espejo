@@ -74,6 +74,14 @@
             <label for="alumnos">Alumnos aproximados</label>
             <input id="alumnos" type="number" min="0" formControlName="alumnosAproximados" />
           </div>
+          <div class="form-field">
+            <label for="cupo">Docentes en la clase</label>
+            <select id="cupo" formControlName="docentesMaximo">
+              <option [value]="2">2 docentes (tú y otro)</option>
+              <option [value]="3">3 docentes</option>
+              <option [value]="4">4 docentes</option>
+            </select>
+          </div>
         </div>
 
         <div class="form-field">
@@ -177,7 +185,8 @@
       </div>
       <p class="nota-pie">
         Publicar la deja visible para todos los docentes durante los días que elegiste.
-        Puedes cerrarla cuando quieras, y si nadie se postula no se crea ninguna clase.
+        Si el cupo es de tres o cuatro, la publicación sigue abierta y puedes aceptar a
+        más docentes hasta llenarlo. Puedes cerrarla cuando quieras.
       </p>
     </form>
   </main>

@@ -115,6 +115,7 @@ model Usuario {
   invitacionesSecretariaCreadas InvitacionSecretaria[]        @relation("InvitacionSecretariaCreada")
   invitacionesAgenteCreadas     InvitacionAgente[]            @relation("InvitacionAgenteCreada")
   invitacionesClaseCreadas      InvitacionClase[]             @relation("InvitacionClaseCreador")
+  invitacionesAceptadas         InvitacionClaseAceptacion[]   @relation("InvitacionAceptadaPor")
   convocatoriasCreadas          ConvocatoriaClase[]           @relation("ConvocatoriaCreador")
   convocatoriasOcultas          ConvocatoriaClase[]           @relation("ConvocatoriaOculta")
   postulacionesConvocatoria     PostulacionConvocatoria[]     @relation("PostulacionSolicitante")
@@ -205,8 +206,15 @@ model InvitacionClase {
   expiraEn           DateTime? @map("expira_en")
   usadaEn            DateTime? @map("usada_en")
   revocadaEn         DateTime? @map("revocada_en")
-  /// Quién aceptó la invitación (el segundo docente).
+  /// Quién aceptó la invitación (el último docente que entró por este enlace).
   invitadoUsuarioId  Int?      @map("invitado_usuario_id")
+  /// **Cupo del enlace (fase 4)**: cuántos docentes más admite, sin contar al
+  /// creador. El valor por defecto es 1, que es el comportamiento de siempre:
+  /// las invitaciones de la fase 1 valen para un docente y no cambian.
+  cupoMaximo         Int       @default(1) @map("cupo_maximo")
+  /// Cuántos han aceptado ya. Se incrementa con un reclamo atómico, así que dos
+  /// personas que abren el mismo enlace a la vez no ocupan el mismo lugar.
+  aceptados          Int       @default(0) @map("aceptados")
   // --- Ficha de la clase en borrador ---
   titulo             String
   materia            String
@@ -234,11 +242,34 @@ model InvitacionClase {
   actualizadoEn      DateTime  @default(now()) @updatedAt @map("actualizado_en")
   creador            Usuario   @relation("InvitacionClaseCreador", fields: [creadorUsuarioId], references: [id])
   docenteCreador     Docente   @relation("InvitacionClaseDocente", fields: [docenteCreadorId], references: [id])
+  aceptaciones       InvitacionClaseAceptacion[]
 
   @@index([creadorUsuarioId, estado])
   @@index([docenteCreadorId])
   @@index([estado, expiraEn])
   @@map("INVITACION_CLASE")
+}
+
+/// **Quién entró por un enlace privado** (fase 4).
+///
+/// Con un cupo de uno esta tabla es la auditoría de la única aceptación; con
+/// cupo mayor es la lista de los docentes que entraron por ese enlace. El panel
+/// de cada invitado la usa para encontrar sus clases: el campo
+/// `INVITACION_CLASE.invitado_usuario_id` guarda solo al último que aceptó.
+model InvitacionClaseAceptacion {
+  id           Int             @id @default(autoincrement())
+  invitacionId Int             @map("invitacion_id")
+  usuarioId    Int             @map("usuario_id")
+  docenteId    Int             @map("docente_id")
+  creadoEn     DateTime        @default(now()) @map("creado_en")
+  invitacion   InvitacionClase @relation(fields: [invitacionId], references: [id], onDelete: Cascade)
+  usuario      Usuario         @relation("InvitacionAceptadaPor", fields: [usuarioId], references: [id])
+  docente      Docente         @relation("InvitacionAceptadaDocente", fields: [docenteId], references: [id])
+
+  /// Un docente no puede aceptar dos veces el mismo enlace.
+  @@unique([invitacionId, docenteId], map: "invitacion_aceptacion_unica")
+  @@index([usuarioId])
+  @@map("INVITACION_CLASE_ACEPTACION")
 }
 
 /// **Publicación de una clase en el tablero de «Buscar par»** (fase 2).
@@ -286,6 +317,9 @@ model ConvocatoriaClase {
   /// Clase creada al aceptar una postulación.
   solicitudId         Int?            @map("solicitud_id")
   proyectoId          Int?            @map("proyecto_id")
+  /// **Cupo de la clase (fase 4)**: docentes en total, contando al creador (2 a
+  /// 4). El valor por defecto es 2, que es la clase de siempre.
+  docentesMaximo      Int             @default(2) @map("docentes_maximo")
   creadoEn            DateTime        @default(now()) @map("creado_en")
   actualizadoEn       DateTime        @default(now()) @updatedAt @map("actualizado_en")
   docenteCreador      Docente         @relation("ConvocatoriaCreada", fields: [docenteCreadorId], references: [id])
@@ -380,6 +414,7 @@ model Docente {
   actualizadoEn  DateTime             @default(now()) @updatedAt @map("actualizado_en")
   instituciones  DocenteInstitucion[]
   invitacionesClase InvitacionClase[] @relation("InvitacionClaseDocente")
+  invitacionesAceptadas InvitacionClaseAceptacion[] @relation("InvitacionAceptadaDocente")
   convocatorias  ConvocatoriaClase[]  @relation("ConvocatoriaCreada")
   postulaciones  PostulacionConvocatoria[] @relation("PostulacionDocente")
 

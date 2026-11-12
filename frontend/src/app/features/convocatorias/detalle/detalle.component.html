@@ -29,6 +29,8 @@
             </p>
             <p class="text-sm">
               <span [class]="claseDeEstado()">{{ etiquetaEstado() }}</span>
+              · {{ p.docentesActuales }} de {{ p.docentesMaximo }} docentes
+              · {{ p.textoCupo }}
             </p>
           </div>
           <a class="btn btn-secondary" routerLink="/buscar-par">Ver otras clases</a>

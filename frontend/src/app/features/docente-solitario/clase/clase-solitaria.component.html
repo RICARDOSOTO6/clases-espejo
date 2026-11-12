@@ -44,12 +44,15 @@
             <span [class]="c.estado === 'ACTIVA' ? 'estado pendiente' : 'estado'">
               {{ etiquetaEstado(c) }}
             </span>
+            · {{ 1 + c.aceptados }} de {{ c.docentesMaximo }} docentes
+            · {{ c.textoCupo }}
           </p>
 
           @if (c.proyectoId) {
             <p>
-              La clase ya tiene sus dos docentes. Sigue dentro de la clase espejo: sesiones, listas
-              de alumnos, cierre y certificados.
+              La clase ya tiene {{ 1 + c.aceptados }} de sus {{ c.docentesMaximo }} docentes.
+              Sigue dentro de la clase espejo: sesiones, listas de alumnos, cierre y
+              certificados.
             </p>
             <a class="btn btn-primary" [routerLink]="['/proyectos', c.proyectoId]">
               Abrir la clase espejo
@@ -153,6 +156,20 @@
                 @if (mensajeDe('alumnosAproximados'); as msg) {
                   <p class="field-error">{{ msg }}</p>
                 }
+              </div>
+            </div>
+            <div class="col">
+              <div class="form-field">
+                <label for="c-cupo">Docentes en la clase</label>
+                <select id="c-cupo" formControlName="docentesMaximo">
+                  <option [value]="2">2 docentes (tú y otro)</option>
+                  <option [value]="3">3 docentes</option>
+                  <option [value]="4">4 docentes</option>
+                </select>
+                <p class="field-hint">
+                  El enlace privado se puede usar hasta llenar el cupo. Una misma
+                  institución puede aportar como máximo dos docentes.
+                </p>
               </div>
             </div>
           </div>

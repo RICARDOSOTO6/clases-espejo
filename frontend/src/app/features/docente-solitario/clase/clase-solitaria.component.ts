@@ -81,6 +81,8 @@ export class ClaseSolitariaComponent {
     enlaceVirtual: ['', [Validators.maxLength(500)]],
     requisitos: ['', [Validators.maxLength(1000)]],
     alumnosAproximados: [0, [Validators.min(0)]],
+    // Cupo de la clase (fase 4): 2, 3 o 4 docentes contando al creador.
+    docentesMaximo: [2],
     sesiones: this.fb.array<FormGroup>([]),
   });
 
@@ -139,6 +141,7 @@ export class ClaseSolitariaComponent {
       nivelEducativo: clase.nivelEducativo,
       fechaInicio: clase.fechaInicio.slice(0, 10),
       fechaFin: clase.fechaFin.slice(0, 10),
+      docentesMaximo: clase.docentesMaximo,
     });
 
     this.sesiones.clear();
@@ -284,6 +287,7 @@ export class ClaseSolitariaComponent {
       enlaceVirtual: (v.enlaceVirtual ?? '').trim(),
       requisitos: (v.requisitos ?? '').trim(),
       alumnosAproximados: Number(v.alumnosAproximados ?? 0),
+      docentesMaximo: Number(v.docentesMaximo ?? 2),
       zonaHoraria: this.zonaHoraria(),
       sesiones,
     };

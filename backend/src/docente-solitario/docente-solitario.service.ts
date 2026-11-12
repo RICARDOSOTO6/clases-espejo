@@ -43,6 +43,13 @@ import {
 } from '../common/docente-solitario';
 import { RegistroDocenteSolitarioDto } from './dto/registro-docente-solitario.dto';
 import { LOGO_CACE_POR_DEFECTO } from '../certificados/rutas-certificado';
+import {
+  cupoAcotado,
+  faltantes,
+  invitadosDelCupo,
+  textoDeCupo,
+  totalDeInvitados,
+} from '../common/cupo';
 import { ActualizarPerfilSolitarioDto } from './dto/perfil-solitario.dto';
 import {
   ActualizarClaseSolitariaDto,
@@ -83,6 +90,15 @@ export interface ClaseVista {
   estadoProyecto: string | null;
   creadoEn: Date;
   actualizadoEn: Date;
+  // --- Cupo de docentes (fase 4) ---
+  /** Docentes en total que tendrá la clase, contando al creador (2 a 4). */
+  docentesMaximo: number;
+  /** Cuántos han aceptado el enlace hasta ahora. */
+  aceptados: number;
+  /** Docentes que faltan para completar el cupo (0 = completa). */
+  faltan: number;
+  hayCupo: boolean;
+  textoCupo: string;
 }
 
 @Injectable()
@@ -340,8 +356,11 @@ export class DocenteSolitarioService {
         where: { creadorUsuarioId: usuarioId },
         orderBy: { creadoEn: 'desc' },
       }),
+      // Las clases a las que entró por un enlace: se buscan por las aceptaciones
+      // (fase 4), porque con cupo mayor el campo `invitadoUsuarioId` guarda solo
+      // al último que aceptó.
       this.prisma.invitacionClase.findMany({
-        where: { invitadoUsuarioId: usuarioId },
+        where: { aceptaciones: { some: { usuarioId } } },
         orderBy: { actualizadoEn: 'desc' },
       }),
     ]);
@@ -394,6 +413,9 @@ export class DocenteSolitarioService {
           sesionesJson: sesiones as unknown as Prisma.InputJsonValue,
           materiaCreadorId: materia.id,
           asignacionCreadorId: asignacion.id,
+          // Cupo de la fase 4: el enlace guarda cuántos docentes **más** puede
+          // sumar. Sin dato, la clase es de dos como siempre.
+          cupoMaximo: invitadosDelCupo(cupoAcotado(dto.docentesMaximo)),
         },
       });
     });
@@ -431,7 +453,12 @@ export class DocenteSolitarioService {
     const fila = await this.exigirCreador(usuarioId, id);
     if (fila.estado === ESTADO_INVITACION_USADA || fila.proyectoId != null) {
       throw new BadRequestException(
-        'La clase ya está formada con dos docentes: edítala desde la clase espejo.',
+        'La clase ya está formada: edítala desde la clase espejo.',
+      );
+    }
+    if (dto.docentesMaximo !== undefined && fila.aceptados > 0) {
+      throw new BadRequestException(
+        'El cupo ya no se puede cambiar: hay docentes aceptados. Solo se ajusta antes de que entre el primero.',
       );
     }
 
@@ -487,6 +514,9 @@ export class DocenteSolitarioService {
         ...(dto.sesiones !== undefined
           ? { sesionesJson: sesiones as unknown as Prisma.InputJsonValue }
           : {}),
+        ...(dto.docentesMaximo !== undefined
+          ? { cupoMaximo: invitadosDelCupo(cupoAcotado(dto.docentesMaximo)) }
+          : {}),
       },
     });
 
@@ -501,8 +531,12 @@ export class DocenteSolitarioService {
    */
   async publicar(usuarioId: number, id: number, peticion?: Request) {
     const fila = await this.exigirCreador(usuarioId, id);
-    if (fila.estado === ESTADO_INVITACION_USADA || fila.proyectoId != null) {
-      throw new ConflictException('La clase ya está formada con dos docentes.');
+    // Con la clase ya empezada y cupo libre, se puede publicar un enlace nuevo
+    // para los docentes que faltan (fase 4). Si el cupo está lleno, no.
+    if (fila.aceptados >= fila.cupoMaximo) {
+      throw new ConflictException(
+        'La clase ya tiene todos los docentes de su cupo.',
+      );
     }
     if (fila.estado === ESTADO_INVITACION_CANCELADA) {
       throw new ConflictException('Esa clase está cancelada.');
@@ -544,12 +578,15 @@ export class DocenteSolitarioService {
     };
   }
 
-  /** Invalida la URL antes de que se use. */
+  /** Invalida la URL antes de que se use (o antes de llenar el cupo). */
   async revocar(usuarioId: number, id: number) {
     const fila = await this.exigirCreador(usuarioId, id);
-    if (fila.estado === ESTADO_INVITACION_USADA || fila.proyectoId != null) {
+    if (
+      fila.estado === ESTADO_INVITACION_USADA ||
+      fila.aceptados >= fila.cupoMaximo
+    ) {
       throw new ConflictException(
-        'La clase ya está formada: la invitación no se puede revocar.',
+        'La clase ya tiene todos sus docentes: la invitación no se puede revocar.',
       );
     }
     if (fila.estado !== ESTADO_INVITACION_ACTIVA) {
@@ -580,9 +617,9 @@ export class DocenteSolitarioService {
   async cancelar(usuarioId: number, id: number) {
     const fila = await this.exigirCreador(usuarioId, id);
 
-    if (fila.estado === ESTADO_INVITACION_USADA || fila.proyectoId != null) {
+    if (fila.aceptados >= fila.cupoMaximo) {
       throw new ConflictException(
-        'La clase ya está formada con dos docentes: para deshacerla hay que cancelar la clase espejo.',
+        'La clase ya tiene todos sus docentes: para deshacerla hay que cancelar la clase espejo.',
       );
     }
 
@@ -945,12 +982,16 @@ export class DocenteSolitarioService {
       expiraEn: Date | null;
       sesionesJson: unknown;
       proyectoId: number | null;
+      cupoMaximo: number;
+      aceptados: number;
       creadoEn: Date;
       actualizadoEn: Date;
     },
     rol: 'CREADOR' | 'INVITADO',
     estadosProyecto: Map<number, string>,
   ): ClaseVista {
+    const docentesMaximo = totalDeInvitados(fila.cupoMaximo);
+    const docentes = 1 + fila.aceptados;
     return {
       id: fila.id,
       rol,
@@ -972,6 +1013,11 @@ export class DocenteSolitarioService {
           : null,
       creadoEn: fila.creadoEn,
       actualizadoEn: fila.actualizadoEn,
+      docentesMaximo,
+      aceptados: fila.aceptados,
+      faltan: faltantes(docentesMaximo, docentes),
+      hayCupo: fila.aceptados < fila.cupoMaximo,
+      textoCupo: textoDeCupo(docentesMaximo, docentes),
     };
   }
 }

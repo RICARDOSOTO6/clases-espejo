@@ -48,6 +48,8 @@
 | Consultar la guía del tablón de anuncios y el trabajo paralelo (fase 3) | [`producto/fase-3-tablon-anuncios.md`](producto/fase-3-tablon-anuncios.md) | 2026-11-11 |
 | Ver cómo quedó hecha la fase 3 (pantallas, decisiones, verificación) | [`producto/fase-3-anuncios-implementacion.md`](producto/fase-3-anuncios-implementacion.md) | 2026-11-11 |
 | Cerrar formalmente las fases 1, 2 y 3 antes de avanzar | [`producto/cierre-fases-1-3.md`](producto/cierre-fases-1-3.md) | 2026-11-12 |
+| Consultar la guía de clases con más de dos docentes (fase 4) | [`producto/fase-4-mas-de-dos-docentes.md`](producto/fase-4-mas-de-dos-docentes.md) | 2026-11-12 |
+| Ver cómo quedó hecha la fase 4 (cupo, decisiones, verificación) | [`producto/fase-4-implementacion.md`](producto/fase-4-implementacion.md) | 2026-11-12 |
 | Ver el acta de cierre: qué está comprobado, qué no y qué falta firmar | [`producto/acta-de-cierre-fases-1-3.md`](producto/acta-de-cierre-fases-1-3.md) | 2026-11-12 |
 | Ver las capturas de la fase 3 (banda, tablero y panel, escritorio y móvil) | [`producto/capturas-fase-3/`](producto/capturas-fase-3/) | 2026-11-12 |
 | Planear clases con más de dos docentes (fase 4) | [`producto/fase-4-mas-de-dos-docentes.md`](producto/fase-4-mas-de-dos-docentes.md) | 2026-11-12 |

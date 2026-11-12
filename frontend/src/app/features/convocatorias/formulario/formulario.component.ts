@@ -83,6 +83,8 @@ export class FormularioConvocatoriaComponent {
     fechaFin: ['', [Validators.required]],
     alumnosAproximados: [30],
     requisitos: [''],
+    // Cupo de la clase (fase 4): 2, 3 o 4 docentes contando al creador.
+    docentesMaximo: [2],
     vigenciaDias: [30, [Validators.min(1), Validators.max(90)]],
     sesiones: this.fb.array([this.sesionNueva()]),
   });
@@ -151,6 +153,7 @@ export class FormularioConvocatoriaComponent {
       fechaFin: publicacion.fechaFin.slice(0, 10),
       alumnosAproximados: publicacion.alumnosAproximados,
       requisitos: publicacion.requisitos,
+      docentesMaximo: publicacion.docentesMaximo,
     });
 
     this.sesiones.clear();
@@ -227,6 +230,7 @@ export class FormularioConvocatoriaComponent {
       fechaFin: v.fechaFin ?? '',
       alumnosAproximados: Number(v.alumnosAproximados ?? 0),
       requisitos: (v.requisitos ?? '').trim(),
+      docentesMaximo: Number(v.docentesMaximo ?? 2),
       vigenciaDias: Number(v.vigenciaDias ?? 30),
       zonaHoraria: Intl.DateTimeFormat().resolvedOptions().timeZone,
       sesiones: this.sesiones.controls.map((grupo) => ({

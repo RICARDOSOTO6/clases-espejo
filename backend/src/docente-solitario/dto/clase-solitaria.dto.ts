@@ -4,6 +4,7 @@ import {
   IsNotEmpty,
   IsOptional,
   IsString,
+  Max,
   MaxLength,
   Min,
   ValidateNested,
@@ -96,6 +97,18 @@ export class DatosClaseSolitariaDto {
   @MaxLength(64)
   zonaHoraria?: string;
 
+  /**
+   * Cupo de la clase (fase 4): docentes en total, contando al creador. De 2 a 4;
+   * si no se manda, la clase es de dos como siempre.
+   */
+  @IsOptional()
+  @IsInt()
+  @Min(2, { message: 'Una clase espejo tiene al menos dos docentes' })
+  @Max(4, {
+    message: 'Por ahora una clase espejo admite como máximo cuatro docentes',
+  })
+  docentesMaximo?: number;
+
   @ValidateNested({ each: true })
   @Type(() => SesionBorradorDto)
   sesiones!: SesionBorradorDto[];
@@ -164,6 +177,18 @@ export class ActualizarClaseSolitariaDto {
   @IsString()
   @MaxLength(64)
   zonaHoraria?: string;
+
+  /**
+   * Cambiar el cupo (fase 4). Solo se admite mientras no haya aceptado nadie:
+   * una vez que un docente entró, el cupo no se toca.
+   */
+  @IsOptional()
+  @IsInt()
+  @Min(2, { message: 'Una clase espejo tiene al menos dos docentes' })
+  @Max(4, {
+    message: 'Por ahora una clase espejo admite como máximo cuatro docentes',
+  })
+  docentesMaximo?: number;
 
   @IsOptional()
   @ValidateNested({ each: true })

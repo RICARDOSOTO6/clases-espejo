@@ -27,6 +27,7 @@ import {
   estaVencida,
   sesionesGuardadas,
 } from '../common/docente-solitario';
+import { faltantes, textoDeCupo, totalDeInvitados } from '../common/cupo';
 
 /**
  * Invitaciones privadas de una clase espejo de la ruta del docente sin
@@ -112,7 +113,18 @@ export class InvitacionesClaseService {
           : (vinculo?.institucion.nombre ?? ''),
       },
       soyElCreador: fila.creadorUsuarioId === usuarioId,
-      yaParticipo: fila.invitadoUsuarioId === usuarioId,
+      yaParticipo: fila.aceptaciones.some(
+        (aceptacion) => aceptacion.usuarioId === usuarioId,
+      ),
+      // --- Cupo (fase 4) ---
+      docentesMaximo: totalDeInvitados(fila.cupoMaximo),
+      aceptados: fila.aceptados,
+      faltan: faltantes(totalDeInvitados(fila.cupoMaximo), 1 + fila.aceptados),
+      hayCupo: fila.aceptados < fila.cupoMaximo,
+      textoCupo: textoDeCupo(
+        totalDeInvitados(fila.cupoMaximo),
+        1 + fila.aceptados,
+      ),
     };
   }
 
@@ -142,6 +154,29 @@ export class InvitacionesClaseService {
         'La clase todavía no está lista para recibir al segundo docente: pide a quien la creó que la vuelva a publicar.',
       );
     }
+    if (fila.aceptados >= fila.cupoMaximo) {
+      throw new ConflictException(
+        'Esa invitación ya está completa: la clase tiene todos los docentes de su cupo.',
+      );
+    }
+    // Si la clase ya existe, el docente no puede entrar dos veces por el mismo
+    // enlace (o por enlaces distintos de la misma clase).
+    if (fila.proyectoId != null) {
+      const yaDentro = await this.prisma.proyectoDocente.findFirst({
+        where: {
+          proyectoId: fila.proyectoId,
+          asignacionDocente: {
+            docenteInstitucion: { docenteId: invitado.docenteId },
+          },
+        },
+        select: { id: true },
+      });
+      if (yaDentro) {
+        throw new ConflictException(
+          'Ya formas parte de esta clase: ábrela desde tu panel.',
+        );
+      }
+    }
 
     const ahora = new Date();
     // El creador se resuelve con **su** asignación (la del borrador): si la
@@ -149,42 +184,83 @@ export class InvitacionesClaseService {
     // que se usó al crear el borrador, no con la que toque según el orden.
     const creador = await this.contextoDelCreador(fila);
     const sesiones = sesionesGuardadas(fila.sesionesJson);
+    const cupo = totalDeInvitados(fila.cupoMaximo);
+    const llenaElCupo = fila.aceptados + 1 >= fila.cupoMaximo;
 
     const proyectoId = await this.prisma.$transaction(async (tx) => {
-      // Reclamo atómico del enlace: de un solo uso.
+      // Reclamo atómico del lugar: se exige que el contador siga donde lo leímos
+      // (comparar y cambiar). Con un cupo de 1 esto es exactamente el «de un solo
+      // uso» de la fase 1; con cupo mayor, cada aceptación ocupa su lugar y dos
+      // personas a la vez nunca ocupan el mismo.
       const reclamada = await tx.invitacionClase.updateMany({
-        where: { id: fila.id, estado: ESTADO_INVITACION_ACTIVA },
+        where: {
+          id: fila.id,
+          estado: ESTADO_INVITACION_ACTIVA,
+          aceptados: fila.aceptados,
+        },
         data: {
-          estado: ESTADO_INVITACION_USADA,
-          usadaEn: ahora,
+          aceptados: fila.aceptados + 1,
           invitadoUsuarioId: usuarioId,
+          ...(llenaElCupo
+            ? { estado: ESTADO_INVITACION_USADA, usadaEn: ahora }
+            : {}),
         },
       });
       if (reclamada.count === 0) {
-        throw new GoneException(
-          'Esa invitación ya se usó: la clase ya tiene sus dos docentes.',
+        throw new ConflictException(
+          'Alguien acaba de ocupar ese lugar: vuelve a abrir el enlace para ver cómo quedó la clase.',
         );
       }
 
-      // La clase es la de siempre: el mismo servicio que usa «Buscar par».
-      const clase = await this.formal.crearClaseFormal(tx, {
-        creador,
-        invitado,
-        materia: fila.materia,
-        titulo: fila.titulo,
-        objetivo: fila.objetivo,
-        fechaInicio: fila.fechaInicio,
-        fechaFin: fila.fechaFin,
-        enlaceVirtual: fila.enlaceVirtual,
-        sesiones,
+      if (fila.proyectoId != null) {
+        // La clase ya existe: este docente se suma a ella (fase 4).
+        await this.formal.sumarDocente(tx, {
+          proyectoId: fila.proyectoId,
+          docente: invitado,
+          materia: fila.materia,
+          cupo,
+        });
+      } else {
+        // La clase es la de siempre: el mismo servicio que usa «Buscar par».
+        const clase = await this.formal.crearClaseFormal(tx, {
+          creador,
+          invitado,
+          materia: fila.materia,
+          titulo: fila.titulo,
+          objetivo: fila.objetivo,
+          fechaInicio: fila.fechaInicio,
+          fechaFin: fila.fechaFin,
+          enlaceVirtual: fila.enlaceVirtual,
+          sesiones,
+        });
+
+        await tx.invitacionClase.update({
+          where: { id: fila.id },
+          data: {
+            solicitudId: clase.solicitudId,
+            proyectoId: clase.proyectoId,
+          },
+        });
+      }
+
+      // Queda constancia de quién entró y cuándo (auditoría de la fase 4).
+      await tx.invitacionClaseAceptacion.create({
+        data: {
+          invitacionId: fila.id,
+          usuarioId,
+          docenteId: invitado.docenteId,
+        },
       });
 
-      await tx.invitacionClase.update({
-        where: { id: fila.id },
-        data: { solicitudId: clase.solicitudId, proyectoId: clase.proyectoId },
-      });
-
-      return clase.proyectoId;
+      return (
+        fila.proyectoId ??
+        (
+          await tx.invitacionClase.findUniqueOrThrow({
+            where: { id: fila.id },
+            select: { proyectoId: true },
+          })
+        ).proyectoId!
+      );
     });
 
     await this.avisarALosDos(
@@ -195,10 +271,20 @@ export class InvitacionesClaseService {
       peticion,
     );
 
+    const tras = await this.prisma.invitacionClase.findUniqueOrThrow({
+      where: { id: fila.id },
+      select: { aceptados: true, cupoMaximo: true },
+    });
+
     return {
       proyectoId,
+      docentesMaximo: cupo,
+      aceptados: tras.aceptados,
+      faltan: faltantes(cupo, 1 + tras.aceptados),
       mensaje:
-        'Ya formas parte de la clase: quedó creada con los dos docentes. Sube tu lista de alumnos desde la clase.',
+        tras.aceptados >= tras.cupoMaximo
+          ? 'Ya formas parte de la clase: con tu lugar, la clase tiene todos sus docentes. Sube tu lista de alumnos desde la clase.'
+          : `Ya formas parte de la clase. Todavía falta${faltantes(cupo, 1 + tras.aceptados) === 1 ? ' 1 docente' : 'n ' + faltantes(cupo, 1 + tras.aceptados) + ' docentes'}: comparte el enlace con quien quieras sumar.`,
     };
   }
 
@@ -281,6 +367,7 @@ export class InvitacionesClaseService {
 
     const fila = await this.prisma.invitacionClase.findUnique({
       where: { tokenHash: hashTokenRecuperacion(limpio) },
+      include: { aceptaciones: { select: { usuarioId: true } } },
     });
     if (!fila) {
       throw new NotFoundException(
@@ -293,9 +380,12 @@ export class InvitacionesClaseService {
     if (fila.estado === ESTADO_INVITACION_CANCELADA) {
       throw new ConflictException('La clase fue cancelada por quien la creó.');
     }
-    if (fila.estado === ESTADO_INVITACION_USADA) {
+    if (
+      fila.estado === ESTADO_INVITACION_USADA ||
+      fila.aceptados >= fila.cupoMaximo
+    ) {
       throw new GoneException(
-        'Esa invitación ya se usó: la clase ya tiene sus dos docentes.',
+        'Esa invitación ya está completa: la clase tiene todos los docentes de su cupo.',
       );
     }
     if (fila.estado === ESTADO_INVITACION_REVOCADA) {

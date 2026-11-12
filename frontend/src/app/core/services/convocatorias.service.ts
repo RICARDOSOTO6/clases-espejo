@@ -12,6 +12,14 @@ import {
 /** Respuesta al aceptar una postulación. */
 export interface AceptacionRespuesta {
   proyectoId: number;
+  /** Docentes que tiene la clase después de aceptar. */
+  docentes: number;
+  /** Cupo de la clase. */
+  docentesMaximo: number;
+  /** Docentes que faltan para completar el cupo. */
+  faltan: number;
+  /** Si la publicación sigue abierta para aceptar a más docentes. */
+  publicacionAbierta: boolean;
   mensaje: string;
 }
 

@@ -471,7 +471,9 @@ describe('Fase 2: publicar clase y buscar par', () => {
       select: { estado: true, motivo: true },
     });
     expect(otras.estado).toBe('RECHAZADA');
-    expect(otras.motivo).toContain('otra persona');
+    // Con el cupo lleno, las que esperaban quedan sin efecto por esa razón
+    // (fase 4: la publicación puede tener más de dos docentes).
+    expect(otras.motivo).toContain('cupo');
 
     // Una publicación emparejada ya no se vuelve a publicar.
     await request(app.getHttpServer())

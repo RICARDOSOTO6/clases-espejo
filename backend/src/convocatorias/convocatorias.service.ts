@@ -16,6 +16,7 @@ import {
 } from '../docente-solitario/docente-solitario.service';
 import { ClaseFormalService } from '../docente-solitario/clase-formal.service';
 import { resolverUrlPublica } from '../common/url-publica';
+import { cupoAcotado, faltantes, textoDeCupo } from '../common/cupo';
 import {
   normalizarSesiones,
   problemaDeSesiones,
@@ -57,6 +58,14 @@ import {
 export interface PublicacionVista {
   id: number;
   estado: string;
+  /** Cupo de docentes de la clase (fase 4). */
+  docentesMaximo: number;
+  /** Docentes que ya tiene: el creador y los aceptados. */
+  docentesActuales: number;
+  /** Lugares que quedan (0 = clase completa). */
+  lugaresDisponibles: number;
+  /** «Falta 1 docente», «Clase completa»… */
+  textoCupo: string;
   titulo: string;
   materia: string;
   nivelEducativo: string;
@@ -298,7 +307,10 @@ export class ConvocatoriasService {
       include: includeTablero(usuarioId),
     });
 
-    return filas.map((fila) => this.aVistaPublica(fila, usuarioId));
+    const docentes = await this.docentesPorProyecto(
+      filas.map((fila) => fila.proyectoId),
+    );
+    return filas.map((fila) => this.aVistaPublica(fila, usuarioId, docentes));
   }
 
   /** Las publicaciones propias, con todo su historial de postulaciones. */
@@ -311,7 +323,12 @@ export class ConvocatoriasService {
       include: includeCreador,
     });
 
-    return filas.map((fila) => this.aVistaDelCreador(fila, usuarioId));
+    const docentes = await this.docentesPorProyecto(
+      filas.map((fila) => fila.proyectoId),
+    );
+    return filas.map((fila) =>
+      this.aVistaDelCreador(fila, usuarioId, docentes),
+    );
   }
 
   async obtener(usuarioId: number, id: number): Promise<PublicacionVista> {
@@ -331,7 +348,8 @@ export class ConvocatoriasService {
       throw new NotFoundException('Esa publicación no existe.');
     }
 
-    return this.aVistaPublica(fila, usuarioId);
+    const docentes = await this.docentesPorProyecto([fila.proyectoId]);
+    return this.aVistaPublica(fila, usuarioId, docentes);
   }
 
   // --- Publicaciones: ciclo de vida ---
@@ -376,6 +394,8 @@ export class ConvocatoriasService {
         alumnosAproximados: dto.alumnosAproximados ?? 0,
         requisitos: (dto.requisitos ?? '').trim(),
         estado: ESTADO_CONVOCATORIA_BORRADOR,
+        // Cupo de la fase 4: sin dato, la clase es de dos como siempre.
+        docentesMaximo: cupoAcotado(dto.docentesMaximo),
       },
       include: includeCreador,
     });
@@ -439,6 +459,9 @@ export class ConvocatoriasService {
         ...(dto.sesiones !== undefined
           ? { sesionesJson: this.sesionesJson(dto.sesiones) }
           : {}),
+        ...(dto.docentesMaximo !== undefined
+          ? { docentesMaximo: cupoAcotado(dto.docentesMaximo) }
+          : {}),
       },
       include: includeCreador,
     });
@@ -486,7 +509,8 @@ export class ConvocatoriasService {
       include: includeCreador,
     });
 
-    return this.aVistaDelCreador(publicada, usuarioId);
+    const docentes = await this.docentesPorProyecto([publicada.proyectoId]);
+    return this.aVistaDelCreador(publicada, usuarioId, docentes);
   }
 
   /** Cierra la publicación sin aceptar a nadie. */
@@ -526,7 +550,8 @@ export class ConvocatoriasService {
       where: { id },
       include: includeCreador,
     });
-    return this.aVistaDelCreador(actualizada, usuarioId);
+    const docentes = await this.docentesPorProyecto([actualizada.proyectoId]);
+    return this.aVistaDelCreador(actualizada, usuarioId, docentes);
   }
 
   /**
@@ -652,7 +677,14 @@ export class ConvocatoriasService {
     id: number,
     postulacionId: number,
     peticion?: Request,
-  ): Promise<{ proyectoId: number; mensaje: string }> {
+  ): Promise<{
+    proyectoId: number;
+    docentes: number;
+    docentesMaximo: number;
+    faltan: number;
+    publicacionAbierta: boolean;
+    mensaje: string;
+  }> {
     const fila = await this.exigirPropia(usuarioId, id);
     if (!ESTADOS_EN_TABLERO.includes(estadoVisible(fila)) || fila.oculta) {
       throw new ConflictException(
@@ -691,6 +723,7 @@ export class ConvocatoriasService {
     }
 
     const ahora = new Date();
+    const cupo = fila.docentesMaximo;
     const proyectoId = await this.prisma.$transaction(async (tx) => {
       // Reclamo atómico: ni dos aceptaciones ni una aceptación sobre una
       // publicación que se venció mientras se leía.
@@ -708,62 +741,113 @@ export class ConvocatoriasService {
         );
       }
 
-      const cerrada = await tx.convocatoriaClase.updateMany({
+      // La publicación tiene que seguir admitiendo docentes.
+      const abierta = await tx.convocatoriaClase.findFirst({
         where: {
           id,
           estado: { in: ESTADOS_EN_TABLERO },
           oculta: false,
           expiraEn: { gt: ahora },
         },
-        data: {
-          estado: ESTADO_CONVOCATORIA_EMPAREJADA,
-          cerradaEn: ahora,
-          motivoCierre: 'Se aceptó una postulación.',
-        },
+        select: { id: true },
       });
-      if (cerrada.count === 0) {
+      if (!abierta) {
         throw new ConflictException(
           'La publicación ya no está abierta: no se puede aceptar a nadie.',
         );
       }
 
-      const clase = await this.formal.crearClaseFormal(tx, {
-        creador,
-        invitado: solicitante,
-        materia: fila.materia,
-        titulo: fila.titulo,
-        objetivo: fila.objetivo,
-        fechaInicio: fila.fechaInicio,
-        fechaFin: fila.fechaFin,
-        // El enlace va por sesión en las sesiones del borrador; la publicación
-        // no guarda uno aparte.
-        enlaceVirtual: '',
-        sesiones: sesionesGuardadas(fila.sesionesJson),
-      });
+      let proyecto: number;
+      if (fila.proyectoId != null) {
+        // La clase ya existe: el docente aceptado se suma a ella (fase 4).
+        await this.formal.sumarDocente(tx, {
+          proyectoId: fila.proyectoId,
+          docente: solicitante,
+          materia: fila.materia,
+          cupo,
+        });
+        proyecto = fila.proyectoId;
+      } else {
+        const clase = await this.formal.crearClaseFormal(tx, {
+          creador,
+          invitado: solicitante,
+          materia: fila.materia,
+          titulo: fila.titulo,
+          objetivo: fila.objetivo,
+          fechaInicio: fila.fechaInicio,
+          fechaFin: fila.fechaFin,
+          // El enlace va por sesión en las sesiones del borrador; la publicación
+          // no guarda uno aparte.
+          enlaceVirtual: '',
+          sesiones: sesionesGuardadas(fila.sesionesJson),
+        });
+        proyecto = clase.proyectoId;
 
-      await tx.convocatoriaClase.update({
-        where: { id },
-        data: { solicitudId: clase.solicitudId, proyectoId: clase.proyectoId },
-      });
+        await tx.convocatoriaClase.update({
+          where: { id },
+          data: {
+            solicitudId: clase.solicitudId,
+            proyectoId: clase.proyectoId,
+          },
+        });
+      }
 
-      await tx.postulacionConvocatoria.updateMany({
-        where: { convocatoriaId: id, estado: ESTADO_POSTULACION_ENVIADA },
-        data: {
-          estado: ESTADO_POSTULACION_RECHAZADA,
-          resueltaEn: ahora,
-          motivo: 'Se eligió a otra persona.',
-        },
+      // ¿Se llenó el cupo con esta aceptación?
+      const docentes = await tx.proyectoDocente.count({
+        where: { proyectoId: proyecto },
       });
+      if (docentes >= cupo) {
+        // Cupo completo: la publicación se cierra y las que esperaban quedan
+        // sin efecto (no se borran: son historial).
+        await tx.convocatoriaClase.update({
+          where: { id },
+          data: {
+            estado: ESTADO_CONVOCATORIA_EMPAREJADA,
+            cerradaEn: ahora,
+            motivoCierre: 'Se completó el cupo de docentes.',
+          },
+        });
+        await tx.postulacionConvocatoria.updateMany({
+          where: { convocatoriaId: id, estado: ESTADO_POSTULACION_ENVIADA },
+          data: {
+            estado: ESTADO_POSTULACION_RECHAZADA,
+            resueltaEn: ahora,
+            motivo: 'Se completó el cupo de docentes.',
+          },
+        });
+      } else {
+        // Todavía quedan lugares: la publicación sigue abierta y las
+        // postulaciones que esperan siguen esperando.
+        await tx.convocatoriaClase.update({
+          where: { id },
+          data: {
+            estado: ESTADO_CONVOCATORIA_PUBLICADA,
+            motivoCierre: '',
+          },
+        });
+      }
 
-      return clase.proyectoId;
+      return proyecto;
     });
 
     await this.avisarAceptacion(fila, postulacion, proyectoId, peticion);
 
+    const docentes = await this.prisma.proyectoDocente.count({
+      where: { proyectoId },
+    });
+
     return {
       proyectoId,
+      docentes,
+      docentesMaximo: cupo,
+      faltan: faltantes(cupo, docentes),
+      // Con cupo completo la publicación se cerró; si no, sigue abierta y el
+      // creador puede aceptar a más gente.
+      publicacionAbierta: docentes < cupo,
       mensaje:
-        'Aceptaste la postulación: la clase quedó creada con los dos docentes y la publicación se cerró.',
+        docentes >= cupo
+          ? 'Aceptaste la postulación: la clase tiene ya todos sus docentes y la publicación se cerró.'
+          : `Aceptaste la postulación. A la clase le ${faltantes(cupo, docentes) === 1 ? 'falta 1 docente' : `faltan ${faltantes(cupo, docentes)} docentes`}: puedes aceptar más postulaciones.`,
     };
   }
 
@@ -1165,12 +1249,35 @@ export class ConvocatoriasService {
     }
   }
 
+  /**
+   * Cuántos docentes tiene cada proyecto, en una sola consulta.
+   *
+   * El cupo no se guarda como estado: se cuenta de los docentes de la clase
+   * cada vez que se lee (fase 4).
+   */
+  private async docentesPorProyecto(
+    ids: (number | null)[],
+  ): Promise<Map<number, number>> {
+    const limpios = [...new Set(ids.filter((id): id is number => id != null))];
+    if (limpios.length === 0) return new Map();
+    const filas = await this.prisma.proyectoDocente.findMany({
+      where: { proyectoId: { in: limpios } },
+      select: { proyectoId: true },
+    });
+    const mapa = new Map<number, number>();
+    for (const fila of filas) {
+      mapa.set(fila.proyectoId, (mapa.get(fila.proyectoId) ?? 0) + 1);
+    }
+    return mapa;
+  }
+
   /** La vista de una publicación para el tablero y el detalle. */
   private aVistaPublica(
     fila: FilaTablero,
     usuarioId: number,
+    docentes: Map<number, number> = new Map(),
   ): PublicacionVista {
-    const base = this.base(fila, usuarioId);
+    const base = this.base(fila, usuarioId, docentes);
     const propia = fila.postulaciones[0];
     return {
       ...base,
@@ -1189,8 +1296,9 @@ export class ConvocatoriasService {
   private aVistaDelCreador(
     fila: FilaCreador,
     usuarioId: number,
+    docentes: Map<number, number> = new Map(),
   ): PublicacionVista {
-    const base = this.base(fila, usuarioId);
+    const base = this.base(fila, usuarioId, docentes);
     return {
       ...base,
       miPostulacion: null,
@@ -1232,16 +1340,29 @@ export class ConvocatoriasService {
   private base(
     fila: FilaTablero | FilaCreador,
     usuarioId: number,
+    docentes: Map<number, number> = new Map(),
   ): PublicacionVista {
     const docente = fila.docenteCreador;
     const real = fila.institucion;
     const temporal = docente.instituciones.find(
       (v) => v.institucion.esTemporal,
     );
+    // Docentes de la clase: el creador siempre cuenta; los aceptados se cuentan
+    // por los docentes del proyecto (fase 4).
+    const cupo = cupoAcotado(fila.docentesMaximo);
+    const aceptados = fila.proyectoId
+      ? (docentes.get(fila.proyectoId) ?? 1)
+      : 1;
+    const docentesActuales = Math.max(1, aceptados);
 
     return {
       id: fila.id,
       estado: estadoVisible(fila),
+      // --- Cupo (fase 4) ---
+      docentesMaximo: cupo,
+      docentesActuales,
+      lugaresDisponibles: faltantes(cupo, docentesActuales),
+      textoCupo: textoDeCupo(cupo, docentesActuales),
       titulo: fila.titulo,
       materia: fila.materia,
       nivelEducativo: fila.nivelEducativo,
