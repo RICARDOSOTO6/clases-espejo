@@ -6,11 +6,11 @@
 persona responsable, no este documento.
 
 > **Qué cubre esta pasada.** La revisión del 12 de noviembre se hizo sobre la
-> **fase 3 (anuncios)**, sobre la **fase 2 (buscar par)** y sobre la **fase 1 (docente sin institución)**, y sobre lo transversal
-> que se puede comprobar sin crear clases ni certificados en la base de
-> demostración, que es la división de pistas de la guía (§5). La **fase 1** y los
-> pendientes que tocan clases y certificados siguen abiertos y figuran en §6: no se
-> declaran hechos.
+> **fase 1 (docente sin institución)**, la **fase 2 (buscar par)**, la **fase 3
+> (anuncios)** y lo transversal. El recorrido que crea una clase con lista, cierre
+> y certificado se hizo en una base **desechable**, para no dejar datos de prueba en
+> la de demostración (ver §2 ter). La recepción del correo la confirmó la persona
+> responsable el mismo día (§3).
 
 ---
 
@@ -104,14 +104,14 @@ Evidencia del 12 de noviembre de 2026 con dos guiones:
 > de demostración: crear una clase con lista, cierre y certificado deja datos que no
 > se pueden borrar sin tocar clases. El enlace de confirmación del alta va al
 > buzón; para poder seguir con el recorrido, en esa base el correo se marcó como
-> confirmado directamente (`UPDATE` documentado en el propio guion). La
-> **recepción real** se comprobó aparte y sigue pendiente de que la persona confirme
-> el mensaje (L-3).
+> confirmado directamente (`UPDATE` documentado en el propio guion). La **recepción
+> real** del correo la confirmó la persona responsable el 12-11-2026: el mensaje
+> llegó a su buzón (L-3 cerrado).
 
 | Criterio de la guía (§8) | Evidencia | Estado |
 |---|---|---|
 | Registro con correo real | Alta pública de dos docentes independientes: **201** y mensaje «Tu cuenta… Te enviamos…». El SMTP está verificado y el envío lo aceptó el servidor (§3) | **hecho** (recepción: L-3) |
-| Confirmación desde el buzón | El enlace se genera y la cuenta queda operativa; en la base desechable se confirmó por `UPDATE` para no depender del buzón | **parcial** (L-3) |
+| Confirmación desde el buzón | El enlace se genera y la cuenta queda operativa. En la base desechable se confirmó por `UPDATE` para no depender del buzón, y la **recepción real** la confirmó la persona responsable (L-3 cerrado) | **hecho** |
 | Clase creada y publicada | **201** al crearla y **201** al publicarla, con su enlace privado | **hecho** |
 | Enlace privado aceptado por otra cuenta | La otra docente lo abre (**200**, ve el título) y lo acepta (**201**, clase con dos: proyecto 6) | **hecho** |
 | Enlace ya usado / revocado | Reabrir el enlace usado devuelve **410** | **hecho** |
@@ -120,7 +120,7 @@ Evidencia del 12 de noviembre de 2026 con dos guiones:
 | Certificado emitido con sello CACE | **3 certificados** emitidos con folio (`CACE-2026-…`); PDF descargado de **71 KB** con firma `%PDF` correcta | **hecho** |
 | Certificado verificable | `GET /verificar/<folio>` sin sesión → **200 · `VALIDO`** («Certificado auténtico: lo emitió la CACE y está vigente») | **hecho** |
 | Móvil revisado | Panel del docente independiente, formulario de clase y ficha de la clase a **390×844** y **1366×900**: sin desbordamiento y consola limpia | **hecho** |
-| Sin P0 ni P1 | Quedan L-2 y L-3 (contraseñas de demostración y recepción del correo) | **parcial** |
+| Sin P0 ni P1 | Corregidos L-1 y L-8; L-3 cerrado con la confirmación de la recepción del correo; sigue abierto L-2 (contraseñas de las cuentas de demostración), que es transversal | **casi** |
 
 Capturas en [`capturas-fase-1/`](capturas-fase-1/): panel, formulario y ficha de la
 clase, en escritorio y en móvil.
@@ -148,7 +148,7 @@ La aceptación perdedora responde **410** («el enlace ya no está disponible»)
 | Envío real desde el sistema | **aceptado**: `250 2.0.0 OK … gsmtp`, `messageId` devuelto (12-11-2026, 18:03 UTC, a la cuenta de presidencia) |
 | Flujo de la aplicación (recuperación de contraseña) | petición 201 y fila `RECUPERACION_PASSWORD` **vigente** (id 2) |
 | Antecedente de enlace usado (prueba de recepción) | `RECUPERACION_PASSWORD` id 1: generada y **usada** el 09-11-2026 |
-| Recepción del mensaje de hoy en el buzón | **pendiente de confirmación de la persona** (limitación L-3) |
+| Recepción del mensaje de hoy en el buzón | **confirmada por la persona responsable el 12-11-2026** (L-3 cerrado) |
 
 Los correos individuales (invitaciones, verificación, recuperación, calendario) se
 mandan directos y **no** dejan fila en `ENVIO_CORREO`; esa tabla es solo la cola de
@@ -161,7 +161,7 @@ envíos masivos. Está explicado en
 |---|---|---|---|
 | L-1 | La base de pruebas `clasesconjuntasbd_test` no estaba siguiendo a Prisma: sus tablas se habían creado con `psql` y `_prisma_migrations` arrastraba una migración fallida, así que `prisma migrate deploy` se negaba a seguir | P1 | **resuelto**: se recreó la base, se aplicaron las **46 migraciones** con `migrate deploy` (`Database schema is up to date!`) y la regresión e2e volvió a pasar **213 de 213** |
 | L-2 | La cuenta de demostración de **secretaría de institución** (usuario 77, `antoniosotobeh@gmail.com`) no tiene contraseña documentada, así que ese rol no se pudo incluir en la matriz por API. Las dos cuentas de docente sin institución (`solo.prueba.a` y `solo.prueba.b`) tampoco | P1 | **abierto**; hay que documentar o fijar sus contraseñas |
-| L-3 | Correo: el envío está verificado; la **recepción** en el buzón la tiene que confirmar la persona | P1 | **abierto** hasta confirmación |
+| L-3 | Correo: envío verificado y recepción **confirmada por la persona responsable** (12-11-2026): el mensaje de prueba llegó a su buzón | P1 | **cerrado** |
 | L-4 | La banda en móvil ocupa **399 px** de alto. No desborda y se usa bien, pero no es «poco alto» | P2 | documentado |
 | L-5 | Lector de pantalla real: no se probó. Sí se comprobó el texto alternativo, `aria-expanded`, el foco y el contraste | P2 | documentado |
 | L-6 | Correo o avisos al publicar un anuncio: no implementado. Decisión: **no aplica** en la fase 3 (el anuncio se ve en la banda y en el tablero) | P2 | cerrado como decisión |
@@ -212,7 +212,7 @@ qué se quiere enseñar; ver limitación L-9):
   móvil y las pruebas de frontend que faltaban están hechas (L-8 resuelto), y la
   aceptación que crea la clase está cubierta por la suite e2e.
 - **Transversal:** concurrencia de aceptaciones; comprobación del respaldo antes de
-  tocar datos; etiqueta de versión y notas de entrega; y las limitaciones L-2, L-3
+  tocar datos; etiqueta de versión y notas de entrega; y las limitaciones L-2
   y L-9.
 
 ## 7. Cómo se reproduce
@@ -254,10 +254,10 @@ fase 2 además borra la publicación por la API. No se dejan puestos.
 
 | Fase | Responsable | Fecha | Evidencia | Estado |
 |---|---|---|---|---|
-| Fase 1 · docente solitario | *(sin asignar)* | — | §2 ter (24 comprobaciones por API + 7 de navegador, todas en verde) | **Lista para firmar**, salvo L-3 |
+| Fase 1 · docente solitario | *(sin asignar)* | — | §2 ter (24 comprobaciones por API + 7 de navegador, todas en verde) + recepción del correo confirmada por la persona | **Lista para firmar** |
 | Fase 2 · buscar par | *(sin asignar)* | — | §2 bis (30 comprobaciones, 0 fallos) + 10 pruebas nuevas de frontend + suite `convocatorias.e2e-spec.ts` | **Lista para firmar** |
 | Fase 3 · anuncios | *(sin asignar)* | — | §2 de este acta + [implementación](fase-3-anuncios-implementacion.md#8-verificación-de-cierre-12-de-noviembre-de-2026) | **Lista para firmar** |
-| Transversal | *(sin asignar)* | — | §1, §2 quater, §3 y §5 de este acta | **Pendiente** (L-2, L-3, L-9: contraseñas de demostración, recepción del correo y datos de prueba que se quieran conservar) |
+| Transversal | *(sin asignar)* | — | §1, §2 quater, §3 y §5 de este acta | **Pendiente de dos decisiones**: L-2 (contraseñas de las cuentas de demostración) y L-9 (datos de pruebas anteriores que se quieran conservar) |
 
 Una fase pasa a **Cerrada** cuando la persona responsable escribe su nombre y la
 fecha en su fila. Este acta no se firma sola.

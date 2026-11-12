@@ -720,8 +720,10 @@ Lo que quedó comprobado:
 Lo que **no** está comprobado o queda pendiente (está en el
 [acta de cierre](acta-de-cierre-fases-1-3.md)):
 
-- la **recepción** del correo de confirmación en un buzón real (el envío sí está
-  verificado; la persona tiene que confirmar que le llegó) — limitación L-3;
 - las contraseñas de las cuentas de demostración de docente sin institución y de
-  secretaría de institución no están documentadas — limitación L-2;
+  secretaría de institución no están documentadas — limitación L-2 (transversal);
 - la firma de la fase, que la pone la persona responsable.
+
+La **recepción** del correo de confirmación, que antes figuraba aquí como
+pendiente, **la confirmó la persona responsable el 12-11-2026**: el mensaje llegó a
+su buzón. Con eso la limitación L-3 del acta queda cerrada.
