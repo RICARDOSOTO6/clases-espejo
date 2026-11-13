@@ -54,6 +54,7 @@ model Institucion {
   solicitudesBorrado     SolicitudBorradoInstitucion[]
   participantesProyecto  ProyectoParticipante[]
   convocatorias          ConvocatoriaClase[]   @relation("ConvocatoriaInstitucion")
+  solicitudesRecibidas   SolicitudColaboracion[] @relation("SolicitudInstitucion")
 
   @@index([estadoCace])
   @@map("INSTITUCION")
@@ -116,6 +117,8 @@ model Usuario {
   invitacionesAgenteCreadas     InvitacionAgente[]            @relation("InvitacionAgenteCreada")
   invitacionesClaseCreadas      InvitacionClase[]             @relation("InvitacionClaseCreador")
   invitacionesAceptadas         InvitacionClaseAceptacion[]   @relation("InvitacionAceptadaPor")
+  solicitudesEnviadas           SolicitudColaboracion[]       @relation("SolicitudEnviada")
+  solicitudesAsignadas          SolicitudColaboracion[]       @relation("SolicitudAsignada")
   convocatoriasCreadas          ConvocatoriaClase[]           @relation("ConvocatoriaCreador")
   convocatoriasOcultas          ConvocatoriaClase[]           @relation("ConvocatoriaOculta")
   postulacionesConvocatoria     PostulacionConvocatoria[]     @relation("PostulacionSolicitante")
@@ -272,6 +275,58 @@ model InvitacionClaseAceptacion {
   @@map("INVITACION_CLASE_ACEPTACION")
 }
 
+/// **Solicitud directa de colaboración** (fase 5).
+///
+/// La tercera vía para encontrar con quién dar una clase: una petición concreta
+/// a una institución (que asigna a un docente, y ese docente confirma) o a un
+/// docente (que responde él; su institución solo se entera).
+///
+/// No es un chat: tiene destino, propuesta, estado y trazabilidad, y cuando se
+/// acepta crea la clase con el servicio de siempre (`ClaseFormalService`), con el
+/// cupo de la fase 4.
+model SolicitudColaboracion {
+  id                     Int       @id @default(autoincrement())
+  solicitanteUsuarioId   Int       @map("solicitante_usuario_id")
+  docenteSolicitanteId   Int       @map("docente_solicitante_id")
+  /// INSTITUCION o DOCENTE: dice qué campo de destino se usa.
+  destinoTipo            String    @map("destino_tipo")
+  institucionDestinoId   Int?      @map("institucion_destino_id")
+  docenteDestinoId       Int?      @map("docente_destino_id")
+  titulo                 String
+  materia                String
+  nivelEducativo         String    @map("nivel_educativo")
+  objetivo               String
+  fechaInicio            DateTime? @map("fecha_inicio") @db.Date
+  fechaFin               DateTime? @map("fecha_fin") @db.Date
+  mensaje                String
+  /// BORRADOR, ENVIADA, EN_REVISION, ASIGNADA, ACEPTADA, CLASE_CREADA,
+  /// RECHAZADA, RETIRADA o VENCIDA (VENCIDA se calcula al leer).
+  estado                 String    @default("BORRADOR")
+  /// Docente que la institución asignó; falta su confirmación.
+  asignadaAUsuarioId     Int?      @map("asignada_a_usuario_id")
+  motivoRechazo          String    @default("") @map("motivo_rechazo")
+  /// Cuándo se avisó a la institución de una solicitud directa a su docente.
+  institucionNotificadaEn DateTime? @map("institucion_notificada_en")
+  creadoEn               DateTime  @default(now()) @map("creado_en")
+  actualizadoEn          DateTime  @default(now()) @updatedAt @map("actualizado_en")
+  enviadaEn              DateTime? @map("enviada_en")
+  resueltaEn             DateTime? @map("resuelta_en")
+  expiraEn               DateTime? @map("expira_en")
+  /// Se llena solo cuando la clase existe.
+  proyectoId             Int?      @map("proyecto_id")
+  solicitante            Usuario   @relation("SolicitudEnviada", fields: [solicitanteUsuarioId], references: [id])
+  docenteSolicitante     Docente   @relation("SolicitudDocenteSolicitante", fields: [docenteSolicitanteId], references: [id])
+  institucionDestino     Institucion? @relation("SolicitudInstitucion", fields: [institucionDestinoId], references: [id])
+  docenteDestino         Docente?  @relation("SolicitudDocenteDestino", fields: [docenteDestinoId], references: [id])
+  asignadaA              Usuario?  @relation("SolicitudAsignada", fields: [asignadaAUsuarioId], references: [id])
+
+  @@index([solicitanteUsuarioId, estado])
+  @@index([institucionDestinoId, estado])
+  @@index([docenteDestinoId, estado])
+  @@index([asignadaAUsuarioId, estado])
+  @@map("SOLICITUD_COLABORACION")
+}
+
 /// **Publicación de una clase en el tablero de «Buscar par»** (fase 2).
 ///
 /// La segunda vía para encontrar pareja: la URL privada de `INVITACION_CLASE`
@@ -415,6 +470,8 @@ model Docente {
   instituciones  DocenteInstitucion[]
   invitacionesClase InvitacionClase[] @relation("InvitacionClaseDocente")
   invitacionesAceptadas InvitacionClaseAceptacion[] @relation("InvitacionAceptadaDocente")
+  solicitudesComoOrigen SolicitudColaboracion[] @relation("SolicitudDocenteSolicitante")
+  solicitudesComoDestino SolicitudColaboracion[] @relation("SolicitudDocenteDestino")
   convocatorias  ConvocatoriaClase[]  @relation("ConvocatoriaCreada")
   postulaciones  PostulacionConvocatoria[] @relation("PostulacionDocente")
 

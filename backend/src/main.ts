@@ -35,6 +35,8 @@ const PREFIJOS_API_CONOCIDOS = [
   '/invitaciones-clase',
   // Publicar clase y buscar par (fase 2): el tablero también es API.
   '/convocatorias',
+  // Solicitudes directas de colaboración (fase 5).
+  '/solicitudes-colaboracion',
   // El tablón de anuncios (fase 3): `/anuncios` es la página del tablero **y**
   // la ruta de la API que la alimenta. Sin esta línea, la llamada de la propia
   // página recibía el `index.html` en lugar del JSON (la navegación del

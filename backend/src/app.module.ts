@@ -25,6 +25,7 @@ import { DocenteSolitarioModule } from './docente-solitario/docente-solitario.mo
 import { InvitacionesClaseModule } from './invitaciones-clase/invitaciones-clase.module';
 import { AnunciosModule } from './anuncios/anuncios.module';
 import { ConvocatoriasModule } from './convocatorias/convocatorias.module';
+import { SolicitudesColaboracionModule } from './solicitudes-colaboracion/solicitudes-colaboracion.module';
 
 @Module({
   imports: [
@@ -52,6 +53,8 @@ import { ConvocatoriasModule } from './convocatorias/convocatorias.module';
     AnunciosModule,
     // Publicar clase y buscar par (fase 2).
     ConvocatoriasModule,
+    // Solicitudes directas de colaboración (fase 5).
+    SolicitudesColaboracionModule,
   ],
   controllers: [AppController],
   providers: [AppService, MetricasMiddleware],

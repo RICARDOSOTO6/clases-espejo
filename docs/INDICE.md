@@ -51,6 +51,7 @@
 | Consultar la guía de clases con más de dos docentes (fase 4) | [`producto/fase-4-mas-de-dos-docentes.md`](producto/fase-4-mas-de-dos-docentes.md) | 2026-11-12 |
 | Ver cómo quedó hecha la fase 4 (cupo, decisiones, verificación) | [`producto/fase-4-implementacion.md`](producto/fase-4-implementacion.md) | 2026-11-12 |
 | Planear la institución opcional, el panel único y las solicitudes directas (fase 5) | [`producto/fase-5-institucion-opcional.md`](producto/fase-5-institucion-opcional.md) | 2026-11-13 |
+| Ver cómo quedó hecha la fase 5 (panel único, solicitudes, verificación) | [`producto/fase-5-implementacion.md`](producto/fase-5-implementacion.md) | 2026-11-13 |
 | Ver el acta de cierre: qué está comprobado, qué no y qué falta firmar | [`producto/acta-de-cierre-fases-1-3.md`](producto/acta-de-cierre-fases-1-3.md) | 2026-11-12 |
 | Ver las capturas de la fase 3 (banda, tablero y panel, escritorio y móvil) | [`producto/capturas-fase-3/`](producto/capturas-fase-3/) | 2026-11-12 |
 | Planear clases con más de dos docentes (fase 4) | [`producto/fase-4-mas-de-dos-docentes.md`](producto/fase-4-mas-de-dos-docentes.md) | 2026-11-12 |

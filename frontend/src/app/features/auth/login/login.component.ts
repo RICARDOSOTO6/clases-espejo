@@ -83,12 +83,10 @@ export class LoginComponent implements OnInit {
       return;
     }
     const usuario = this.auth.currentUser();
+    // Fase 5: un solo panel de docente. Tener institución o no cambia lo que se
+    // muestra dentro, no la puerta por la que se entra.
     this.router.navigate([
-      usuario?.debeAceptarAviso !== false
-        ? '/aceptar-aviso'
-        : usuario?.docenteIndependiente
-          ? '/panel/docente-solitario'
-          : '/panel',
+      usuario?.debeAceptarAviso !== false ? '/aceptar-aviso' : '/panel',
     ]);
   }
 

@@ -1,0 +1,250 @@
+<app-layout
+  [userName]="nombreUsuario()"
+  [rol]="rolLayout()"
+  [homeRoute]="homeRoute()"
+  (logout)="logout()"
+>
+  <main class="content">
+    <section class="welcome">
+      <div class="welcome-top">
+        <div class="welcome-text">
+          <h1>Solicitudes</h1>
+          <p>
+            El canal directo: pídele una clase a una institución o a un docente
+            concreto. No sustituye a «Buscar par»; es para cuando ya sabes con
+            quién quieres trabajar.
+          </p>
+        </div>
+        @if (pendientes() > 0) {
+          <span class="estado pendiente">
+            {{ pendientes() }} esperando tu respuesta
+          </span>
+        }
+      </div>
+    </section>
+
+    @if (error()) {
+      <div class="alert alert-error" role="alert">{{ error() }}</div>
+    }
+    @if (exito()) {
+      <div class="alert alert-success" role="status">{{ exito() }}</div>
+    }
+
+    <section class="card">
+      <div class="card-head"><h2>Pedir colaboración</h2></div>
+      <form [formGroup]="formulario" (ngSubmit)="enviar()">
+        <div class="form-grid">
+          <div class="form-field">
+            <label for="s-destino">¿A quién?</label>
+            <select id="s-destino" formControlName="destinoTipo">
+              <option value="INSTITUCION">A una institución</option>
+              <option value="DOCENTE">A un docente</option>
+            </select>
+          </div>
+          @if (formulario.controls.destinoTipo.value === 'DOCENTE') {
+            <div class="form-field">
+              <label for="s-docente">Número de usuario del docente</label>
+              <input id="s-docente" type="number" formControlName="docenteDestinoUsuarioId" />
+              <p class="field-hint">
+                Es el número que aparece en su perfil público; no se publican
+                correos ni teléfonos.
+              </p>
+            </div>
+          } @else {
+            <div class="form-field">
+              <label for="s-institucion">Institución</label>
+              <select id="s-institucion" formControlName="institucionDestinoId">
+                <option [value]="null">Elige una institución</option>
+                @for (institucion of institucionesDisponibles(); track institucion.id) {
+                  <option [value]="institucion.id">
+                    {{ institucion.nombre }}@if (institucion.pais) { · {{ institucion.pais }} }
+                  </option>
+                }
+              </select>
+            </div>
+          }
+          <div class="form-field">
+            <label for="s-nivel">Nivel educativo</label>
+            <select id="s-nivel" formControlName="nivelEducativo">
+              <option value="">Elige un nivel</option>
+              @for (nivel of niveles; track nivel) {
+                <option [value]="nivel">{{ nivel }}</option>
+              }
+            </select>
+          </div>
+        </div>
+
+        <div class="form-field">
+          <label for="s-titulo">Título de la clase</label>
+          <input id="s-titulo" type="text" formControlName="titulo" maxlength="120" />
+        </div>
+        <div class="form-field">
+          <label for="s-materia">Materia</label>
+          <input id="s-materia" type="text" formControlName="materia" maxlength="160" />
+        </div>
+        <div class="form-field">
+          <label for="s-objetivo">Objetivo de aprendizaje</label>
+          <textarea id="s-objetivo" rows="4" formControlName="objetivo"></textarea>
+        </div>
+        <div class="form-grid">
+          <div class="form-field">
+            <label for="s-inicio">Empieza (opcional)</label>
+            <input id="s-inicio" type="date" formControlName="fechaInicio" />
+          </div>
+          <div class="form-field">
+            <label for="s-fin">Termina (opcional)</label>
+            <input id="s-fin" type="date" formControlName="fechaFin" />
+          </div>
+        </div>
+        <div class="form-field">
+          <label for="s-mensaje">Tu mensaje (mínimo {{ minimoMensaje }} caracteres)</label>
+          <textarea id="s-mensaje" rows="4" formControlName="mensaje"></textarea>
+          @if (formulario.controls.mensaje.touched && formulario.controls.mensaje.invalid) {
+            <p class="field-error">
+              El mensaje necesita al menos {{ minimoMensaje }} caracteres.
+            </p>
+          }
+        </div>
+
+        <div class="form-grid-actions">
+          <button class="btn btn-primary" type="submit" [disabled]="trabajando() !== null">
+            Enviar la solicitud
+          </button>
+        </div>
+        <p class="nota-pie">
+          Una solicitud a una institución la revisa su agente y la asigna a un
+          docente, y ese docente confirma. Una solicitud a un docente la responde
+          él; su institución solo queda informada. Nadie ve datos de contacto.
+        </p>
+      </form>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <h2>Bandeja</h2>
+        @if (bandeja()) {
+          <span class="card-head-count">{{ lista().length }}</span>
+        }
+      </div>
+
+      <div class="form-grid-actions">
+        <button
+          class="btn"
+          [class.btn-primary]="pestana() === 'recibidas'"
+          [class.btn-secondary]="pestana() !== 'recibidas'"
+          type="button"
+          (click)="pestana.set('recibidas')"
+        >
+          Recibidas ({{ bandeja()?.contadores?.recibidasPendientes ?? 0 }})
+        </button>
+        <button
+          class="btn"
+          [class.btn-primary]="pestana() === 'asignadas'"
+          [class.btn-secondary]="pestana() !== 'asignadas'"
+          type="button"
+          (click)="pestana.set('asignadas')"
+        >
+          Asignadas a mí ({{ bandeja()?.contadores?.asignadasPorConfirmar ?? 0 }})
+        </button>
+        <button
+          class="btn"
+          [class.btn-primary]="pestana() === 'enviadas'"
+          [class.btn-secondary]="pestana() !== 'enviadas'"
+          type="button"
+          (click)="pestana.set('enviadas')"
+        >
+          Enviadas ({{ bandeja()?.contadores?.enviadasPendientes ?? 0 }})
+        </button>
+      </div>
+
+      @if (cargando()) {
+        <p class="muted"><span class="spinner" aria-hidden="true"></span> Abriendo la bandeja…</p>
+      } @else if (lista().length === 0) {
+        <p class="muted">No hay solicitudes en esta pestaña.</p>
+      } @else {
+        <ul class="lista">
+          @for (solicitud of lista(); track solicitud.id) {
+            <li class="lista-item">
+              <div>
+                <strong>{{ solicitud.titulo }}</strong>
+                <span [class]="solicitud.estado === 'CLASE_CREADA' ? 'estado aprobada' : 'estado'">
+                  {{ solicitud.textoEstado }}
+                </span>
+                <div class="muted text-sm">
+                  {{ solicitud.materia }} · {{ solicitud.nivelEducativo }} ·
+                  {{ solicitud.destinoTipo === 'INSTITUCION' ? 'a la institución' : 'al docente' }}
+                  <strong>{{ solicitud.destino.nombre }}</strong>
+                  @if (solicitud.destino.institucion) {
+                    ({{ solicitud.destino.institucion }})
+                  }
+                </div>
+                <div class="text-sm">
+                  La envía {{ solicitud.solicitante.nombre }}
+                  @if (solicitud.solicitante.institucion) {
+                    · {{ solicitud.solicitante.institucion }}
+                  }
+                  · vence {{ solicitud.expiraEn?.slice(0, 10) }}
+                </div>
+                <p class="muted text-sm">{{ solicitud.accionPendiente }}</p>
+                <blockquote class="mensaje-enviado">{{ solicitud.mensaje }}</blockquote>
+                @if (solicitud.motivoRechazo) {
+                  <p class="muted text-sm">Motivo: {{ solicitud.motivoRechazo }}</p>
+                }
+                @if (solicitud.asignadaA) {
+                  <p class="muted text-sm">Asignada a {{ solicitud.asignadaA }}</p>
+                }
+
+                <div class="form-grid-actions">
+                  @if (solicitud.proyectoId) {
+                    <a class="btn btn-secondary" [routerLink]="['/proyectos', solicitud.proyectoId]">
+                      Abrir la clase
+                    </a>
+                  }
+                  @if (solicitud.puedoResponder) {
+                    @if (solicitud.estado === 'ASIGNADA') {
+                      <button
+                        class="btn btn-primary"
+                        type="button"
+                        (click)="confirmar(solicitud)"
+                        [disabled]="trabajando() === solicitud.id"
+                      >
+                        Confirmar y crear la clase
+                      </button>
+                    } @else {
+                      <button
+                        class="btn btn-primary"
+                        type="button"
+                        (click)="aceptar(solicitud)"
+                        [disabled]="trabajando() === solicitud.id"
+                      >
+                        Aceptar y crear la clase
+                      </button>
+                    }
+                    <button
+                      class="btn btn-secondary"
+                      type="button"
+                      (click)="rechazar(solicitud)"
+                      [disabled]="trabajando() === solicitud.id"
+                    >
+                      Rechazar
+                    </button>
+                  }
+                  @if (solicitud.puedoRetirar) {
+                    <button
+                      class="btn btn-secondary"
+                      type="button"
+                      (click)="retirar(solicitud)"
+                      [disabled]="trabajando() === solicitud.id"
+                    >
+                      Retirar
+                    </button>
+                  }
+                </div>
+              </div>
+            </li>
+          }
+        </ul>
+      }
+    </section>
+  </main>
+</app-layout>

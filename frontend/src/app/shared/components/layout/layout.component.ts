@@ -455,6 +455,14 @@ export class LayoutComponent implements OnInit {
           icono: 'comunidad',
           ruta: '/buscar-par',
         },
+        {
+          // Solicitudes directas (fase 5): pedir colaboración a una institución
+          // o a un docente concreto.
+          id: 'solicitudes',
+          etiqueta: 'Solicitudes',
+          icono: 'solicitudes',
+          ruta: '/solicitudes',
+        },
         { id: 'perfil', etiqueta: 'Mi perfil', icono: 'perfil', accion: 'perfil' },
         { id: 'ayuda', etiqueta: 'Ayuda', icono: 'ayuda', accion: 'ayuda' },
       ];
@@ -537,6 +545,13 @@ export class LayoutComponent implements OnInit {
         etiqueta: 'Buscar par',
         icono: 'comunidad',
         ruta: '/buscar-par',
+      },
+      {
+        // Solicitudes directas de colaboración (fase 5).
+        id: 'solicitudes',
+        etiqueta: 'Solicitudes',
+        icono: 'solicitudes',
+        ruta: '/solicitudes',
       },
       { id: 'comunidad', etiqueta: 'Comunidad', icono: 'comunidad', ancla: 'comunidad' },
     ];

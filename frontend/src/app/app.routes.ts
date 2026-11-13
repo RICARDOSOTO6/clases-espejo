@@ -129,10 +129,18 @@ export const routes: Routes = [
       import('./features/docente-solitario/unirse/unirse.component').then((m) => m.UnirseComponent),
   },
   {
+    // Fase 5: hay un solo panel de docente. La ruta antigua se conserva como
+    // redirección para los enlaces guardados y los correos ya enviados.
     path: 'panel/docente-solitario',
+    redirectTo: 'panel',
+    pathMatch: 'full',
+  },
+  {
+    // Bandeja de solicitudes directas de colaboración (fase 5).
+    path: 'solicitudes',
     loadComponent: () =>
-      import('./features/docente-solitario/panel/panel-solitario.component').then(
-        (m) => m.PanelSolitarioComponent,
+      import('./features/solicitudes/solicitudes.component').then(
+        (m) => m.SolicitudesColaboracionComponent,
       ),
     canActivate: [authGuard],
   },
