@@ -78,3 +78,36 @@ confirmación); solicitud a un docente que la acepta él; rechazar y retirar sin
 crear clase; el bloqueo de duplicados; el tope de tres; la solicitud vencida que
 no se puede aceptar; y que nadie resuelve la solicitud de otro. Ninguna respuesta
 lleva correos ni teléfonos.
+
+## Correcciones tras la verificación del 13 de noviembre
+
+La primera verificación encontró dos fallos de integración del panel:
+
+- **El panel unificado todavía mostraba “Nueva solicitud”**, el formulario
+  institucional que exige una asignación de origen. Un docente sin institución no
+  tiene esa asignación, así que el botón no servía. Ahora, para un docente
+  independiente, el panel muestra **Nueva clase** y **Solicitar colaboración**;
+  el formulario institucional queda solo para quien tiene institución.
+- **El menú del docente tenía dos entradas con el mismo `id: solicitudes`**.
+  Angular avisaba `NG0955` por claves duplicadas. La entrada directa ahora usa
+  `solicitudes-colaboracion` y la ruta `/solicitudes` la marca como activa.
+
+También se corrigió el fixture de la prueba del tablero, que no tenía los campos
+de cupo de la fase 4.
+
+Verificación después de las correcciones:
+
+| Qué | Resultado |
+|---|---|
+| Frontend: `tsc`, `ngc`, lint y build | limpios |
+| Frontend: pruebas | **56 pruebas**, 14 archivos |
+| Backend: fase 5 | **8 de 8** e2e |
+| API de bandeja con un docente sin institución | responde con sus contadores |
+| Servidor local | `:3000` |
+
+Queda una limitación de experiencia, no de permisos: para solicitar
+colaboración a un docente concreto, la pantalla pide su **número de usuario**.
+Eso es poco usable; lo siguiente debería ser un buscador de docentes o un selector
+desde la institución. También sigue pendiente decidir si una solicitud debe
+permitir elegir cupo de 3 o 4 desde el principio; hoy crea una clase de dos y el
+cupo se amplía después.

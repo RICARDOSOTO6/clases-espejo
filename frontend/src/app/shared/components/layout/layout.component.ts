@@ -279,6 +279,8 @@ export class LayoutComponent implements OnInit {
     if (ultimo === 'personalizacion' || ultimo === 'certificado') return ultimo;
     // «Nueva clase» de la ruta del docente sin institución (`/clases/nueva`).
     if (ultimo === 'nueva') return 'nueva';
+    // Bandeja de solicitudes directas (fase 5).
+    if (ultimo === 'solicitudes') return 'solicitudes-colaboracion';
     return arbol.fragment || 'inicio';
   }
 
@@ -548,7 +550,7 @@ export class LayoutComponent implements OnInit {
       },
       {
         // Solicitudes directas de colaboración (fase 5).
-        id: 'solicitudes',
+        id: 'solicitudes-colaboracion',
         etiqueta: 'Solicitudes',
         icono: 'solicitudes',
         ruta: '/solicitudes',

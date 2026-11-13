@@ -21,6 +21,10 @@ import { Publicacion, FiltrosTablero } from '../../../core/models/convocatoria.m
 
 const PUBLICACION: Publicacion = {
   id: 12,
+  docentesMaximo: 2,
+  docentesActuales: 2,
+  lugaresDisponibles: 0,
+  textoCupo: 'Clase completa',
   titulo: 'Clase espejo de Historia del arte',
   materia: 'Historia del arte',
   nivelEducativo: 'Secundaria',
@@ -133,7 +137,11 @@ describe('Tablero de «Buscar par»', () => {
   it('los filtros llegan a la API con el país por nombre', async () => {
     const fixture = await montar('ok');
     const componente = fixture.componentInstance;
-    componente.filtros.patchValue({ paisCodigo: 'MX', nivelEducativo: 'Secundaria', texto: 'arte' });
+    componente.filtros.patchValue({
+      paisCodigo: 'MX',
+      nivelEducativo: 'Secundaria',
+      texto: 'arte',
+    });
     componente.cargar();
     const ultimo = filtrosPedidos[filtrosPedidos.length - 1];
     expect(ultimo.pais).toBe('México');
