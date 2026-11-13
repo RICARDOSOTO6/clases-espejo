@@ -183,7 +183,7 @@ No es un chat libre. Tiene:
 ### Destinos
 
 1. **Institución**: la solicitud entra en la bandeja de la institución.
-2. **Docente con institución**: se envía a esa persona; su institución puede quedar informada.
+2. **Docente con institución**: se envía a esa persona y su institución recibe una notificación obligatoria en la bandeja.
 3. **Docente sin institución**: se envía directamente y la recibe en su bandeja.
 
 ### Flujo a una institución
@@ -205,8 +205,11 @@ No se crea una clase solo porque la institución la acepte: falta la confirmaci�
 1. El solicitante abre el perfil del docente.
 2. Pulsa **Solicitar colaboración**.
 3. El docente recibe la solicitud.
-4. Acepta o rechaza.
-5. Si acepta, se crea la clase con el cupo correspondiente.
+4. La institución del docente recibe una notificación en su bandeja, sin bloquear la solicitud.
+5. El docente acepta o rechaza.
+6. Si acepta, se crea la clase con el cupo correspondiente.
+
+El docente institucional puede aceptar directamente sin una aprobación previa de su institución. La institución queda informada y conserva el historial.
 
 ### Flujo entre docentes independientes
 
@@ -276,8 +279,11 @@ No muestra correo ni teléfono.
 
 - Un docente puede tener como máximo **3 solicitudes pendientes** enviadas.
 - Una institución puede acumular solicitudes, pero cada una vence en **30 días**.
+- Una solicitud directa a un docente institucional se acepta o rechaza por el docente; la institución recibe una notificación obligatoria.
+- La notificación a la institución no es una aprobación: no bloquea la respuesta del docente.
 - No se puede enviar dos solicitudes iguales a la misma persona o institución en 24 horas.
 - Una institución no puede aceptar una solicitud si no tiene un docente disponible.
+- Cuando la solicitud va dirigida a una institución, la institución **siempre** asigna a un docente y ese docente debe confirmar.
 - Un docente no puede estar asignado a dos solicitudes de la misma clase.
 - La solicitud aceptada crea una clase con cupo de la fase 4.
 - El cupo se valida al aceptar; si se llenó mientras tanto, la solicitud queda rechazada con motivo.
@@ -321,6 +327,8 @@ model SolicitudColaboracion {
   estado               String    @default("BORRADOR")
   asignadaAUsuarioId   Int?
   motivoRechazo        String    @default("")
+  /// Cuándo se avisó a la institución de una solicitud directa a su docente.
+  institucionNotificadaEn DateTime?
   creadoEn             DateTime  @default(now())
   enviadaEn            DateTime?
   resueltaEn           DateTime?
@@ -413,12 +421,14 @@ La solicitud no crea una clase por su cuenta.
 ## 14. Notificaciones
 
 - Al recibir una solicitud: aviso al destino.
+- Al enviar una solicitud directa a un docente institucional: aviso obligatorio a su institución.
 - Al asignar una solicitud: aviso al docente.
 - Al aceptar: aviso al solicitante.
 - Al rechazar: aviso con motivo.
 - Al vencer: aviso al solicitante y cierre de la bandeja.
 - No se manda el correo del destinatario.
-- El correo real es opcional al principio; la bandeja interna es obligatoria.
+- En esta fase **solo se exige la bandeja interna**. No se envía correo.
+- La integración de correo real puede venir después, sin cambiar el flujo.
 
 ## 15. Seguridad y privacidad
 
@@ -447,15 +457,18 @@ La solicitud no crea una clase por su cuenta.
 9. El docente asignado confirma.
 10. Se crea la clase con el cupo de la fase 4.
 11. Un docente independiente puede solicitar a otro docente.
-12. Un docente institucional puede solicitar a un docente independiente.
-13. Rechazar o retirar no crea clase.
-14. Una solicitud vencida no se puede aceptar.
-15. No se exponen correos ni teléfonos.
-16. Las clases y certificados de las fases 1 a 4 siguen funcionando.
-17. “Buscar par” sigue funcionando.
-18. Los anuncios de la fase 3 siguen funcionando.
-19. La institución no es requisito para ninguna herramienta de planificación.
-20. Las acciones de agente o administración solo aparecen a quien corresponde.
+12. Un docente institucional puede recibir una solicitud directa y aceptarla sin aprobación previa.
+13. La institución del docente recibe el aviso en su bandeja, sin bloquear la respuesta.
+14. Un docente institucional puede solicitar a un docente independiente.
+15. Rechazar o retirar no crea clase.
+16. Una solicitud vencida no se puede aceptar.
+17. No se exponen correos ni teléfonos.
+18. Las clases y certificados de las fases 1 a 4 siguen funcionando.
+19. “Buscar par” sigue funcionando.
+20. Los anuncios de la fase 3 siguen funcionando.
+21. La institución no es requisito para ninguna herramienta de planificación.
+22. Las acciones de agente o administración solo aparecen a quien corresponde.
+23. La bandeja interna funciona sin depender de correo.
 
 ## 17. Migración y compatibilidad
 
@@ -477,7 +490,7 @@ La solicitud no crea una clase por su cuenta.
 | 2 | Bandeja, modelo y API de solicitudes |
 | 3 | Solicitud a institución y a docente |
 | 4 | `/proyectos/:id` con acceso para docentes independientes |
-| 5 | Permisos, límites, notificaciones y pruebas |
+| 5 | Permisos, límites, notificaciones internas y pruebas |
 | 6 | Regresión, móvil, datos de prueba y cierre |
 
 ## 19. Riesgos
@@ -491,23 +504,25 @@ La solicitud no crea una clase por su cuenta.
 - **Correo**: no convertirlo en requisito para operar.
 - **Regresión**: las fases 1 a 4 deben seguir funcionando.
 
-## 20. Decisiones que deben cerrarse antes de empezar
+## 20. Decisiones cerradas
 
-- ¿La solicitud a institución la confirma siempre un docente asignado?
-- ¿Puede un docente institucional recibir solicitudes directas sin pasar por su institución?
-- ¿Cuántas solicitudes pendientes puede tener una institución?
-- ¿La solicitud vence a los 30 días?
-- ¿Se puede reabrir una solicitud rechazada?
-- ¿Se notifica por correo desde el primer día o solo dentro de la plataforma?
+Estas decisiones quedaron confirmadas para empezar la fase 5:
 
-Mi recomendación:
+- La institución **siempre asigna a un docente** cuando la solicitud va dirigida a la institución.
+- El docente asignado **debe confirmar**; la institución no crea la clase por sí sola.
+- Un docente institucional **puede recibir solicitudes directas** sin aprobación previa.
+- La institución del docente **debe ser notificada** de la solicitud directa, pero la notificación no bloquea la respuesta.
+- El límite es de **3 solicitudes pendientes** por docente.
+- La vigencia es de **30 días**.
+- **No se reabre** una solicitud rechazada: se crea una nueva.
+- En esta fase las notificaciones son **solo dentro de la plataforma**. El correo queda para después.
 
-- sí a la confirmación del docente asignado;
-- sí a la solicitud directa al docente, con aviso a su institución si corresponde;
-- límite de 3 pendientes por docente;
-- vencimiento a 30 días;
-- no reabrir: se crea una nueva;
-- notificación interna obligatoria; correo opcional.
+Siguen abiertas, para una revisión posterior:
+
+- cuántas solicitudes puede acumular una institución;
+- si una institución puede desactivar las solicitudes directas a sus docentes.
+
+El correo no queda en esta fase: la bandeja interna es suficiente por ahora.
 
 ## 21. Regla final
 
