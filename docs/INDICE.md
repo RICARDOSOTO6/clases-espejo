@@ -54,6 +54,7 @@
 | Ver cómo quedó hecha la fase 5 (panel único, solicitudes, verificación) | [`producto/fase-5-implementacion.md`](producto/fase-5-implementacion.md) | 2026-11-13 |
 | Revisar la experiencia real del docente sin institución | [`producto/informe-ux-docente-solitario.md`](producto/informe-ux-docente-solitario.md) | 2026-11-13 |
 | Ver las capturas de la revisión de experiencia de la fase 5 | [`producto/capturas-fase-5/`](producto/capturas-fase-5/) | 2026-11-13 |
+| Consultar el plan de la Comunidad como red y las solicitudes dirigidas (fase 6) | [`producto/fase-6-comunidad-red-y-solicitudes-dirigidas.md`](producto/fase-6-comunidad-red-y-solicitudes-dirigidas.md) | 2026-11-13 |
 | Ver el acta de cierre: qué está comprobado, qué no y qué falta firmar | [`producto/acta-de-cierre-fases-1-3.md`](producto/acta-de-cierre-fases-1-3.md) | 2026-11-12 |
 | Ver las capturas de la fase 3 (banda, tablero y panel, escritorio y móvil) | [`producto/capturas-fase-3/`](producto/capturas-fase-3/) | 2026-11-12 |
 | Planear clases con más de dos docentes (fase 4) | [`producto/fase-4-mas-de-dos-docentes.md`](producto/fase-4-mas-de-dos-docentes.md) | 2026-11-12 |
