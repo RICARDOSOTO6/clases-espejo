@@ -15,6 +15,7 @@ import * as bcrypt from 'bcrypt';
 import { PrismaService } from '../prisma/prisma.service';
 import { MailService } from '../mail/mail.service';
 import { resolverUrlPublica } from '../common/url-publica';
+import { esPertenenciaIndependiente } from '../common/comunidad';
 import { Rol, rolesDeVinculos } from '../common/capacidades';
 import {
   ESTADO_CACE_APROBADA,
@@ -55,7 +56,7 @@ type UsuarioSeguro = {
   docente?: {
     instituciones?: {
       activo: boolean;
-      institucion?: { esTemporal: boolean } | null;
+      institucion?: { esTemporal: boolean; tipo?: string | null } | null;
     }[];
   } | null;
 };
@@ -390,7 +391,7 @@ export class AuthService {
           include: {
             instituciones: {
               include: {
-                institucion: { select: { esTemporal: true } },
+                institucion: { select: { esTemporal: true, tipo: true } },
               },
             },
           },
@@ -552,7 +553,7 @@ export class AuthService {
           include: {
             instituciones: {
               include: {
-                institucion: { select: { esTemporal: true } },
+                institucion: { select: { esTemporal: true, tipo: true } },
               },
             },
           },
@@ -1091,7 +1092,7 @@ export class AuthService {
       tieneDocente: roles.includes('DOCENTE'),
       docenteIndependiente: Boolean(
         usuario.docente?.instituciones?.some(
-          (fila) => fila.activo && fila.institucion?.esTemporal === true,
+          (fila) => fila.activo && esPertenenciaIndependiente(fila.institucion),
         ),
       ),
     };

@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { nombreCompleto } from '../common/nombre-completo';
+import { esPertenenciaIndependiente } from '../common/comunidad';
 
 /**
  * Genera el archivo `.ics` (iCalendar, RFC 5545) de una clase espejo y sus
@@ -306,7 +307,7 @@ export class CalendarioIcsService {
    * docente independiente (su nombre interno lleva el nombre de la persona).
    */
   private nombreDeInstitucion(institucion: InstitucionCalendario): string {
-    return institucion.esTemporal
+    return esPertenenciaIndependiente(institucion)
       ? 'Docente independiente'
       : institucion.nombre;
   }

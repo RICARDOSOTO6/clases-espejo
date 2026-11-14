@@ -17,6 +17,7 @@ import { SolicitudesModule } from './solicitudes/solicitudes.module';
 import { ProyectosModule } from './proyectos/proyectos.module';
 import { RecordatoriosModule } from './recordatorios/recordatorios.module';
 import { CaceModule } from './cace/cace.module';
+import { ComunidadModule } from './comunidad/comunidad.module';
 import { CertificadosModule } from './certificados/certificados.module';
 import { EnviosModule } from './envios/envios.module';
 import { MetricasModule } from './metricas/metricas.module';
@@ -33,6 +34,7 @@ import { SolicitudesColaboracionModule } from './solicitudes-colaboracion/solici
     MailModule,
     EnviosModule,
     CaceModule,
+    ComunidadModule,
     CertificadosModule,
     AuthModule,
     AgentesModule,

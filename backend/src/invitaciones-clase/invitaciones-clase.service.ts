@@ -28,6 +28,7 @@ import {
   sesionesGuardadas,
 } from '../common/docente-solitario';
 import { faltantes, textoDeCupo, totalDeInvitados } from '../common/cupo';
+import { esPertenenciaIndependiente } from '../common/comunidad';
 
 /**
  * Invitaciones privadas de una clase espejo de la ruta del docente sin
@@ -71,7 +72,9 @@ export class InvitacionesClaseService {
               where: { activo: true },
               select: {
                 institucionId: true,
-                institucion: { select: { nombre: true, esTemporal: true } },
+                institucion: {
+                  select: { nombre: true, esTemporal: true, tipo: true },
+                },
               },
             },
           },
@@ -80,7 +83,7 @@ export class InvitacionesClaseService {
     });
 
     const vinculo = creador?.docente?.instituciones[0];
-    const esIndependiente = vinculo?.institucion.esTemporal === true;
+    const esIndependiente = esPertenenciaIndependiente(vinculo?.institucion);
 
     return {
       titulo: fila.titulo,

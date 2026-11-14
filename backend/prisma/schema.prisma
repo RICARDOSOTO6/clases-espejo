@@ -26,6 +26,12 @@ model Institucion {
   /// se muestra en ningún catálogo, nadie puede elegirla como destino y en los
   /// certificados se sustituye por el sello de la CACE.
   esTemporal             Boolean                       @default(false) @map("es_temporal")
+  /// INSTITUCION o COMUNIDAD. La **Comunidad de Apoyo a Clases Espejo** es la red
+  /// de docentes independientes: no tiene agente, no tiene bandera, no se ofrece
+  /// como destino institucional y no cuenta como institución en reportes ni en
+  /// certificados. Las instituciones temporales (`esTemporal`) son el registro
+  /// histórico de las altas anteriores a la fase 6 y no se borran.
+  tipo                   String                        @default("INSTITUCION")
   /// Estado ante la CACE: PENDIENTE, APROBADA, RECHAZADA o VETADA. Las
   /// instituciones que ya existian quedan APROBADAS para no dejarlas fuera.
   estadoCace             String                        @default("APROBADA") @map("estado_cace")

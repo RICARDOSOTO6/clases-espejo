@@ -19,6 +19,7 @@ import JSZip from 'jszip';
 import { PrismaService } from '../prisma/prisma.service';
 import { ESTADO_PROYECTO_FINALIZADO } from '../common/estados';
 import { ETIQUETA_DOCENTE_INDEPENDIENTE } from '../common/docente-solitario';
+import { esPertenenciaIndependiente } from '../common/comunidad';
 import { contenidoCertificadoAlumno } from '../mail/contenido-correo';
 import { CorreoEncolado, EnviosCorreoService } from '../envios/envios.service';
 import { CAMPOS_POR_DEFECTO, normalizarCampos } from './campos-certificado';
@@ -663,14 +664,14 @@ export class CertificadosService {
                 docenteInstitucion: {
                   select: {
                     institucion: {
-                      select: { nombre: true, esTemporal: true },
+                      select: { nombre: true, esTemporal: true, tipo: true },
                     },
                   },
                 },
               },
             },
             institucionDestino: {
-              select: { nombre: true, esTemporal: true },
+              select: { nombre: true, esTemporal: true, tipo: true },
             },
           },
         },
@@ -680,7 +681,9 @@ export class CertificadosService {
             estado: { in: ['APROBADA', 'CONGELADA'] },
           },
           select: {
-            institucion: { select: { nombre: true, esTemporal: true } },
+            institucion: {
+              select: { nombre: true, esTemporal: true, tipo: true },
+            },
           },
           orderBy: { id: 'asc' },
         },
@@ -693,8 +696,9 @@ export class CertificadosService {
     const nombreVisible = (institucion?: {
       nombre: string;
       esTemporal: boolean;
+      tipo?: string | null;
     }) =>
-      institucion?.esTemporal
+      esPertenenciaIndependiente(institucion)
         ? ETIQUETA_DOCENTE_INDEPENDIENTE
         : (institucion?.nombre ?? '');
     const origen = nombreVisible(
@@ -817,6 +821,7 @@ export class CertificadosService {
         codigoPais: string;
         logoUrl: string | null;
         esTemporal: boolean;
+        tipo?: string | null;
       };
     }[],
     logoCace: string | null,
@@ -843,11 +848,11 @@ export class CertificadosService {
       codigoPais: participante.institucion.codigoPais,
       logoUrl: participante.institucion.logoUrl,
       rol: participante.rol,
-      esTemporal: participante.institucion.esTemporal,
+      esIndependiente: esPertenenciaIndependiente(participante.institucion),
     }));
 
-    const reales = plenas.filter((fila) => !fila.esTemporal);
-    const independientes = plenas.filter((fila) => fila.esTemporal);
+    const reales = plenas.filter((fila) => !fila.esIndependiente);
+    const independientes = plenas.filter((fila) => fila.esIndependiente);
     if (independientes.length === 0) {
       return plenas.map(visible);
     }

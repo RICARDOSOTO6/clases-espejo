@@ -12,6 +12,7 @@ import { PrismaService } from '../prisma/prisma.service';
 import { AuthService } from '../auth/auth.service';
 import type { Prisma } from '../../generated/prisma/client';
 import { ESTADO_CACE_APROBADA } from '../common/estados';
+import { esPertenenciaIndependiente } from '../common/comunidad';
 import { VERSION_AVISO_PRIVACIDAD } from '../common/privacidad';
 import { exigirPoliticaPassword } from '../common/politica-password';
 import { resolverUrlPublica } from '../common/url-publica';
@@ -673,7 +674,7 @@ export class DocenteSolitarioService {
               select: {
                 id: true,
                 institucionId: true,
-                institucion: { select: { esTemporal: true } },
+                institucion: { select: { esTemporal: true, tipo: true } },
               },
             },
           },
@@ -695,8 +696,8 @@ export class DocenteSolitarioService {
       );
     }
 
-    const vinculo = usuario.docente.instituciones.find(
-      (fila) => fila.institucion.esTemporal,
+    const vinculo = usuario.docente.instituciones.find((fila) =>
+      esPertenenciaIndependiente(fila.institucion),
     );
     if (!vinculo) {
       throw new ForbiddenException(
@@ -751,7 +752,7 @@ export class DocenteSolitarioService {
               select: {
                 id: true,
                 institucionId: true,
-                institucion: { select: { esTemporal: true } },
+                institucion: { select: { esTemporal: true, tipo: true } },
               },
             },
           },
@@ -803,11 +804,16 @@ export class DocenteSolitarioService {
    * temporal, porque es la que usa quien publicó sin institución real.
    */
   private elegirVinculo<
-    T extends { institucionId: number; institucion: { esTemporal: boolean } },
+    T extends {
+      institucionId: number;
+      institucion: { esTemporal: boolean; tipo?: string | null };
+    },
   >(vinculos: T[], institucionId?: number | null): T | undefined {
     if (institucionId === undefined) return vinculos[0];
     if (institucionId === null) {
-      return vinculos.find((vinculo) => vinculo.institucion.esTemporal);
+      return vinculos.find((vinculo) =>
+        esPertenenciaIndependiente(vinculo.institucion),
+      );
     }
     return vinculos.find((vinculo) => vinculo.institucionId === institucionId);
   }

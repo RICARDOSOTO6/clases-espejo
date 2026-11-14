@@ -13,6 +13,7 @@ import {
   type ContextoIndependiente,
 } from '../docente-solitario/docente-solitario.service';
 import { ClaseFormalService } from '../docente-solitario/clase-formal.service';
+import { esInstitucionReal } from '../common/comunidad';
 import {
   DESTINO_DOCENTE,
   DESTINO_INSTITUCION,
@@ -532,7 +533,12 @@ export class SolicitudesColaboracionService {
             orderBy: { id: 'asc' },
             select: {
               institucion: {
-                select: { nombre: true, pais: true, esTemporal: true },
+                select: {
+                  nombre: true,
+                  pais: true,
+                  esTemporal: true,
+                  tipo: true,
+                },
               },
             },
           },
@@ -555,7 +561,12 @@ export class SolicitudesColaboracionService {
             orderBy: { id: 'asc' },
             select: {
               institucion: {
-                select: { nombre: true, pais: true, esTemporal: true },
+                select: {
+                  nombre: true,
+                  pais: true,
+                  esTemporal: true,
+                  tipo: true,
+                },
               },
             },
           },
@@ -577,7 +588,9 @@ export class SolicitudesColaboracionService {
     const soyElSolicitante = fila.solicitanteUsuarioId === usuarioId;
     const destinoDocente = fila.docenteDestino;
     const institucionesDestino = destinoDocente?.instituciones ?? [];
-    const real = institucionesDestino.find((v) => !v.institucion.esTemporal);
+    const real = institucionesDestino.find((v) =>
+      esInstitucionReal(v.institucion),
+    );
     const institucionesSolicitante =
       fila.docenteSolicitante.instituciones ?? [];
     const realSolicitante = institucionesSolicitante.find(
@@ -783,7 +796,11 @@ export class SolicitudesColaboracionService {
   /** La institución **real** del docente, si tiene una. */
   private async institucionRealDelDocente(docenteId: number) {
     const vinculo = await this.prisma.docenteInstitucion.findFirst({
-      where: { docenteId, activo: true, institucion: { esTemporal: false } },
+      where: {
+        docenteId,
+        activo: true,
+        institucion: { tipo: 'INSTITUCION', esTemporal: false },
+      },
       select: { institucionId: true },
     });
     return vinculo?.institucionId ?? null;
