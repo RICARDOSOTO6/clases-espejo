@@ -52,6 +52,7 @@
 | Ver cómo quedó hecha la fase 4 (cupo, decisiones, verificación) | [`producto/fase-4-implementacion.md`](producto/fase-4-implementacion.md) | 2026-11-12 |
 | Planear la institución opcional, el panel único y las solicitudes directas (fase 5) | [`producto/fase-5-institucion-opcional.md`](producto/fase-5-institucion-opcional.md) | 2026-11-13 |
 | Ver cómo quedó hecha la fase 5 (panel único, solicitudes, verificación) | [`producto/fase-5-implementacion.md`](producto/fase-5-implementacion.md) | 2026-11-13 |
+| Ver cómo va la fase 6 (Comunidad como red y solicitudes dirigidas) | [`producto/fase-6-implementacion.md`](producto/fase-6-implementacion.md) | 2026-11-14 |
 | Revisar la experiencia real del docente sin institución | [`producto/informe-ux-docente-solitario.md`](producto/informe-ux-docente-solitario.md) | 2026-11-13 |
 | Ver las capturas de la revisión de experiencia de la fase 5 | [`producto/capturas-fase-5/`](producto/capturas-fase-5/) | 2026-11-13 |
 | Consultar el plan de la Comunidad como red y las solicitudes dirigidas (fase 6) | [`producto/fase-6-comunidad-red-y-solicitudes-dirigidas.md`](producto/fase-6-comunidad-red-y-solicitudes-dirigidas.md) | 2026-11-13 |

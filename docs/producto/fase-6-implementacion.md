@@ -80,6 +80,27 @@ consulta de asignaciones filtraba por «vínculo activo», no movía ninguna. Ah
 la consulta mira la **materia** (de dónde viene) y no el estado del vínculo; el
 segundo pase movió las 6 asignaciones sin duplicar nada.
 
+### Exclusiones del mismo bloque
+
+La red no se comporta como institución en los dos sitios donde se ofrecería como
+tal, y eso se cerró en 6.1 porque el respaldo de datos ya la deja existiendo:
+
+- **Catálogo de instituciones destino** (`GET /instituciones`): filtra
+  `tipo = INSTITUCION`. Comprobado contra el servidor nuevo: devuelve **3**
+  instituciones reales y **ninguna** llamada «Comunidad».
+- **Listado de instituciones de la CACE**: filtra `tipo = INSTITUCION`, así que la
+  red no aparece para aprobarla ni archivarla.
+
+### Comprobaciones del bloque
+
+| Comprobación | Resultado |
+|---|---|
+| Cada docente independiente migrado tiene **un solo** vínculo activo | 7 de 7, todos `COMUNIDAD` |
+| Catálogo de destinos sin la red | 3 instituciones, 0 «Comunidad» |
+| Servidor en `:3000` con la compilación de la fase 6 | `health` 200 y catálogo correcto |
+| `tsc`, `nest build`, `lint:ci` (backend) | limpios |
+| Unitarias | **23 suites · 130 pruebas** |
+| e2e | **31 suites · 227 pruebas** |
 ### Pendiente en este bloque
 
 - El alta de un docente sin institución **todavía crea una institución temporal**:
