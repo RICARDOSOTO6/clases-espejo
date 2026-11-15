@@ -4,6 +4,7 @@ import {
   Logger,
   NotFoundException,
 } from '@nestjs/common';
+import { TIPO_INSTITUCION } from '../common/comunidad';
 import { PrismaService } from '../prisma/prisma.service';
 import { MailService } from '../mail/mail.service';
 import { resolverUrlPublica } from '../common/url-publica';
@@ -90,6 +91,9 @@ export class InstitucionesCaceService {
   /** Todas las instituciones, con las pendientes primero. */
   async listar() {
     const instituciones = await this.prisma.institucion.findMany({
+      // La Comunidad es una red de docentes, no una institución de la CACE:
+      // no se aprueba, no se archiva y no aparece en este listado.
+      where: { tipo: TIPO_INSTITUCION },
       select: {
         id: true,
         nombre: true,

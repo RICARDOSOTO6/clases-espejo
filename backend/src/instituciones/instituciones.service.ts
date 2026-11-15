@@ -10,6 +10,7 @@ import { PrismaService } from '../prisma/prisma.service';
 import { UpdateInstitucionDto } from './dto/update-institucion.dto';
 import { ESTADO_CACE_APROBADA } from '../common/estados';
 import { estadoHabilitacion } from '../common/institucion-habilitada';
+import { TIPO_INSTITUCION } from '../common/comunidad';
 
 /** Carpeta donde se guardan los logos (dentro de `uploads`). */
 export const LOGOS_DIR = join(process.cwd(), 'uploads', 'instituciones');
@@ -30,9 +31,10 @@ export class InstitucionesService {
         activa: true,
         registroCompleto: true,
         estadoCace: ESTADO_CACE_APROBADA,
-        // La institución técnica de un docente sin institución no es un destino
-        // posible: no se ofrece a nadie.
+        // Ni la institución técnica del historial ni la Comunidad son un destino
+        // posible: a la red no se le pide una clase, se le pide a un docente.
         esTemporal: false,
+        tipo: TIPO_INSTITUCION,
         id: { notIn: propias },
       },
       select: {
