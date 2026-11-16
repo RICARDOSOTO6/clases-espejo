@@ -26,8 +26,11 @@ export interface Usuario {
   roles?: Rol[];
   tieneAgente?: boolean;
   tieneDocente?: boolean;
-  /** Docente sin institución real: entra al panel solitario. */
-  docenteIndependiente?: boolean;
+  /**
+   * Docente que pertenece a la **Comunidad de Apoyo a Clases Espejo** (fase 6).
+   * Comparte el mismo panel que cualquier docente; la red no es una institución.
+   */
+  perteneceALaComunidad?: boolean;
 }
 
 export interface LoginResponse {

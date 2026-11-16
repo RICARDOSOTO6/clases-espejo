@@ -111,3 +111,7 @@ Eso es poco usable; lo siguiente debería ser un buscador de docentes o un selec
 desde la institución. También sigue pendiente decidir si una solicitud debe
 permitir elegir cupo de 3 o 4 desde el principio; hoy crea una clase de dos y el
 cupo se amplía después.
+
+## Nota de la fase 6
+
+El panel antiguo (eatures/docente-solitario/panel/) se **borró** en la fase 6.7: ya no estaba en ninguna ruta desde esta fase. La ruta /panel/docente-solitario sigue existiendo como redirección a /panel.

@@ -1,6 +1,6 @@
 <app-layout
   [userName]="nombreUsuario"
-  rol="DOCENTE"
+  [rol]="rolLayout()"
   [flagUrl]="banderaUrl"
   [flagAlt]="banderaAlt"
   homeRoute="/panel/docente"
@@ -52,7 +52,7 @@
               Ir a mi panel de agente
             </button>
           }
-          @if (usuario?.docenteIndependiente) {
+          @if (usuario?.perteneceALaComunidad) {
             <a class="btn btn-primary welcome-action" routerLink="/clases/nueva"> Nueva clase </a>
             <a class="btn btn-secondary" routerLink="/solicitudes"> Solicitar colaboración </a>
           } @else {

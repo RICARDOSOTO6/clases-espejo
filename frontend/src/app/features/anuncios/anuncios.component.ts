@@ -93,7 +93,7 @@ export class AnunciosComponent implements OnInit {
 
   /** A dónde vuelve «Inicio»: el docente sin institución tiene su propio panel. */
   readonly homeRoute = computed(() =>
-    this.auth.currentUser()?.docenteIndependiente
+    this.auth.currentUser()?.perteneceALaComunidad
       ? '/panel/docente-solitario'
       : '/panel',
   );

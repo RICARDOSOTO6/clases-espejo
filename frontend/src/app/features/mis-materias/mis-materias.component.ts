@@ -52,7 +52,7 @@ export class MisMateriasComponent {
   });
 
   readonly rolLayout = computed(() =>
-    this.auth.currentUser()?.docenteIndependiente ? 'DOCENTE_SOLITARIO' : 'DOCENTE',
+    this.auth.currentUser()?.perteneceALaComunidad ? 'DOCENTE_SOLITARIO' : 'DOCENTE',
   );
 
   constructor() {

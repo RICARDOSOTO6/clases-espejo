@@ -59,7 +59,7 @@ export class FormularioConvocatoriaComponent {
   });
 
   readonly rolLayout = computed(() =>
-    this.auth.currentUser()?.docenteIndependiente ? 'DOCENTE_SOLITARIO' : 'DOCENTE',
+    this.auth.currentUser()?.perteneceALaComunidad ? 'DOCENTE_SOLITARIO' : 'DOCENTE',
   );
 
   readonly homeRoute = computed(() => inicioDe(this.rolLayout()));

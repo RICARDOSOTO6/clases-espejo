@@ -53,7 +53,7 @@ export class TableroTableroComponent {
 
   /** El menú del esqueleto es distinto para un docente sin institución. */
   readonly rolLayout = computed(() =>
-    this.auth.currentUser()?.docenteIndependiente
+    this.auth.currentUser()?.perteneceALaComunidad
       ? 'DOCENTE_SOLITARIO'
       : 'DOCENTE',
   );

@@ -354,3 +354,37 @@ incluida la red, lo que inflaba las «instituciones participantes». Ahora filtr
 | Unitarias del backend | **131** (antes 130) |
 | e2e completo | **35 suites · 265 pruebas** |
 | `tsc`, `lint:ci`, `nest build` | limpios |
+
+## 6.7 · Retiro del flujo antiguo
+
+- **El frontend ya no lee `docenteIndependiente`**: el payload de sesión trae
+  `perteneceALaComunidad`, que dice lo mismo que el modelo —el docente pertenece a
+  la red— en vez de «es independiente». El campo viejo se sigue enviando para no
+  romper a nadie, pero la interfaz usa el nuevo en sus 13 archivos.
+- Las respuestas del alta y del perfil del docente de la red también dicen
+  `perteneceALaComunidad`.
+- **Se borró el panel antiguo** (`features/docente-solitario/panel/`): ya no estaba
+  en ninguna ruta desde la fase 5; `/panel/docente-solitario` sigue redirigiendo a
+  `/panel` para los enlaces guardados y los correos ya enviados.
+- No se crean instituciones temporales (desde 6.2) y la URL privada de clase se
+  conserva para los enlaces históricos, sin promocionarla en la red.
+
+### Comprobaciones del bloque 6.7
+
+| Comprobación | Resultado |
+|---|---|
+| Navegador ([`verificar-fase6-panel-unico.mjs`](../../backend/scripts/verificar-fase6-panel-unico.mjs), `:3001`) | **10 comprobaciones, 0 fallos** |
+| — el payload trae `perteneceALaComunidad` | sí |
+| — `/panel/docente-solitario` redirige a `/panel` | sí |
+| — menú del miembro de la red | **12 entradas**, con «Mis materias», «Nueva clase» y «Solicitudes» |
+| — secciones de institución | no aparecen |
+| — pertenencia y bandera | «Comunidad de Apoyo a Clases Espejo» y **0** banderas |
+| — consola y desbordamiento a 1366×900 | limpia y 1351 ≤ 1366 |
+| Unitarias del backend | **131** |
+| e2e completo | **35 suites · 265 pruebas** |
+| Frontend: pruebas · `tsc` · `ngc` · `lint:ci` · `ng build` | 56 · limpios |
+
+**Un fallo encontrado al comprobarlo en el navegador:** el panel del docente tenía
+`rol="DOCENTE"` **fijo**, así que un miembro de la red veía el menú normal y sin
+«Mis materias». Ahora el rol se decide con `perteneceALaComunidad` y el menú de la
+red aparece en el mismo panel.

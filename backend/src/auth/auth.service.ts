@@ -15,7 +15,10 @@ import * as bcrypt from 'bcrypt';
 import { PrismaService } from '../prisma/prisma.service';
 import { MailService } from '../mail/mail.service';
 import { resolverUrlPublica } from '../common/url-publica';
-import { esPertenenciaIndependiente } from '../common/comunidad';
+import {
+  esComunidad,
+  esPertenenciaIndependiente,
+} from '../common/comunidad';
 import { Rol, rolesDeVinculos } from '../common/capacidades';
 import {
   ESTADO_CACE_APROBADA,
@@ -1093,6 +1096,13 @@ export class AuthService {
       docenteIndependiente: Boolean(
         usuario.docente?.instituciones?.some(
           (fila) => fila.activo && esPertenenciaIndependiente(fila.institucion),
+        ),
+      ),
+      // Fase 6.7: la señal que usa el frontend. Dice lo mismo que el modelo —el
+      // docente **pertenece a la Comunidad**— en vez de «es independiente».
+      perteneceALaComunidad: Boolean(
+        usuario.docente?.instituciones?.some(
+          (fila) => fila.activo && esComunidad(fila.institucion),
         ),
       ),
     };

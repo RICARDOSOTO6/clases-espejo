@@ -93,7 +93,7 @@ describe('Tablero de «Buscar par»', () => {
               apellidoMaterno: 'Ruiz',
               correo: 'sofia@prueba.mx',
               rol: 'DOCENTE',
-              docenteIndependiente: false,
+              perteneceALaComunidad: false,
             }).asReadonly(),
             logout: vi.fn(),
           },

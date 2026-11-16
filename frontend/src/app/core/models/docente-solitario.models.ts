@@ -76,7 +76,7 @@ export interface PerfilSolitario {
   gradoAcademico: string;
   especialidad: string;
   presentacion: string;
-  docenteIndependiente: boolean;
+  perteneceALaComunidad: boolean;
 }
 
 /** Alta del docente sin institución. */

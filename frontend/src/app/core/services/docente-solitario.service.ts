@@ -21,7 +21,7 @@ export interface RegistroSolitarioRespuesta {
     correo: string;
     correoVerificado: boolean;
     rol: string;
-    docenteIndependiente: boolean;
+    perteneceALaComunidad: boolean;
   };
 }
 

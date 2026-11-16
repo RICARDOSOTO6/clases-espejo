@@ -206,7 +206,7 @@ export class DocenteSolitarioService {
         correo: usuario.correo,
         correoVerificado: false,
         rol: 'DOCENTE',
-        docenteIndependiente: true,
+        perteneceALaComunidad: true,
       },
     };
   }
@@ -261,7 +261,7 @@ export class DocenteSolitarioService {
       gradoAcademico: datos.docente?.gradoAcademico ?? '',
       especialidad: datos.docente?.especialidad ?? '',
       presentacion: datos.docente?.presentacion ?? '',
-      docenteIndependiente: true,
+      perteneceALaComunidad: true,
     };
   }
 

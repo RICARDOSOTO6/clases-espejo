@@ -56,7 +56,7 @@ export class DetalleConvocatoriaComponent {
   });
 
   readonly rolLayout = computed(() =>
-    this.auth.currentUser()?.docenteIndependiente
+    this.auth.currentUser()?.perteneceALaComunidad
       ? 'DOCENTE_SOLITARIO'
       : 'DOCENTE',
   );

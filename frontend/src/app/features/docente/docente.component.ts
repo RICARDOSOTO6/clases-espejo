@@ -44,6 +44,16 @@ import { fechaLarga, fechaTexto, hoyTexto } from '../../core/utils/fecha.util';
 })
 export class DocenteComponent implements OnInit, OnDestroy {
   private readonly auth = inject(AuthService);
+
+  /**
+   * El armazón que se usa. Un miembro de la Comunidad entra con el menú de la red
+   * (sin secciones de institución); cualquier otro docente, con el de siempre.
+   */
+  readonly rolLayout = computed<'DOCENTE' | 'DOCENTE_SOLITARIO'>(() =>
+    this.auth.currentUser()?.perteneceALaComunidad
+      ? 'DOCENTE_SOLITARIO'
+      : 'DOCENTE',
+  );
   private readonly solicitudesService = inject(SolicitudesService);
   private readonly institucionesService = inject(InstitucionesService);
   private readonly proyectosService = inject(ProyectosService);
