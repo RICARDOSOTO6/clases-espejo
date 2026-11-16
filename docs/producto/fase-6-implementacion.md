@@ -480,7 +480,7 @@ quién era cada uno. Se decidió separarlas.
 
 | Qué | Resultado |
 |---|---|
-| e2e del backend | **36 suites · 270 pruebas** |
+| e2e del backend | **37 suites · 275 pruebas** |
 | Unitarias del backend | **131** |
 | Pruebas del frontend | **58** en 14 archivos (56 + 2 de accesibilidad) |
 | `tsc`, `ngc`, `lint:ci` (backend y frontend), `nest build`, `ng build` | limpios |
@@ -492,7 +492,20 @@ quién era cada uno. Se decidió separarlas.
 | Rollback | el respaldo previo a la fase 6 se restaura en una base temporal y **no** trae la columna nueva |
 | Migraciones | 52 aplicadas en la base de prueba y en la de demostración |
 
-**Lo que no se pudo comprobar:** iniciar sesión con una **cuenta antigua** de
-docente independiente, porque no tiene contraseña documentada (limitación L-2 del
-acta de cierre de las fases 1 a 3). Su datos sí se comprobaron: conservan un solo
-vínculo activo con la red y sus clases.
+### La cuenta antigua, con una prueba de verdad
+
+El criterio de salida de la guía pide que **la cuenta antigua siga funcionando**.
+Las cuentas antiguas de la demostración no tienen contraseña documentada
+(limitación L-2 del acta de cierre de las fases 1 a 3), así que se reprodujo el
+camino completo de la fase 1 en la base de prueba:
+`test/fase6-cuenta-antigua.e2e-spec.ts`, **5 de 5**.
+
+| Comprobación | Resultado |
+|---|---|
+| Dos docentes, cada uno con su **institución temporal**, se encuentran por invitación privada | clase creada |
+| La cuenta antigua entra con su contraseña | sí |
+| Su señal: `perteneceALaComunidad = false` y `docenteIndependiente = true` | sí |
+| Sigue viendo su clase | sí |
+| Su participación **no** se marca como red | 2 participantes, `esRed = false` |
+| Su lista de alumnos sigue siendo **de la institución** | `docenteInstitucionId = null` |
+| No aparece en el directorio como miembro de la red | sí |
