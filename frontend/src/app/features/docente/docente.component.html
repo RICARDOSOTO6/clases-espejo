@@ -180,6 +180,24 @@
     </section>
 
     <section id="solicitudes" class="card">
+      @if (solicitudesDirectas().length > 0) {
+        <!-- Fase 7: las solicitudes que llegan **a esta persona** se ven aquí. Un
+             docente de la red no tiene institución que las reciba, así que sin esto
+             no las encontraría en ningún sitio del panel. -->
+        <div class="solicitudes-directas">
+          <h2>Solicitudes directas para ti ({{ solicitudesDirectas().length }})</h2>
+          <ul class="lista">
+            @for (s of solicitudesDirectas(); track s.id) {
+              <li>
+                <strong>{{ s.titulo }}</strong>
+                <span class="muted"> — de {{ s.solicitante }} · {{ s.materia }}</span>
+                <a class="btn btn-secondary" routerLink="/solicitudes">Responder</a>
+              </li>
+            }
+          </ul>
+        </div>
+      }
+
       <div class="card-head">
         <h2>Mis solicitudes de clase espejo</h2>
         @if (ui.busqueda()) {
@@ -344,25 +362,43 @@
           @if (buscandoDocente()) {
             <p class="muted">Buscando…</p>
           }
-          <ul class="resultados-docente">
-            @for (d of docentesDeLaRed(); track d.usuarioId) {
-              <li>
-                <button
-                  type="button"
-                  class="btn btn-secondary"
-                  [class.elegido]="solicitudForm.controls.docenteDestinoUsuarioId.value === d.usuarioId"
-                  (click)="elegirDocenteDeLaRed(d)"
-                >
-                  {{ d.nombre }}
-                  @if (d.materias.length) {
-                    <span class="muted">— {{ d.materias.join(', ') }}</span>
-                  }
-                </button>
-              </li>
-            } @empty {
-              <li class="muted">Nadie coincide con esa búsqueda.</li>
-            }
-          </ul>
+          <!-- Lista **colapsable**: cada docente se abre para ver sus datos y
+               elegirlo. Con muchos docentes, una lista de botones abierta no se
+               puede recorrer. -->
+          <details class="lista-docentes">
+            <summary>
+              Ver a los {{ docentesDeLaRed().length }} docente(s) que coinciden
+            </summary>
+            <ul class="resultados-docente">
+              @for (d of docentesDeLaRed(); track d.usuarioId) {
+                <li>
+                  <details class="docente-opcion">
+                    <summary>
+                      {{ d.nombre }}
+                      @if (d.materias.length) {
+                        <span class="muted">— {{ d.materias.join(', ') }}</span>
+                      }
+                    </summary>
+                    <p class="muted">
+                      {{ d.materias.length ? 'Materias: ' + d.materias.join(', ') : 'Sin materias cargadas' }}
+                    </p>
+                    <button
+                      type="button"
+                      class="btn btn-secondary"
+                      [class.elegido]="solicitudForm.controls.docenteDestinoUsuarioId.value === d.usuarioId"
+                      (click)="elegirDocenteDeLaRed(d)"
+                    >
+                      {{ solicitudForm.controls.docenteDestinoUsuarioId.value === d.usuarioId
+                        ? 'Elegido'
+                        : 'Elegir a ' + d.nombre }}
+                    </button>
+                  </details>
+                </li>
+              } @empty {
+                <li class="muted">Nadie coincide con esa búsqueda.</li>
+              }
+            </ul>
+          </details>
         </div>
       }
 

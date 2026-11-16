@@ -576,3 +576,35 @@ con un miembro de la red en el servidor de pruebas (`:3001`): **16 comprobacione
 `computed`, y el valor de un formulario no es una señal: se quedaba con la primera
 respuesta y **el buscador de docentes no aparecía** al cambiar el destino. Ahora es
 un método, y el flujo funciona en pantalla.
+
+### Dos fallos de la simulación de clases (16 de noviembre)
+
+Al simular clases aparecieron dos huecos reales:
+
+**1. La propuesta de la red a una institución no llegaba nunca.** La solicitud se
+creaba en `PENDIENTE`, y el destino no la ve hasta que el **origen** la aprueba…
+pero el origen es la red, que **no tiene agente**: nadie podía aprobarla, así que
+ni aparecía en «Solicitudes de clase espejo» del agente ni podía convertirse en
+clase. Ahora, cuando quien propone es un miembro de la red, la solicitud nace
+**`APROBADA_POR_ORIGEN`**: el origen es la propia persona que la manda y su agente
+no existe. La institución destino la recibe y su agente asigna al docente, como
+siempre.
+
+**2. El docente de la red no veía las solicitudes que le llegaban.** Su bandeja
+(`/solicitudes`) sí las tenía, pero el panel —donde el docente mira— solo listaba
+las **propuestas que él hizo**. Ahora el panel trae arriba «Solicitudes directas
+para ti (N)», con el título, quién la manda y un botón para responder.
+
+**3. El buscador de docentes pasa a ser una lista colapsable.** Con muchos
+docentes, una lista de botones abierta no se puede recorrer: ahora hay un
+desplegable con el número de coincidencias y cada docente se abre para ver sus
+materias y elegirlo.
+
+| Comprobación | Resultado |
+|---|---|
+| `backend/test/fase7-bandejas-diagnostico.e2e-spec.ts` | **2 de 2** |
+| — el agente de destino ve la propuesta de la red | sí, en `APROBADA_POR_ORIGEN` |
+| Navegador (`verificar-fase7-bandejas.mjs`) | **12 comprobaciones, 0 fallos** |
+| — el docente ve el bloque «Solicitudes directas para ti» con su solicitud y el botón | sí |
+| — el buscador es un desplegable cerrado, con una opción por docente y sin botones sueltos | sí |
+| Texto duplicado en la documentación | corregido: el bloque se había insertado una vez por cada aparición de la tabla |

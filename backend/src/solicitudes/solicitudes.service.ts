@@ -123,9 +123,20 @@ export class SolicitudesService {
     // dos puntas para que el mensaje diga cuál es la que bloquea.
     const origen = await this.prisma.institucion.findUnique({
       where: { id: asignacion.docenteInstitucion.institucionId },
-      select: { nombre: true, estadoCace: true, motivoCace: true },
+      select: {
+        ...PERTENENCIA_SELECT,
+        estadoCace: true,
+        motivoCace: true,
+      },
     });
     this.exigirInstitucionAprobada(origen, 'origen');
+
+    // Fase 7: cuando quien propone es un miembro de la **red** no hay agente de
+    // origen que apruebe —la red no tiene agente—. Si la solicitud se quedara en
+    // `PENDIENTE`, la institución destino no la vería nunca y nadie podría
+    // resolverla. Nace ya aprobada por el origen, que es el propio docente que la
+    // manda: el destino la recibe y su agente asigna al docente.
+    const origenEsLaRed = esComunidad(origen);
 
     if (dto.materiaDestinoId != null) {
       const materiaDestino = await this.prisma.materia.findFirst({
@@ -149,7 +160,9 @@ export class SolicitudesService {
         titulo: dto.titulo,
         objetivo: dto.objetivo,
         fechaPropuesta: new Date(dto.fechaPropuesta),
-        estado: ESTADO_SOLICITUD_PENDIENTE,
+        estado: origenEsLaRed
+          ? ESTADO_SOLICITUD_APROBADA_POR_ORIGEN
+          : ESTADO_SOLICITUD_PENDIENTE,
       },
       include: this.includeCompleto(),
     });

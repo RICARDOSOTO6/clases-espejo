@@ -4,6 +4,7 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { HttpErrorResponse } from '@angular/common/http';
 import { AuthService } from '../../core/services/auth.service';
 import { SolicitudesService } from '../../core/services/solicitudes.service';
+import { SolicitudesColaboracionService } from '../../core/services/solicitudes-colaboracion.service';
 import {
   DirectorioService,
   DocenteDelDirectorio,
@@ -81,6 +82,7 @@ export class DocenteComponent implements OnInit, OnDestroy {
   );
   private readonly solicitudesService = inject(SolicitudesService);
   private readonly directorio = inject(DirectorioService);
+  private readonly colaboracion = inject(SolicitudesColaboracionService);
   private readonly institucionesService = inject(InstitucionesService);
   private readonly proyectosService = inject(ProyectosService);
   private readonly recordatoriosService = inject(RecordatoriosService);
@@ -247,6 +249,20 @@ export class DocenteComponent implements OnInit, OnDestroy {
     this.institucionesService.listar({ conRed: true }).subscribe({
       next: (r) => this.instituciones.set(r),
       error: () => this.instituciones.set([]),
+    });
+    // Fase 7: además de las que propongo, las que me llegan a mí.
+    this.colaboracion.bandeja().subscribe({
+      next: (r) => {
+        this.solicitudesDirectas.set(
+          (r.recibidas ?? []).map((s) => ({
+            id: s.id,
+            titulo: s.titulo,
+            materia: s.materia,
+            solicitante: s.solicitante?.nombre ?? 'Un docente',
+          })),
+        );
+      },
+      error: () => this.solicitudesDirectas.set([]),
     });
     this.solicitudesService.listarMias().subscribe({
       next: (r) => {
@@ -456,6 +472,15 @@ export class DocenteComponent implements OnInit, OnDestroy {
     const institucion = this.instituciones().find((i) => i.id === id);
     return institucion?.tipo === 'COMUNIDAD';
   }
+
+  /**
+   * Solicitudes **directas** que le llegan a esta persona (fase 7). Un docente de
+   * la red no tiene institución que las reciba: si el panel no las mostrara, no
+   * las vería en ningún sitio.
+   */
+  readonly solicitudesDirectas = signal<
+    { id: number; titulo: string; materia: string; solicitante: string }[]
+  >([]);
 
   /** Docentes de la red que coinciden con la búsqueda (para elegir el destino). */
   readonly docentesDeLaRed = signal<DocenteDelDirectorio[]>([]);
