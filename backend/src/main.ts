@@ -32,6 +32,9 @@ const PREFIJOS_API_CONOCIDOS = [
   // (`/unirse/<token>` es una página), por eso hace falta lo mismo que con
   // `/verificar`: sin esto, la llamada de la propia página recibiría el HTML.
   '/docente-solitario',
+  // Directorio de docentes (fase 6.3): GET /docentes/directorio es API pura,
+  // pero sin el prefijo la ruta caería en el respaldo del SPA y devolvería HTML.
+  '/docentes',
   '/invitaciones-clase',
   // Publicar clase y buscar par (fase 2): el tablero también es API.
   '/convocatorias',

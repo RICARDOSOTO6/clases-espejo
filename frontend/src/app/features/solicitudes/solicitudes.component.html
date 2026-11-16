@@ -43,12 +43,60 @@
           </div>
           @if (formulario.controls.destinoTipo.value === 'DOCENTE') {
             <div class="form-field">
-              <label for="s-docente">Número de usuario del docente</label>
-              <input id="s-docente" type="number" formControlName="docenteDestinoUsuarioId" />
-              <p class="field-hint">
-                Es el número que aparece en su perfil público; no se publican
-                correos ni teléfonos.
-              </p>
+              <label for="s-docente">¿A qué docente?</label>
+              @if (docenteElegido(); as elegido) {
+                <div class="docente-elegido">
+                  <strong>{{ elegido.nombre }}</strong>
+                  @if (elegido.institucion) {
+                    <span class="field-hint">{{ elegido.institucion.nombre }}</span>
+                  }
+                  <button type="button" class="btn btn-secondary" (click)="quitarDocente()">
+                    Cambiar
+                  </button>
+                </div>
+              } @else {
+                <input
+                  id="s-docente"
+                  type="search"
+                  [value]="busquedaDocente()"
+                  (input)="buscarDocente($any($event.target).value)"
+                  placeholder="Busca por nombre, materia o institución"
+                  autocomplete="off"
+                />
+                @if (buscandoDocente()) {
+                  <p class="field-hint">Buscando…</p>
+                }
+                @if (resultadosDocente().length > 0) {
+                  <ul class="resultados-docente">
+                    @for (docente of resultadosDocente(); track docente.usuarioId) {
+                      <li>
+                        <button type="button" (click)="elegirDocente(docente)">
+                          <span class="resultado-nombre">{{ docente.nombre }}</span>
+                          @if (docente.institucion) {
+                            <span class="field-hint">{{ docente.institucion.nombre }}</span>
+                          }
+                          @if (docente.materias.length > 0) {
+                            <span class="field-hint">{{ docente.materias.join(' · ') }}</span>
+                          }
+                          <span class="etiqueta-afinidad">
+                            {{ etiquetaDeAfinidad(docente.afinidad) }}
+                          </span>
+                        </button>
+                      </li>
+                    }
+                  </ul>
+                } @else if (busquedaDocente().trim().length >= 2 && !buscandoDocente()) {
+                  <p class="field-hint">
+                    No hay docentes con esa búsqueda. Prueba por el área o por el
+                    nombre de la institución; la afinidad es solo una sugerencia.
+                  </p>
+                } @else {
+                  <p class="field-hint">
+                    Se muestran docentes activos con su correo confirmado. Nunca se
+                    publican correos ni teléfonos.
+                  </p>
+                }
+              }
             </div>
           } @else {
             <div class="form-field">

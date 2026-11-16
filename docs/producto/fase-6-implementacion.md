@@ -165,3 +165,53 @@ La comprobación de navegador se hizo contra el servidor de pruebas (`:3001`, ba
 `_test`) con una cuenta recién registrada, para no dejar cuentas de prueba en la
 base de demostración.
 
+## 6.3 · Directorio de docentes y selección de destinatario
+
+El formulario de solicitudes pedía el **número de usuario** del docente destino,
+que nadie conoce. Ahora se busca y se elige de una lista.
+
+### API
+
+`GET /docentes/directorio?texto=&materia=&institucionId=&pagina=` (con sesión).
+Devuelve `{ items, total, pagina, tamanoPagina }` y cada item tiene **solo**:
+`usuarioId`, `nombre`, `tipoPertenencia`, `institucion {id, nombre, tipo}`,
+`materias` y `afinidad`. Nunca correo, documento, teléfono ni dirección.
+
+Qué deja fuera: docentes con la cuenta inactiva, con el correo sin confirmar, sin
+vínculo activo y al propio solicitante. Se busca por nombre, apellido, nombre de
+la institución o nombre de la materia. La página es de **10** y no pasa de la 10.
+
+La **afinidad** se calcula comparando la clave normalizada de las materias
+(`claveDeMateria`): `ALTA` si comparten alguna, `BAJA` si tienen materias pero
+ninguna en común y `SIN_DATO` si a alguno le faltan. **Nunca filtra**: el docente
+aparece igual y se puede elegir.
+
+### Formulario
+
+- Se fue el campo `number` «Número de usuario del docente».
+- En su lugar hay un buscador con resultados: nombre, pertenencia, materias y la
+  etiqueta de afinidad. Al elegir, el docente queda seleccionado con un botón
+  «Cambiar»; el `id` interno viaja en el formulario, no se teclea.
+- Si la búsqueda no encuentra a nadie, el texto lo dice y sugiere buscar por área
+  o por institución.
+
+**Un fallo encontrado al probarlo en el navegador:** la API respondía con el
+`index.html` del SPA porque `main.ts` no tenía `/docentes` en
+`PREFIJOS_API_CONOCIDOS` — el mismo tropiezo que ya había pasado con `/anuncios`.
+Corregido: la ruta ya devuelve JSON.
+
+### Comprobaciones del bloque 6.3
+
+| Comprobación | Resultado |
+|---|---|
+| Suite nueva `test/directorio.e2e-spec.ts` | **11 de 11** |
+| — busca por nombre, materia e institución | sí |
+| — el solicitante no se ve a sí mismo | sí |
+| — inactivo o sin correo confirmado no aparece | sí |
+| — ningún dato de contacto (se validan las claves exactas de cada fila) | sí |
+| — afinidad como etiqueta, sin excluir | sí |
+| — página inválida | **400** |
+| Navegador (`verificar-fase6-directorio.mjs`, demostración) | **9 comprobaciones, 0 fallos**: 0 campos numéricos, buscador `search`, **9 resultados** con etiqueta de afinidad, **0 correos**, se elige y la lista se cierra, consola limpia, sin desbordamiento a 390×844 |
+| e2e completo | **32 suites · 238 pruebas** |
+| Unitarias del backend · pruebas del frontend | 130 · 56 |
+| `tsc`, `ngc`, `lint:ci`, `nest build`, `ng build` | limpios |

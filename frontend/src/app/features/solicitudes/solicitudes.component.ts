@@ -9,6 +9,11 @@ import {
   SolicitudesColaboracionService,
 } from '../../core/services/solicitudes-colaboracion.service';
 import { InstitucionesService } from '../../core/services/instituciones.service';
+import {
+  DirectorioService,
+  DocenteDelDirectorio,
+  etiquetaDeAfinidad,
+} from '../../core/services/directorio.service';
 import { LayoutComponent } from '../../shared/components/layout/layout.component';
 import { PAISES } from '../../core/constants/catalogos';
 import { NIVELES_EDUCATIVOS } from '../../core/models/docente-solitario.models';
@@ -28,11 +33,58 @@ type Pestana = 'recibidas' | 'enviadas' | 'asignadas';
   selector: 'app-solicitudes-colaboracion',
   imports: [ReactiveFormsModule, RouterLink, LayoutComponent],
   templateUrl: './solicitudes.component.html',
+  // Estilos del buscador de docentes (fase 6.3). Van con el componente para no
+  // tocar la hoja compartida.
+  styles: [
+    `
+      .resultados-docente {
+        list-style: none;
+        margin: 0.4rem 0 0;
+        padding: 0;
+        border: 1px solid var(--borde, #d7dbe0);
+        border-radius: 8px;
+        max-height: 18rem;
+        overflow-y: auto;
+      }
+      .resultados-docente li + li {
+        border-top: 1px solid var(--borde, #d7dbe0);
+      }
+      .resultados-docente button {
+        display: flex;
+        flex-direction: column;
+        gap: 0.15rem;
+        width: 100%;
+        text-align: left;
+        padding: 0.55rem 0.7rem;
+        background: transparent;
+        border: 0;
+        cursor: pointer;
+      }
+      .resultados-docente button:hover,
+      .resultados-docente button:focus-visible {
+        background: var(--fondo-suave, #f2f5f8);
+      }
+      .resultado-nombre {
+        font-weight: 600;
+      }
+      .etiqueta-afinidad {
+        font-size: 0.78rem;
+        color: var(--texto-suave, #5a6672);
+      }
+      .docente-elegido {
+        display: flex;
+        align-items: center;
+        gap: 0.6rem;
+        flex-wrap: wrap;
+      }
+    `,
+  ],
 })
 export class SolicitudesColaboracionComponent {
   private readonly auth = inject(AuthService);
   private readonly service = inject(SolicitudesColaboracionService);
   private readonly instituciones = inject(InstitucionesService);
+  private readonly directorio = inject(DirectorioService);
   private readonly fb = inject(FormBuilder);
 
   readonly bandeja = signal<BandejaSolicitudes | null>(null);
@@ -48,6 +100,13 @@ export class SolicitudesColaboracionComponent {
   >([]);
 
   readonly niveles = NIVELES_EDUCATIVOS;
+
+  /** Búsqueda del docente destino (fase 6.3): ya no se escribe un número. */
+  readonly busquedaDocente = signal('');
+  readonly resultadosDocente = signal<DocenteDelDirectorio[]>([]);
+  readonly buscandoDocente = signal(false);
+  readonly docenteElegido = signal<DocenteDelDirectorio | null>(null);
+  readonly etiquetaDeAfinidad = etiquetaDeAfinidad;
   readonly paises = PAISES;
 
   readonly nombreUsuario = computed(() => {
@@ -116,6 +175,39 @@ export class SolicitudesColaboracionComponent {
     });
   }
 
+  /** Busca docentes por nombre, materia o institución (fase 6.3). */
+  buscarDocente(texto: string): void {
+    this.busquedaDocente.set(texto);
+    this.buscandoDocente.set(true);
+    this.directorio.buscar({ texto }).subscribe({
+      next: (pagina) => {
+        this.resultadosDocente.set(pagina.items);
+        this.buscandoDocente.set(false);
+      },
+      error: (err: HttpErrorResponse) => {
+        this.resultadosDocente.set([]);
+        this.buscandoDocente.set(false);
+        this.error.set(
+          extraerMensajeError(err, 'No se pudo buscar en el directorio'),
+        );
+      },
+    });
+  }
+
+  /** Elige el destinatario de la lista: nunca se escribe un id a mano. */
+  elegirDocente(docente: DocenteDelDirectorio): void {
+    this.docenteElegido.set(docente);
+    this.formulario.patchValue({ docenteDestinoUsuarioId: docente.usuarioId });
+    this.resultadosDocente.set([]);
+  }
+
+  quitarDocente(): void {
+    this.docenteElegido.set(null);
+    this.formulario.patchValue({ docenteDestinoUsuarioId: null });
+    this.busquedaDocente.set('');
+    this.resultadosDocente.set([]);
+  }
+
   lista(): SolicitudColaboracion[] {
     const bandeja = this.bandeja();
     if (!bandeja) return [];
@@ -135,8 +227,8 @@ export class SolicitudesColaboracionComponent {
       this.error.set('Elige la institución a la que le pides colaboración.');
       return;
     }
-    if (!esInstitucion && !v.docenteDestinoUsuarioId) {
-      this.error.set('Escribe el número de usuario del docente.');
+    if (!esInstitucion && !this.docenteElegido()) {
+      this.error.set('Busca y elige al docente al que le pides colaboración.');
       return;
     }
 
