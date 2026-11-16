@@ -213,17 +213,23 @@ describe('Fase 1: docente solitario', () => {
       where: { id: proyectoId },
       select: {
         docentes: { select: { rol: true } },
-        participantes: { select: { institucionId: true, estado: true } },
+        participantes: {
+          select: {
+            institucionId: true,
+            docenteInstitucionId: true,
+            esRed: true,
+            estado: true,
+          },
+        },
         sesiones: { select: { titulo: true } },
         listasAlumnos: true,
       },
     });
     expect(proyecto.docentes).toHaveLength(2);
-    // Fase 6: los dos docentes son de la **red**, así que la clase tiene un solo
-    // participante (la Comunidad) con dos docentes dentro, igual que una clase
-    // con dos docentes de la misma institución. Lo que no se pierde es el cupo:
-    // se cuentan los docentes, no los participantes.
-    expect(proyecto.participantes).toHaveLength(1);
+    // Fase 6.8: en la red el participante es la **persona**: dos docentes de la
+    // Comunidad son dos participantes, cada uno con su lista de alumnos.
+    expect(proyecto.participantes).toHaveLength(2);
+    expect(proyecto.participantes.every((p) => p.esRed)).toBe(true);
     expect(proyecto.participantes[0].estado).toBe('APROBADA');
     expect(proyecto.sesiones).toHaveLength(2);
     expect(proyecto.listasAlumnos).toHaveLength(0);
@@ -236,6 +242,8 @@ describe('Fase 1: docente solitario', () => {
         data: {
           proyectoId,
           institucionId: participante.institucionId,
+          // Fase 6.8: en la red la lista es de cada docente.
+          docenteInstitucionId: participante.docenteInstitucionId,
           subidaPorUsuarioId:
             indice === 0
               ? (loginA.body.usuario.id as number)

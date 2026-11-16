@@ -29,6 +29,11 @@ import { LoginComponent } from './features/auth/login/login.component';
 import { RegisterComponent } from './features/auth/register/register.component';
 import { VerificacionComponent } from './features/verificacion/verificacion.component';
 import { LayoutComponent } from './shared/components/layout/layout.component';
+import { MisMateriasComponent } from './features/mis-materias/mis-materias.component';
+import { DocenteMateriasService } from './core/services/docente-materias.service';
+import { SolicitudesColaboracionComponent } from './features/solicitudes/solicitudes.component';
+import { SolicitudesColaboracionService } from './core/services/solicitudes-colaboracion.service';
+import { DirectorioService } from './core/services/directorio.service';
 import { AuthService } from './core/services/auth.service';
 import { InstitucionesService } from './core/services/instituciones.service';
 import { IdentidadCaceService } from './core/services/identidad-cace.service';
@@ -74,6 +79,70 @@ function identidadSimulada() {
     lema: signal('Lema de la CACE'),
     descripcion: signal('Descripción de la comunidad'),
     cargar: () => of({}),
+  };
+}
+
+/** Materias de autoservicio: las mías y el catálogo de la red. */
+function materiasSimuladas() {
+  return {
+    mias: () =>
+      of({
+        periodoEscolar: '2026',
+        materias: [
+          { asignacionId: 1, periodoEscolar: '2026', id: 1, clave: 'FISICA', nombre: 'Física', descripcion: '' },
+        ],
+      }),
+    catalogo: () =>
+      of({
+        items: [{ id: 2, clave: 'MATEMATICAS', nombre: 'Matemáticas', descripcion: '', asignada: false }],
+        total: 1,
+        texto: '',
+      }),
+    crear: () => of({ materia: { id: 3, clave: 'X', nombre: 'X', descripcion: '' }, creada: true, mensaje: 'ok' }),
+    asignarme: () => of({ asignada: true, mensaje: 'ok' }),
+    quitarme: () => of({ asignada: false, mensaje: 'ok' }),
+  };
+}
+
+/** Bandeja de solicitudes con su buscador de docentes. */
+function solicitudesSimuladas() {
+  return {
+    bandeja: () =>
+      of({
+        enviadas: [],
+        recibidas: [],
+        asignadas: [],
+        contadores: { enviadasPendientes: 0, recibidasPendientes: 0, asignadasPorConfirmar: 0 },
+      }),
+    crear: () => of({}),
+    retirar: () => of({ mensaje: 'ok' }),
+    aceptar: () => of({ proyectoId: 1, mensaje: 'ok' }),
+    confirmar: () => of({ proyectoId: 1, mensaje: 'ok' }),
+    rechazar: () => of({ mensaje: 'ok' }),
+    directasDeLaInstitucion: () => of([]),
+    bandejaDeLaInstitucion: () => of([]),
+    asignar: () => of({ mensaje: 'ok' }),
+  };
+}
+
+function directorioSimulado() {
+  return {
+    buscar: () =>
+      of({
+        items: [
+          {
+            usuarioId: 9,
+            nombre: 'Nora Red',
+            tipoPertenencia: 'COMUNIDAD',
+            institucion: { id: 1, nombre: 'Comunidad de Apoyo a Clases Espejo', tipo: 'COMUNIDAD' },
+            materias: ['Física'],
+            afinidad: 'ALTA',
+          },
+        ],
+        total: 1,
+        pagina: 1,
+        tamanoPagina: 10,
+      }),
   };
 }
 
@@ -206,5 +275,35 @@ describe('Accesibilidad de las pantallas principales', () => {
     } finally {
       contenedor.remove();
     }
+  });
+  it('«Mis materias» no tiene violaciones graves', async () => {
+    TestBed.configureTestingModule({
+      imports: [MisMateriasComponent],
+      providers: [
+        provideRouter([]),
+        { provide: AuthService, useValue: authSimulado() },
+        { provide: IdentidadCaceService, useValue: identidadSimulada() },
+        { provide: DocenteMateriasService, useValue: materiasSimuladas() },
+      ],
+    });
+    await revisar(MisMateriasComponent);
+  });
+
+  it('la bandeja de solicitudes con el buscador no tiene violaciones graves', async () => {
+    TestBed.configureTestingModule({
+      imports: [SolicitudesColaboracionComponent],
+      providers: [
+        provideRouter([]),
+        { provide: AuthService, useValue: authSimulado() },
+        { provide: IdentidadCaceService, useValue: identidadSimulada() },
+        { provide: SolicitudesColaboracionService, useValue: solicitudesSimuladas() },
+        { provide: DirectorioService, useValue: directorioSimulado() },
+        {
+          provide: InstitucionesService,
+          useValue: { listar: () => of([]) },
+        },
+      ],
+    });
+    await revisar(SolicitudesColaboracionComponent);
   });
 });

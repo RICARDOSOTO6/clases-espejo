@@ -444,7 +444,8 @@ describe('Fase 2: publicar clase y buscar par', () => {
     // Fase 6: los dos docentes son de la red, así que la clase tiene **un**
     // participante (la Comunidad) con dos docentes dentro, igual que dos docentes
     // de la misma institución. El cupo se cuenta por docentes, no por participantes.
-    expect(proyecto.participantes).toHaveLength(1);
+    // Fase 6.8: en la red el participante es la persona, así que son dos.
+    expect(proyecto.participantes).toHaveLength(2);
     expect(proyecto.participantes.every((p) => p.estado === 'APROBADA')).toBe(
       true,
     );

@@ -15,7 +15,7 @@ import {
   type SesionBorrador,
 } from '../common/docente-solitario';
 import { problemaParaSumarDocente } from '../common/cupo';
-import { esPertenenciaIndependiente } from '../common/comunidad';
+import { esComunidad, esPertenenciaIndependiente } from '../common/comunidad';
 import {
   DocenteSolitarioService,
   type ContextoIndependiente,
@@ -126,12 +126,20 @@ export class ClaseFormalService {
 
     // Los participantes son la fuente de verdad para la lista de alumnos y para
     // los certificados: nacen aprobados, como en cualquier clase institucional.
+    // Fase 6.8: si la institución es la **red**, el participante es la persona y
+    // cada miembro tiene el suyo (y su propia lista de alumnos). En una institución
+    // real sigue siendo uno por clase, aunque entren dos docentes.
+    const [redCreador, redInvitado] = await Promise.all([
+      this.esLaRed(tx, creador.institucionId),
+      this.esLaRed(tx, invitado.institucionId),
+    ]);
     await tx.proyectoParticipante.createMany({
       data: [
         {
           proyectoId: proyecto.id,
           institucionId: creador.institucionId,
           docenteInstitucionId: creador.docenteInstitucionId,
+          esRed: redCreador,
           rol: ROL_ORIGEN,
           estado: 'APROBADA',
         },
@@ -139,6 +147,7 @@ export class ClaseFormalService {
           proyectoId: proyecto.id,
           institucionId: invitado.institucionId,
           docenteInstitucionId: invitado.docenteInstitucionId,
+          esRed: redInvitado,
           rol: ROL_DESTINO,
           estado: 'APROBADA',
         },
@@ -206,7 +215,11 @@ export class ClaseFormalService {
         },
         participantes: {
           where: { estado: 'APROBADA' },
-          select: { institucionId: true, rol: true },
+          select: {
+            institucionId: true,
+            docenteInstitucionId: true,
+            rol: true,
+          },
         },
       },
     });
@@ -258,8 +271,16 @@ export class ClaseFormalService {
       },
     });
 
-    const yaParticipa = proyecto.participantes.some(
-      (fila) => fila.institucionId === entrada.docente.institucionId,
+    // Fase 6.8: en la red el participante es la **persona**, así que cada miembro
+    // añade el suyo; en una institución real basta con que ya esté la institución.
+    const esRedDeQuienEntra = await this.esLaRed(
+      tx,
+      entrada.docente.institucionId,
+    );
+    const yaParticipa = proyecto.participantes.some((fila) =>
+      esRedDeQuienEntra
+        ? fila.docenteInstitucionId === entrada.docente.docenteInstitucionId
+        : fila.institucionId === entrada.docente.institucionId,
     );
     if (!yaParticipa) {
       await tx.proyectoParticipante.create({
@@ -267,6 +288,7 @@ export class ClaseFormalService {
           proyectoId: proyecto.id,
           institucionId: entrada.docente.institucionId,
           docenteInstitucionId: entrada.docente.docenteInstitucionId,
+          esRed: esRedDeQuienEntra,
           rol: ROL_COLABORADORA,
           estado: 'APROBADA',
         },
@@ -274,5 +296,16 @@ export class ClaseFormalService {
     }
 
     return { proyectoId: proyecto.id, docenteId: entrada.docente.docenteId };
+  }
+  /** ¿Esta institución es la Comunidad? Entonces se cuenta por persona. */
+  private async esLaRed(
+    tx: Prisma.TransactionClient,
+    institucionId: number,
+  ): Promise<boolean> {
+    const institucion = await tx.institucion.findUnique({
+      where: { id: institucionId },
+      select: { tipo: true, esTemporal: true },
+    });
+    return esComunidad(institucion);
   }
 }

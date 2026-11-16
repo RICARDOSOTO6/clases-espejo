@@ -502,6 +502,7 @@ model DocenteInstitucion {
   docente        Docente             @relation(fields: [docenteId], references: [id])
   institucion    Institucion         @relation(fields: [institucionId], references: [id])
   participaciones ProyectoParticipante[]
+  listasAlumnos   ListaAlumnos[]
 
   @@unique([docenteId, institucionId], map: "docente_institucion_unico")
   @@index([institucionId])
@@ -649,6 +650,11 @@ model ProyectoParticipante {
   proyectoId           Int                 @map("proyecto_id")
   institucionId        Int                 @map("institucion_id")
   docenteInstitucionId Int?                @map("docente_institucion_id")
+  /// `true` cuando el participante es un miembro de la **Comunidad** (fase 6).
+  /// La red se cuenta **por persona**: varios de sus docentes pueden compartir
+  /// clase y cada uno tiene su propia lista. Una institución real sigue siendo
+  /// un solo participante por clase.
+  esRed                Boolean             @default(false) @map("es_red")
   rol                  String
   estado               String              @default("PENDIENTE")
   congeladoEn          DateTime?           @map("congelado_en")
@@ -662,7 +668,9 @@ model ProyectoParticipante {
   eventos              ProyectoEvento[]
   votosCancelacion     CancelacionVoto[]
 
-  @@unique([proyectoId, institucionId], map: "proyecto_participante_institucion_unica")
+  // La unicidad es **parcial** y vive en la migración: por institución cuando
+  // el participante es una institución real, por docente cuando es la red.
+  @@index([proyectoId, institucionId])
   @@index([institucionId])
   @@index([docenteInstitucionId])
   @@index([proyectoId, rol, estado])
@@ -893,6 +901,9 @@ model ListaAlumnos {
   id                    Int                 @id @default(autoincrement())
   proyectoId            Int                 @map("proyecto_id")
   institucionId         Int                 @map("institucion_id")
+  /// Docente dueño de la lista cuando la clase es de la **red**: cada miembro
+  /// tiene la suya. En una clase institucional queda nulo.
+  docenteInstitucionId  Int?                @map("docente_institucion_id")
   subidaPorUsuarioId    Int                 @map("subida_por_usuario_id")
   /// De dónde salió la lista: EXCEL, CSV o PEGADO.
   origen                String
@@ -905,8 +916,12 @@ model ListaAlumnos {
   proyecto              ProyectoClaseEspejo @relation(fields: [proyectoId], references: [id])
   institucion           Institucion         @relation(fields: [institucionId], references: [id])
   subidaPor             Usuario             @relation(fields: [subidaPorUsuarioId], references: [id])
+  docenteInstitucion    DocenteInstitucion? @relation(fields: [docenteInstitucionId], references: [id])
 
-  @@unique([proyectoId, institucionId])
+  // Unicidad **parcial** en la migración: una lista por institución en las
+  // clases institucionales y una por docente en las clases de la red.
+  @@index([proyectoId, institucionId])
+  @@index([docenteInstitucionId])
   @@index([subidaPorUsuarioId])
   @@map("LISTA_ALUMNOS")
 }

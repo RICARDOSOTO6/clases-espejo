@@ -388,3 +388,90 @@ incluida la red, lo que inflaba las «instituciones participantes». Ahora filtr
 `rol="DOCENTE"` **fijo**, así que un miembro de la red veía el menú normal y sin
 «Mis materias». Ahora el rol se decide con `perteneceALaComunidad` y el menú de la
 red aparece en el mismo panel.
+
+## 6.8 · Verificación y puesta en marcha
+
+### Regresión
+
+| Qué | Resultado |
+|---|---|
+| Unitarias del backend | **131** en 23 suites |
+| e2e del backend (base `_test` recreada con las 51 migraciones) | **35 suites · 265 pruebas** |
+| Pruebas del frontend | **56** en 14 archivos, incluidas **2 nuevas de accesibilidad** |
+| `tsc`, `ngc`, `lint:ci`, `nest build`, `ng build` | limpios |
+| Migración aplicada en la base de prueba y en la de demostración | `Database schema is up to date!` (51 migraciones) |
+
+La regresión cubre lo de la fase 6 y lo anterior: las suites de las fases 1 a 5
+siguen en verde (docente solitario, invitaciones, convocatorias, solicitudes,
+certificados, cupo, anuncios, métricas…).
+
+### Accesibilidad de las pantallas nuevas
+
+Añadidas al `accesibilidad.spec.ts` con axe-core: **«Mis materias»** y **la
+bandeja de solicitudes con el buscador de docentes**, sin violaciones graves ni
+críticas (el contraste se mide aparte, como el resto de pantallas).
+
+### Rollback comprobado
+
+El respaldo previo a la fase 6 (`.verif/respaldos/ClasesconjuntasBD-antes-fase6.dump`)
+se restauró en una base temporal y se comprobó que:
+
+- vuelve con **18 usuarios, 11 instituciones, 12 docentes, 8 proyectos y 23
+  certificados** (el estado anterior);
+- la columna nueva **no existe** en esa copia (`INSTITUCION.tipo` = 0 columnas),
+  así que es de verdad el esquema anterior;
+- después se borró la base temporal.
+
+Procedimiento de rollback, si hiciera falta: parar el servidor, restaurar ese
+volcado sobre la base de demostración y volver a una compilación anterior. Las
+instituciones temporales y el historial siguen ahí, porque la fase 6 no borró
+ninguna fila.
+
+### Lo que queda fuera de esta verificación
+
+- **Cuentas antiguas**: los docentes independientes migrados conservan su país, su
+  vínculo con la red y sus clases (comprobado en la base: 7 de 7 con un solo
+  vínculo activo y los 8 proyectos intactos), pero **no se ha iniciado sesión con
+  ellas** porque no tienen contraseña documentada (limitación L-2 del acta de
+  cierre de las fases 1 a 3).
+- **Una lista por docente**: sigue pendiente de decisión de producto. Hoy la red es
+  un solo participante y la lista es una sola por clase (ver §6.2).
+- **Prueba con datos reales de la demostración**: las pantallas nuevas se
+  recorrieron contra el servidor de pruebas (`:3001`, base `_test`) con cuentas
+  creadas para la prueba.
+
+### Una lista de alumnos por docente en la red (decisión del 15 de noviembre)
+
+Hasta aquí la clase de la red tenía **un solo participante** y **una sola lista**
+de alumnos: los dos docentes editaban los mismos alumnos y el certificado perdía de
+quién era cada uno. Se decidió separarlas.
+
+**Modelo** (migración `20261115120000_fase6_lista_por_docente`):
+
+- `PROYECTO_PARTICIPANTE.es_red`. La unicidad deja de ser una regla fija y pasa a
+  dos **índices parciales**: por `(proyecto, institución)` cuando el participante
+  es una institución real, y por `(proyecto, docente)` cuando es la red.
+- `LISTA_ALUMNOS.docente_institucion_id`. Igual: una lista por institución en las
+  clases institucionales y **una por docente** en las de la red.
+
+**Qué cambia en el comportamiento:**
+
+- En una clase de la red hay **un participante por docente** y cada uno sube **su**
+  lista; ninguno ve ni puede editar ni borrar los alumnos del otro (la lista se
+  busca por docente, no por institución).
+- Los certificados se emiten solo con los alumnos de **la lista de quien emite**.
+- Las clases institucionales **no cambian**: siguen con una lista por institución,
+  aunque entren dos docentes de la misma.
+
+**Las clases que ya existían no se tocan**: conservan su participante y su lista.
+
+| Comprobación | Resultado |
+|---|---|
+| Suite nueva `test/fase6-lista-por-docente.e2e-spec.ts` | **5 de 5** |
+| — dos docentes de la red: dos participantes, cada uno con su docente | sí |
+| — cada uno carga su lista y ve solo la suya | sí |
+| — editar o borrar el alumno del otro | **404** (antes de corregirlo daba 200: era un fallo real) |
+| — certificados: solo los alumnos de la lista de quien emite | sí, y los dos emiten sin cruzarse |
+| — clase institucional: cero participantes marcados como red | sí |
+| e2e completo | **36 suites · 270 pruebas** |
+| Unitarias del backend · pruebas del frontend | 131 · 56 |

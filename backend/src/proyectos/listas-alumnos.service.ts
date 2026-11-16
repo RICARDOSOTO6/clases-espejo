@@ -6,6 +6,7 @@ import {
 } from '@nestjs/common';
 import ExcelJS from 'exceljs';
 import { PrismaService } from '../prisma/prisma.service';
+import { esComunidad } from '../common/comunidad';
 import { VERSION_AVISO_PRIVACIDAD } from '../common/privacidad';
 import {
   EditarAlumnoDto,
@@ -361,7 +362,10 @@ export class ListasAlumnosService {
 
   /** Guarda la lista del docente, reemplazando la que hubiera. */
   async guardar(usuarioId: number, proyectoId: number, dto: GuardarListaDto) {
-    const { institucionId } = await this.contexto(usuarioId, proyectoId);
+    const { institucionId, docenteInstitucionId } = await this.contexto(
+      usuarioId,
+      proyectoId,
+    );
 
     // Se vuelve a validar en el servidor: el navegador pudo mandar cualquier cosa.
     const filas: FilaLista[] = [];
@@ -392,23 +396,23 @@ export class ListasAlumnosService {
     }
 
     const listaId = await this.prisma.$transaction(async (tx) => {
-      const lista = await tx.listaAlumnos.upsert({
-        where: { proyectoId_institucionId: { proyectoId, institucionId } },
-        create: {
-          proyectoId,
-          institucionId,
-          subidaPorUsuarioId: usuarioId,
-          origen: dto.origen,
-          consentimientoVersion: VERSION_AVISO_PRIVACIDAD,
-          consentimientoEn: new Date(),
-        },
-        update: {
-          subidaPorUsuarioId: usuarioId,
-          origen: dto.origen,
-          consentimientoVersion: VERSION_AVISO_PRIVACIDAD,
-          consentimientoEn: new Date(),
-        },
-      });
+      // La clave de la lista: el docente en la red, la institución si es real.
+      const clave = { proyectoId, institucionId, docenteInstitucionId };
+      const existente = await tx.listaAlumnos.findFirst({ where: clave });
+      const datos = {
+        subidaPorUsuarioId: usuarioId,
+        origen: dto.origen,
+        consentimientoVersion: VERSION_AVISO_PRIVACIDAD,
+        consentimientoEn: new Date(),
+      };
+      const lista = existente
+        ? await tx.listaAlumnos.update({
+            where: { id: existente.id },
+            data: datos,
+          })
+        : await tx.listaAlumnos.create({
+            data: { ...clave, ...datos },
+          });
       await tx.alumno.deleteMany({ where: { listaId: lista.id } });
       await tx.alumno.createMany({
         data: filas.map((fila, indice) => ({
@@ -427,9 +431,12 @@ export class ListasAlumnosService {
 
   /** La lista de la institución del docente, o `null` si todavía no hay. */
   async obtener(usuarioId: number, proyectoId: number) {
-    const { institucionId } = await this.contexto(usuarioId, proyectoId);
-    const lista = await this.prisma.listaAlumnos.findUnique({
-      where: { proyectoId_institucionId: { proyectoId, institucionId } },
+    const { institucionId, docenteInstitucionId } = await this.contexto(
+      usuarioId,
+      proyectoId,
+    );
+    const lista = await this.prisma.listaAlumnos.findFirst({
+      where: { proyectoId, institucionId, docenteInstitucionId },
     });
     return lista ? this.deLista(lista.id) : null;
   }
@@ -483,6 +490,15 @@ export class ListasAlumnosService {
   // --- Apoyo ---
 
   /** Comprueba que el usuario es docente del proyecto y devuelve su institución. */
+  /** ¿Esta institución es la red? Entonces la lista es de cada docente. */
+  private async esComunidad(institucionId: number): Promise<boolean> {
+    const institucion = await this.prisma.institucion.findUnique({
+      where: { id: institucionId },
+      select: { tipo: true },
+    });
+    return esComunidad(institucion);
+  }
+
   private async contexto(usuarioId: number, proyectoId: number) {
     const docente = await this.prisma.docente.findUnique({
       where: { usuarioId },
@@ -500,9 +516,17 @@ export class ListasAlumnosService {
         },
       });
       if (participa) {
+        const red = await this.esComunidad(
+          participa.asignacionDocente.docenteInstitucion.institucionId,
+        );
+
         return {
           institucionId:
             participa.asignacionDocente.docenteInstitucion.institucionId,
+          // Fase 6.8: en una clase de la red, la lista es de cada docente.
+          docenteInstitucionId: red
+            ? participa.asignacionDocente.docenteInstitucion.id
+            : null,
         };
       }
       throw new ForbiddenException('No participas en esta clase espejo.');
@@ -512,15 +536,21 @@ export class ListasAlumnosService {
     );
   }
 
-  /** El alumno, comprobando que es de la lista de la institución del docente. */
+  /** El alumno, comprobando que es de **mi** lista (la mía o la de mi institución). */
   private async alumnoDeMiLista(
     usuarioId: number,
     proyectoId: number,
     alumnoId: number,
   ) {
-    const { institucionId } = await this.contexto(usuarioId, proyectoId);
+    const { institucionId, docenteInstitucionId } = await this.contexto(
+      usuarioId,
+      proyectoId,
+    );
     const alumno = await this.prisma.alumno.findFirst({
-      where: { id: alumnoId, lista: { proyectoId, institucionId } },
+      where: {
+        id: alumnoId,
+        lista: { proyectoId, institucionId, docenteInstitucionId },
+      },
     });
     if (!alumno) {
       throw new NotFoundException(

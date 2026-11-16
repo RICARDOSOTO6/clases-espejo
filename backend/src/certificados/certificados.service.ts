@@ -170,7 +170,10 @@ export class CertificadosService {
    * certificados salieron ya.
    */
   async listar(usuarioId: number, proyectoId: number) {
-    const { institucionId } = await this.contexto(usuarioId, proyectoId);
+    const { institucionId, docenteInstitucionId } = await this.contexto(
+      usuarioId,
+      proyectoId,
+    );
 
     const [proyecto, plantilla, lista] = await Promise.all([
       this.prisma.proyectoClaseEspejo.findUnique({
@@ -178,14 +181,17 @@ export class CertificadosService {
         select: { id: true, estado: true },
       }),
       this.plantillas.activa(),
-      this.prisma.listaAlumnos.findUnique({
-        where: { proyectoId_institucionId: { proyectoId, institucionId } },
+      this.prisma.listaAlumnos.findFirst({
+        where: { proyectoId, institucionId, docenteInstitucionId },
         include: { alumnos: { orderBy: { orden: 'asc' } } },
       }),
     ]);
 
     const certificados = await this.prisma.certificado.findMany({
-      where: { proyectoId, alumno: { lista: { institucionId } } },
+      where: {
+        proyectoId,
+        alumno: { lista: { institucionId, docenteInstitucionId } },
+      },
       include: {
         alumno: { select: { nombre: true, matricula: true, correo: true } },
       },
@@ -272,8 +278,9 @@ export class CertificadosService {
       );
     }
 
-    const lista = await this.prisma.listaAlumnos.findUnique({
-      where: { proyectoId_institucionId: { proyectoId, institucionId } },
+    const { docenteInstitucionId } = await this.contexto(usuarioId, proyectoId);
+    const lista = await this.prisma.listaAlumnos.findFirst({
+      where: { proyectoId, institucionId, docenteInstitucionId },
       include: { alumnos: { orderBy: { orden: 'asc' } } },
     });
     if (!lista) {
@@ -1007,6 +1014,17 @@ export class CertificadosService {
    * presidencia también puede anular (desde su panel) y su mensaje tiene que
    * decirle por dónde.
    */
+  /** ¿Esta institución es la red? Entonces cada docente tiene su lista. */
+  private async esComunidad(institucionId: number): Promise<boolean> {
+    const institucion = await this.prisma.institucion.findUnique({
+      where: { id: institucionId },
+      select: { tipo: true },
+    });
+    return esComunidad(institucion);
+  }
+
+  /** ¿Esta institución es la red? Entonces cada docente tiene su lista. */
+
   private async contexto(
     usuarioId: number,
     proyectoId: number,
@@ -1026,10 +1044,13 @@ export class CertificadosService {
         },
       });
       if (participa) {
+        const vinculo = participa.asignacionDocente.docenteInstitucion;
+        // Fase 6.8: en la red cada docente certifica a los alumnos de su lista.
+        const red = await this.esComunidad(vinculo.institucionId);
         return {
           docenteId: docente.id,
-          institucionId:
-            participa.asignacionDocente.docenteInstitucion.institucionId,
+          institucionId: vinculo.institucionId,
+          docenteInstitucionId: red ? vinculo.id : null,
         };
       }
       throw new ForbiddenException(

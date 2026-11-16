@@ -244,14 +244,24 @@ describe('Fase 6.6: cupo, reportes y certificados de la red', () => {
             },
           },
         },
-        participantes: { select: { institucionId: true } },
+        participantes: {
+          select: {
+            institucionId: true,
+            docenteInstitucionId: true,
+            esRed: true,
+          },
+        },
       },
     });
     expect(proyecto.docentes).toHaveLength(3);
-    // Los tres son de la red: un solo participante (la Comunidad), no tres filas.
-    expect(
-      proyecto.participantes.filter((p) => p.institucionId === comunidadId),
-    ).toHaveLength(1);
+    // Fase 6.8: en la red el participante es la persona, así que hay **tres**
+    // (uno por docente), todos marcados como red y cada uno con su docente.
+    const deLaRed = proyecto.participantes.filter(
+      (p) => p.institucionId === comunidadId,
+    );
+    expect(deLaRed).toHaveLength(3);
+    expect(deLaRed.every((p) => p.esRed)).toBe(true);
+    expect(new Set(deLaRed.map((p) => p.docenteInstitucionId)).size).toBe(3);
   });
 
   it('el certificado de una clase de la red no lleva país ni bandera', async () => {
@@ -265,10 +275,20 @@ describe('Fase 6.6: cupo, reportes y certificados de la red', () => {
       where: { correo: correos.a },
       select: { id: true },
     });
+    // Fase 6.8: en la red la lista es de cada docente, así que lleva dueño.
+    const vinculoA = await prisma.docenteInstitucion.findFirstOrThrow({
+      where: {
+        institucionId: comunidadId,
+        activo: true,
+        docente: { usuario: { correo: correos.a } },
+      },
+      select: { id: true },
+    });
     await prisma.listaAlumnos.create({
       data: {
         proyectoId: proyecto.id,
         institucionId: comunidadId,
+        docenteInstitucionId: vinculoA.id,
         subidaPorUsuarioId: usuarioA.id,
         origen: 'PEGADO',
         consentimientoVersion: 'prueba-e2e',
