@@ -509,3 +509,19 @@ camino completo de la fase 1 en la base de prueba:
 | Su participación **no** se marca como red | 2 participantes, `esRed = false` |
 | Su lista de alumnos sigue siendo **de la institución** | `docenteInstitucionId = null` |
 | No aparece en el directorio como miembro de la red | sí |
+
+## Criterios de salida de la guía
+
+| Criterio | Cómo se comprobó | Resultado |
+|---|---|---|
+| Todas las pruebas pasan | 37 suites e2e · 275 pruebas · 131 unitarias · 58 de frontend | verde |
+| No se perdió historial | migración en la demostración + rollback probado desde el respaldo previo | sin pérdidas |
+| La cuenta antigua sigue funcionando | `fase6-cuenta-antigua.e2e-spec.ts` con el camino de la fase 1 | 5 de 5 |
+| La cuenta nueva no crea institución temporal | `fase6-panel`, `docente-solitario` y `comunidad-paises` | sin instituciones temporales nuevas |
+| La institución real sigue administrando sus solicitudes | `solicitudes-asignacion`, `solicitudes-directas`, `convocatorias` | verde |
+| La red no necesita agente | la Comunidad no tiene agente ni secretaría; `comunidad` y panel único | sí |
+
+**Un pendiente de forma, no de fondo:** las capturas de las pantallas nuevas de la
+red (directorio, mis materias, aviso de solo lectura) no se actualizaron en
+`docs/producto/`. El sistema funciona y está probado; las capturas son material
+para la revisión de experiencia.
