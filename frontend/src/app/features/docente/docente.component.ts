@@ -444,12 +444,18 @@ export class DocenteComponent implements OnInit, OnDestroy {
     });
   }
 
-  /** ¿El destino elegido es la red de la CACE? */
-  readonly destinoEsLaRed = computed(() => {
+  /**
+   * ¿El destino elegido es la red de la CACE?
+   *
+   * Es un **método** y no un computed: el valor del formulario no es una señal,
+   * así que un computed se quedaría con la primera respuesta y el buscador de
+   * docentes no aparecería al cambiar el destino.
+   */
+  destinoEsLaRed(): boolean {
     const id = this.solicitudForm.controls.institucionDestinoId.value;
     const institucion = this.instituciones().find((i) => i.id === id);
     return institucion?.tipo === 'COMUNIDAD';
-  });
+  }
 
   /** Docentes de la red que coinciden con la búsqueda (para elegir el destino). */
   readonly docentesDeLaRed = signal<DocenteDelDirectorio[]>([]);

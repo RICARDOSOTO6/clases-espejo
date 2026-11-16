@@ -216,6 +216,28 @@ Corregido: la ruta ya devuelve JSON.
 | Unitarias del backend · pruebas del frontend | 130 · 56 |
 | `tsc`, `ngc`, `lint:ci`, `nest build`, `ng build` | limpios |
 
+### Comprobación en el navegador (fase 7)
+
+Script [`verificar-fase7-solicitud-unica.mjs`](../../backend/scripts/verificar-fase7-solicitud-unica.mjs),
+con un miembro de la red en el servidor de pruebas (`:3001`): **16 comprobaciones,
+0 fallos**.
+
+- el panel muestra **un solo** «Nueva solicitud» y ya no están «Nueva clase» ni
+  «Solicitar colaboración»; el menú tampoco los tiene, ni «Mis materias»;
+- el selector de destino ofrece «Comunidad de Apoyo a Clases Espejo — elegir
+  docente»;
+- el buscador de docentes está **oculto** hasta elegir la red; al elegirla aparece y
+  lista a los docentes de la red;
+- sin docente, el formulario **avisa** y no se cierra;
+- con docente, se cierra y la solicitud aparece en la **bandeja del elegido**;
+- «Mi perfil» abre con la sección de materias y su catálogo;
+- consola limpia.
+
+**Un fallo real que encontró esa prueba:** el «¿el destino es la red?» estaba como
+`computed`, y el valor de un formulario no es una señal: se quedaba con la primera
+respuesta y **el buscador de docentes no aparecía** al cambiar el destino. Ahora es
+un método, y el flujo funciona en pantalla.
+
 ## 6.4 · Solicitudes dirigidas y aviso institucional
 
 ### Destinos validados
@@ -258,6 +280,28 @@ Corregido: la ruta ya devuelve JSON.
 | e2e completo | **33 suites · 248 pruebas** |
 | Unitarias backend · pruebas frontend | 130 · 56 |
 | `tsc`, `ngc`, `lint:ci`, `nest build`, `ng build` | limpios |
+
+### Comprobación en el navegador (fase 7)
+
+Script [`verificar-fase7-solicitud-unica.mjs`](../../backend/scripts/verificar-fase7-solicitud-unica.mjs),
+con un miembro de la red en el servidor de pruebas (`:3001`): **16 comprobaciones,
+0 fallos**.
+
+- el panel muestra **un solo** «Nueva solicitud» y ya no están «Nueva clase» ni
+  «Solicitar colaboración»; el menú tampoco los tiene, ni «Mis materias»;
+- el selector de destino ofrece «Comunidad de Apoyo a Clases Espejo — elegir
+  docente»;
+- el buscador de docentes está **oculto** hasta elegir la red; al elegirla aparece y
+  lista a los docentes de la red;
+- sin docente, el formulario **avisa** y no se cierra;
+- con docente, se cierra y la solicitud aparece en la **bandeja del elegido**;
+- «Mi perfil» abre con la sección de materias y su catálogo;
+- consola limpia.
+
+**Un fallo real que encontró esa prueba:** el «¿el destino es la red?» estaba como
+`computed`, y el valor de un formulario no es una señal: se quedaba con la primera
+respuesta y **el buscador de docentes no aparecía** al cambiar el destino. Ahora es
+un método, y el flujo funciona en pantalla.
 
 **Un fallo encontrado al comprobarlo en el navegador:** la tarjeta se insertó
 dentro de un `@if (participacionesPendientes().length > 0)`, así que no aparecía
@@ -310,6 +354,28 @@ entrada de menú aparece para los miembros de la red.
 | e2e completo | **34 suites · 261 pruebas** |
 | Unitarias backend · pruebas frontend | 130 · 56 |
 | `tsc`, `ngc`, `lint:ci`, `nest build`, `ng build` | limpios |
+
+### Comprobación en el navegador (fase 7)
+
+Script [`verificar-fase7-solicitud-unica.mjs`](../../backend/scripts/verificar-fase7-solicitud-unica.mjs),
+con un miembro de la red en el servidor de pruebas (`:3001`): **16 comprobaciones,
+0 fallos**.
+
+- el panel muestra **un solo** «Nueva solicitud» y ya no están «Nueva clase» ni
+  «Solicitar colaboración»; el menú tampoco los tiene, ni «Mis materias»;
+- el selector de destino ofrece «Comunidad de Apoyo a Clases Espejo — elegir
+  docente»;
+- el buscador de docentes está **oculto** hasta elegir la red; al elegirla aparece y
+  lista a los docentes de la red;
+- sin docente, el formulario **avisa** y no se cierra;
+- con docente, se cierra y la solicitud aparece en la **bandeja del elegido**;
+- «Mi perfil» abre con la sección de materias y su catálogo;
+- consola limpia.
+
+**Un fallo real que encontró esa prueba:** el «¿el destino es la red?» estaba como
+`computed`, y el valor de un formulario no es una señal: se quedaba con la primera
+respuesta y **el buscador de docentes no aparecía** al cambiar el destino. Ahora es
+un método, y el flujo funciona en pantalla.
 
 **Fallo encontrado al probarlo en el navegador:** el catálogo respondía con el
 `index.html` del SPA porque `main.ts` no tenía `/docente` entre los prefijos de
@@ -399,6 +465,28 @@ red aparece en el mismo panel.
 | e2e del backend (base `_test` recreada con las 51 migraciones) | **35 suites · 265 pruebas** |
 | Pruebas del frontend | **56** en 14 archivos, incluidas **2 nuevas de accesibilidad** |
 | `tsc`, `ngc`, `lint:ci`, `nest build`, `ng build` | limpios |
+
+### Comprobación en el navegador (fase 7)
+
+Script [`verificar-fase7-solicitud-unica.mjs`](../../backend/scripts/verificar-fase7-solicitud-unica.mjs),
+con un miembro de la red en el servidor de pruebas (`:3001`): **16 comprobaciones,
+0 fallos**.
+
+- el panel muestra **un solo** «Nueva solicitud» y ya no están «Nueva clase» ni
+  «Solicitar colaboración»; el menú tampoco los tiene, ni «Mis materias»;
+- el selector de destino ofrece «Comunidad de Apoyo a Clases Espejo — elegir
+  docente»;
+- el buscador de docentes está **oculto** hasta elegir la red; al elegirla aparece y
+  lista a los docentes de la red;
+- sin docente, el formulario **avisa** y no se cierra;
+- con docente, se cierra y la solicitud aparece en la **bandeja del elegido**;
+- «Mi perfil» abre con la sección de materias y su catálogo;
+- consola limpia.
+
+**Un fallo real que encontró esa prueba:** el «¿el destino es la red?» estaba como
+`computed`, y el valor de un formulario no es una señal: se quedaba con la primera
+respuesta y **el buscador de docentes no aparecía** al cambiar el destino. Ahora es
+un método, y el flujo funciona en pantalla.
 | Migración aplicada en la base de prueba y en la de demostración | `Database schema is up to date!` (51 migraciones) |
 
 La regresión cubre lo de la fase 6 y lo anterior: las suites de las fases 1 a 5
@@ -564,3 +652,25 @@ persona, y la petición se guarda como solicitud directa.
 | e2e completo | **38 suites · 279 pruebas** |
 | Unitarias del backend · pruebas del frontend | 131 · 58 |
 | `tsc`, `ngc`, `lint:ci`, `nest build`, `ng build` | limpios |
+
+### Comprobación en el navegador (fase 7)
+
+Script [`verificar-fase7-solicitud-unica.mjs`](../../backend/scripts/verificar-fase7-solicitud-unica.mjs),
+con un miembro de la red en el servidor de pruebas (`:3001`): **16 comprobaciones,
+0 fallos**.
+
+- el panel muestra **un solo** «Nueva solicitud» y ya no están «Nueva clase» ni
+  «Solicitar colaboración»; el menú tampoco los tiene, ni «Mis materias»;
+- el selector de destino ofrece «Comunidad de Apoyo a Clases Espejo — elegir
+  docente»;
+- el buscador de docentes está **oculto** hasta elegir la red; al elegirla aparece y
+  lista a los docentes de la red;
+- sin docente, el formulario **avisa** y no se cierra;
+- con docente, se cierra y la solicitud aparece en la **bandeja del elegido**;
+- «Mi perfil» abre con la sección de materias y su catálogo;
+- consola limpia.
+
+**Un fallo real que encontró esa prueba:** el «¿el destino es la red?» estaba como
+`computed`, y el valor de un formulario no es una señal: se quedaba con la primera
+respuesta y **el buscador de docentes no aparecía** al cambiar el destino. Ahora es
+un método, y el flujo funciona en pantalla.
