@@ -19,7 +19,7 @@ import JSZip from 'jszip';
 import { PrismaService } from '../prisma/prisma.service';
 import { ESTADO_PROYECTO_FINALIZADO } from '../common/estados';
 import { ETIQUETA_DOCENTE_INDEPENDIENTE } from '../common/docente-solitario';
-import { esPertenenciaIndependiente } from '../common/comunidad';
+import { esComunidad, esPertenenciaIndependiente } from '../common/comunidad';
 import { contenidoCertificadoAlumno } from '../mail/contenido-correo';
 import { CorreoEncolado, EnviosCorreoService } from '../envios/envios.service';
 import { CAMPOS_POR_DEFECTO, normalizarCampos } from './campos-certificado';
@@ -849,6 +849,8 @@ export class CertificadosService {
       logoUrl: participante.institucion.logoUrl,
       rol: participante.rol,
       esIndependiente: esPertenenciaIndependiente(participante.institucion),
+      // La red tampoco tiene país ni bandera: el sello sale con el de la CACE.
+      esRed: esComunidad(participante.institucion),
     }));
 
     const reales = plenas.filter((fila) => !fila.esIndependiente);
@@ -859,8 +861,10 @@ export class CertificadosService {
 
     const sello = {
       nombre: ETIQUETA_DOCENTE_INDEPENDIENTE,
-      pais: independientes[0].pais,
-      codigoPais: independientes[0].codigoPais,
+      // Un miembro de la red no aporta país ni bandera; una institución técnica
+      // histórica sí conserva el país de su docente.
+      pais: independientes[0].esRed ? '' : independientes[0].pais,
+      codigoPais: independientes[0].esRed ? '' : independientes[0].codigoPais,
       // El logo vigente de la CACE manda; si la presidencia todavía no ha
       // subido uno, se usa el que tenga guardada la institución técnica.
       logoUrl: logoCace ?? independientes[0].logoUrl,
@@ -1088,6 +1092,7 @@ export class CertificadosService {
                 codigoPais: true,
                 logoUrl: true,
                 esTemporal: true,
+                tipo: true,
               },
             },
           },

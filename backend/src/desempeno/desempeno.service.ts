@@ -220,6 +220,9 @@ export class DesempenoService {
   async paraCace(): Promise<DesempenoCace> {
     const [instituciones, proyectos, solicitudes] = await Promise.all([
       this.prisma.institucion.findMany({
+        // Fase 6: la Comunidad no es una institución y no aparece en el
+        // reporte de instituciones: contarla inflaría las participantes.
+        where: { tipo: 'INSTITUCION' },
         orderBy: { nombre: 'asc' },
         select: { id: true, nombre: true, pais: true, logoUrl: true },
       }),

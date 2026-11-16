@@ -315,3 +315,42 @@ entrada de menú aparece para los miembros de la red.
 `index.html` del SPA porque `main.ts` no tenía `/docente` entre los prefijos de
 API conocidos — tercera vez que pasa lo mismo (`/anuncios`, `/docentes`,
 `/docente`). Corregido antes de dar el bloque por cerrado.
+
+## 6.6 · Cupo, reportes y certificados de la red
+
+### La red no bloquea el cupo
+
+La regla de «máximo dos docentes por institución» se aplicaba a todos, y como los
+miembros de la Comunidad comparten **una sola** institución (la red), el tercero
+habría chocado con el tope. Ahora `sumarDocente` mira la clase de pertenencia de
+quien entra y, si es la red (o una institución temporal), la cuenta como
+independiente: **tres y cuatro miembros de la Comunidad pueden formar una clase**.
+La institución real sigue limitada a dos.
+
+### Certificados
+
+`institucionesDelCertificado` ya trataba a la red como independiente y usaba el
+sello de la CACE, pero el sello **llevaba el país y el código de la red**
+(`Internacional`): ahora salen vacíos, y una institución técnica histórica
+conserva el país de su docente. La consulta de participantes del flujo de emisión
+no pedía `tipo`, así que el código no reconocía la red: se añadió.
+
+### Reportes
+
+El reporte de la CACE (`GET /cace/desempeno`) listaba **todas** las instituciones,
+incluida la red, lo que inflaba las «instituciones participantes». Ahora filtra
+`tipo = INSTITUCION`.
+
+### Comprobaciones del bloque 6.6
+
+| Comprobación | Resultado |
+|---|---|
+| Suite nueva `test/fase6-cupo-red.e2e-spec.ts` | **4 de 4** |
+| — cupo inválido (9) al publicar | **400** |
+| — **tres** integrantes de la red forman una clase | la segunda aceptación **201** y la clase queda con **3 docentes** y **1 participante** (la red) |
+| — certificado de una clase de la red | sello «Docente independiente», **sin** país ni `codigoPais`, y sin la palabra «Internacional» |
+| — reporte de la CACE | la red **no** aparece en la lista de instituciones |
+| Prueba unitaria nueva en `cupo.spec.ts` | la red no choca con el tope (2 y 3 dentro) y la institución real sí |
+| Unitarias del backend | **131** (antes 130) |
+| e2e completo | **35 suites · 265 pruebas** |
+| `tsc`, `lint:ci`, `nest build` | limpios |

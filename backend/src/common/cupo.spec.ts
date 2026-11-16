@@ -122,6 +122,32 @@ describe('Reglas del cupo de docentes (fase 4)', () => {
     ).toBeNull();
   });
 
+  it('la red no bloquea el cupo: varios miembros comparten institución', () => {
+    // Fase 6: los integrantes de la Comunidad comparten una sola institución (la
+    // red). Sin la excepción, el tercero chocaría con el tope de dos; con ella,
+    // una clase de tres o de cuatro miembros es posible.
+    for (const docentesDentro of [2, 3]) {
+      expect(
+        problemaParaSumarDocente({
+          cupo: 4,
+          docentes: docentesDentro,
+          yaEstaDentro: false,
+          docentesDeSuInstitucion: docentesDentro,
+          esIndependiente: true,
+        }),
+      ).toBeNull();
+    }
+    // Una institución real con los mismos números sí queda bloqueada.
+    expect(
+      problemaParaSumarDocente({
+        cupo: 4,
+        docentes: 2,
+        yaEstaDentro: false,
+        docentesDeSuInstitucion: 2,
+        esIndependiente: false,
+      }),
+    ).toContain('como máximo 2 docentes');
+  });
   it('un docente independiente nunca choca con el tope de su institución', () => {
     // Su institución técnica es solo suya, así que el tope de dos no aplica.
     expect(

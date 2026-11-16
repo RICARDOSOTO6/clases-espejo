@@ -15,6 +15,7 @@ import {
   type SesionBorrador,
 } from '../common/docente-solitario';
 import { problemaParaSumarDocente } from '../common/cupo';
+import { esPertenenciaIndependiente } from '../common/comunidad';
 import {
   DocenteSolitarioService,
   type ContextoIndependiente,
@@ -223,11 +224,19 @@ export class ClaseFormalService {
         fila.asignacionDocente.docenteInstitucion.institucionId ===
         entrada.docente.institucionId,
     ).length;
+    // Fase 6: la Comunidad **no** bloquea el cupo. Sus integrantes cuentan como
+    // independientes, así que el máximo de dos por institución no se les aplica y
+    // pueden formar una clase de tres o de cuatro.
+    const institucionDeQuienEntra = await tx.institucion.findUnique({
+      where: { id: entrada.docente.institucionId },
+      select: { tipo: true, esTemporal: true },
+    });
     const problema = problemaParaSumarDocente({
       cupo: entrada.cupo,
       docentes: docentesDentro.length,
       yaEstaDentro: docentesDentro.includes(entrada.docente.docenteId),
       docentesDeSuInstitucion: docentesDeLaInstitucion,
+      esIndependiente: esPertenenciaIndependiente(institucionDeQuienEntra),
     });
     if (problema) {
       throw new ConflictException(problema);
