@@ -19,6 +19,7 @@ import { RecordatoriosModule } from './recordatorios/recordatorios.module';
 import { CaceModule } from './cace/cace.module';
 import { ComunidadModule } from './comunidad/comunidad.module';
 import { DirectorioModule } from './directorio/directorio.module';
+import { DocenteMateriasModule } from './docente-materias/docente-materias.module';
 import { CertificadosModule } from './certificados/certificados.module';
 import { EnviosModule } from './envios/envios.module';
 import { MetricasModule } from './metricas/metricas.module';
@@ -37,6 +38,7 @@ import { SolicitudesColaboracionModule } from './solicitudes-colaboracion/solici
     CaceModule,
     ComunidadModule,
     DirectorioModule,
+    DocenteMateriasModule,
     CertificadosModule,
     AuthModule,
     AgentesModule,

@@ -262,3 +262,56 @@ Corregido: la ruta ya devuelve JSON.
 **Un fallo encontrado al comprobarlo en el navegador:** la tarjeta se insertó
 dentro de un `@if (participacionesPendientes().length > 0)`, así que no aparecía
 cuando no había participaciones pendientes. Se movió fuera y ahora se ve siempre.
+
+## 6.5 · Materias de autoservicio
+
+Un miembro de la Comunidad administra sus materias **sin agente**: las ve, busca
+en el catálogo de la red, crea la que falta, se la asigna o se la quita.
+
+### API (`/docente/materias`)
+
+| Ruta | Qué hace |
+|---|---|
+| `GET /docente/materias` | Las materias asignadas y el periodo escolar actual |
+| `GET /docente/materias/catalogo?texto=` | Catálogo de la red, con `asignada` por materia |
+| `POST /docente/materias` | Crea una materia en el catálogo de la red |
+| `POST /docente/materias/:id/asignarme` | Se la asigna (idempotente) |
+| `DELETE /docente/materias/:id/asignarme` | Se la quita |
+
+Reglas: solo para docentes con **vínculo activo en la red** (un docente
+institucional recibe **403** con un mensaje claro: su agente administra sus
+materias); la clave se calcula con `claveDeMateria`; si ya existe **la misma
+clave** se devuelve la existente (`creada: false`) en vez de duplicarla; si hay
+una **parecida** responde **409 con sugerencias** y solo crea con
+`confirmar: true`; hay un tope de **5 materias nuevas al día**; el periodo escolar
+es el actual y la asignación no se duplica.
+
+### Pantalla «Mis materias» (`/mis-materias`)
+
+Tres bloques: «Las que tengo» (con botón Quitar), «Catálogo de la red» (buscador y
+botón Asignármela) y «Crear una materia que falte», que ante una parecida enseña
+las sugerencias con «Es esta» o el botón «Ninguna es la mía: crearla igual». La
+entrada de menú aparece para los miembros de la red.
+
+### Comprobaciones del bloque 6.5
+
+| Comprobación | Resultado |
+|---|---|
+| Suite nueva `test/docente-materias.e2e-spec.ts` | **13 de 13** |
+| — ver materias y periodo · catálogo con `asignada` | sí |
+| — asignar una existente · asignarla dos veces no duplica | sí |
+| — crear con la misma clave devuelve la existente | sí |
+| — «Química Orgánica» y «quimica organica» no se duplican | sí |
+| — parecida: 409 con sugerencias, y con `confirmar` sí crea | sí |
+| — quitar una asignada · quitar una que no tiene (404) | sí |
+| — materia de otra institución (404) · docente institucional (403) | sí |
+| — sin sesión (401) · tope diario | sí |
+| Pantalla en navegador ([`verificar-fase6-materias.mjs`](../../backend/scripts/verificar-fase6-materias.mjs), `:3001`) | **9 comprobaciones, 0 fallos**: abre, el menú la trae, **2** materias en el catálogo, se asigna y confirma, crear una existente avisa, sin desbordamiento a 1366×900 ni 390×844, consola limpia |
+| e2e completo | **34 suites · 261 pruebas** |
+| Unitarias backend · pruebas frontend | 130 · 56 |
+| `tsc`, `ngc`, `lint:ci`, `nest build`, `ng build` | limpios |
+
+**Fallo encontrado al probarlo en el navegador:** el catálogo respondía con el
+`index.html` del SPA porque `main.ts` no tenía `/docente` entre los prefijos de
+API conocidos — tercera vez que pasa lo mismo (`/anuncios`, `/docentes`,
+`/docente`). Corregido antes de dar el bloque por cerrado.

@@ -468,6 +468,13 @@ export class LayoutComponent implements OnInit {
         },
         { id: 'nueva', etiqueta: 'Nueva clase', icono: 'clases', ruta: '/clases/nueva' },
         {
+          // Materias de autoservicio (fase 6.5): la red no tiene agente.
+          id: 'mis-materias',
+          etiqueta: 'Mis materias',
+          icono: 'materias',
+          ruta: '/mis-materias',
+        },
+        {
           id: 'buscar-par',
           etiqueta: 'Buscar par',
           icono: 'comunidad',

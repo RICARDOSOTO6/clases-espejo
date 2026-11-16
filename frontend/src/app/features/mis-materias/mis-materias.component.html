@@ -1,0 +1,157 @@
+<app-layout [userName]="nombreUsuario()" [rol]="rolLayout()" (logout)="logout()">
+  <section class="card welcome">
+    <div class="welcome-text">
+      <h1>Mis materias</h1>
+      <p>
+        Las materias de tu perfil en la Comunidad de Apoyo a Clases Espejo. Aquí no
+        hay agente: las eliges tú.
+      </p>
+    </div>
+    @if (periodo()) {
+      <span class="estado">Periodo {{ periodo() }}</span>
+    }
+  </section>
+
+  @if (error(); as mensaje) {
+    <div class="alerta alerta-error" role="alert">{{ mensaje }}</div>
+  }
+  @if (aviso(); as mensaje) {
+    <div class="alerta alerta-ok" role="status">{{ mensaje }}</div>
+  }
+
+  <section class="card">
+    <h2>Las que tengo</h2>
+    @if (cargando()) {
+      <p class="muted">Cargando…</p>
+    } @else if (materias().length === 0) {
+      <p class="muted">
+        Todavía no tienes materias. Busca una abajo y asígnatela, o crea la que
+        falte.
+      </p>
+    } @else {
+      <ul class="lista-materias">
+        @for (materia of materias(); track materia.id) {
+          <li>
+            <div>
+              <strong>{{ materia.nombre }}</strong>
+              @if (materia.descripcion) {
+                <span class="field-hint">{{ materia.descripcion }}</span>
+              }
+            </div>
+            <button
+              type="button"
+              class="btn btn-secondary"
+              [disabled]="trabajando() === materia.id"
+              (click)="quitarme(materia)"
+            >
+              Quitar
+            </button>
+          </li>
+        }
+      </ul>
+    }
+  </section>
+
+  <section class="card">
+    <h2>Catálogo de la red</h2>
+    <label for="buscar-materia" class="label-buscador">Buscar materia</label>
+    <input
+      id="buscar-materia"
+      type="search"
+      [value]="busqueda()"
+      (input)="buscarCatalogo($any($event.target).value)"
+      placeholder="Por nombre o clave"
+      autocomplete="off"
+    />
+    @if (buscando()) {
+      <p class="field-hint">Buscando…</p>
+    }
+    @if (catalogo().length === 0) {
+      <p class="muted">No hay materias con esa búsqueda. Puedes crear la tuya abajo.</p>
+    } @else {
+      <ul class="lista-materias">
+        @for (materia of catalogo(); track materia.id) {
+          <li>
+            <div>
+              <strong>{{ materia.nombre }}</strong>
+              <span class="field-hint">{{ materia.clave }}</span>
+            </div>
+            @if (materia.asignada) {
+              <span class="estado">Ya la tienes</span>
+            } @else {
+              <button
+                type="button"
+                class="btn btn-secondary"
+                [disabled]="trabajando() === materia.id"
+                (click)="asignarme(materia)"
+              >
+                Asignármela
+              </button>
+            }
+          </li>
+        }
+      </ul>
+    }
+  </section>
+
+  <section class="card">
+    <h2>Crear una materia que falte</h2>
+    <form [formGroup]="formulario" (ngSubmit)="crear(false)">
+      <div class="form-grid">
+        <div class="form-field">
+          <label for="m-nombre">Nombre de la materia</label>
+          <input id="m-nombre" formControlName="nombre" maxlength="160" />
+          @if (formulario.controls.nombre.touched && formulario.controls.nombre.invalid) {
+            <p class="field-error">Escribe al menos tres caracteres.</p>
+          }
+        </div>
+        <div class="form-field">
+          <label for="m-descripcion">Descripción (opcional)</label>
+          <input id="m-descripcion" formControlName="descripcion" maxlength="300" />
+        </div>
+      </div>
+
+      @if (sugerencias().length > 0) {
+        <div class="sugerencias">
+          <p class="field-hint">
+            Ya existen materias parecidas. Si alguna es la tuya, úsala en vez de
+            crear otra:
+          </p>
+          <ul class="lista-materias">
+            @for (sugerida of sugerencias(); track sugerida.id) {
+              <li>
+                <strong>{{ sugerida.nombre }}</strong>
+                <button
+                  type="button"
+                  class="btn btn-secondary"
+                  (click)="usarSugerencia(sugerida)"
+                >
+                  Es esta
+                </button>
+              </li>
+            }
+          </ul>
+        </div>
+      }
+
+      <div class="acciones">
+        <button type="submit" class="btn btn-primary" [disabled]="trabajando() === -1">
+          {{ trabajando() === -1 ? 'Creando…' : 'Crear materia' }}
+        </button>
+        @if (sugerencias().length > 0) {
+          <button
+            type="button"
+            class="btn btn-secondary"
+            [disabled]="trabajando() === -1"
+            (click)="crear(true)"
+          >
+            Ninguna es la mía: crearla igual
+          </button>
+        }
+      </div>
+      <p class="field-hint">
+        Se crea en el catálogo de la red, sin duplicar por acentos ni mayúsculas.
+      </p>
+    </form>
+  </section>
+</app-layout>

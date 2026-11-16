@@ -35,6 +35,9 @@ const PREFIJOS_API_CONOCIDOS = [
   // Directorio de docentes (fase 6.3): GET /docentes/directorio es API pura,
   // pero sin el prefijo la ruta caería en el respaldo del SPA y devolvería HTML.
   '/docentes',
+  // Materias de autoservicio del docente de la red (fase 6.5):
+  // GET /docente/materias también es API y necesita su prefijo.
+  '/docente',
   '/invitaciones-clase',
   // Publicar clase y buscar par (fase 2): el tablero también es API.
   '/convocatorias',
