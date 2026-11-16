@@ -475,3 +475,24 @@ quién era cada uno. Se decidió separarlas.
 | — clase institucional: cero participantes marcados como red | sí |
 | e2e completo | **36 suites · 270 pruebas** |
 | Unitarias del backend · pruebas del frontend | 131 · 56 |
+
+### Verificación final del bloque 6.8
+
+| Qué | Resultado |
+|---|---|
+| e2e del backend | **36 suites · 270 pruebas** |
+| Unitarias del backend | **131** |
+| Pruebas del frontend | **58** en 14 archivos (56 + 2 de accesibilidad) |
+| `tsc`, `ngc`, `lint:ci` (backend y frontend), `nest build`, `ng build` | limpios |
+| Navegador · una lista por docente (`verificar-fase6-lista-por-docente.mjs`) | **12 comprobaciones, 0 fallos** |
+| — dos docentes de la red, cada uno sube su lista | 200 / 200 |
+| — cada uno ve **solo** su alumno en pantalla | sí, y el del otro no aparece |
+| — consola y desbordamiento a 1366×900 | limpia · 1351 ≤ 1366 |
+| Navegador · panel único y enlace antiguo (`verificar-fase6-panel-unico.mjs`) | **10 comprobaciones, 0 fallos** |
+| Rollback | el respaldo previo a la fase 6 se restaura en una base temporal y **no** trae la columna nueva |
+| Migraciones | 52 aplicadas en la base de prueba y en la de demostración |
+
+**Lo que no se pudo comprobar:** iniciar sesión con una **cuenta antigua** de
+docente independiente, porque no tiene contraseña documentada (limitación L-2 del
+acta de cierre de las fases 1 a 3). Su datos sí se comprobaron: conservan un solo
+vínculo activo con la red y sus clases.
