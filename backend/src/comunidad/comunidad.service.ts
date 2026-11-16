@@ -50,7 +50,17 @@ export class ComunidadService implements OnModuleInit {
    * llamar en cada arranque y en cada prueba sin duplicarla.
    */
   async asegurar(): Promise<Comunidad> {
-    if (this.cache) return this.cache;
+    // La fila cacheada puede haber desaparecido: en las pruebas la base se vacía
+    // entre un caso y otro, y una base restaurada también podría no tenerla. Se
+    // comprueba que siga existiendo antes de devolverla.
+    if (this.cache) {
+      const sigue = await this.prisma.institucion.findUnique({
+        where: { id: this.cache.id },
+        select: { id: true },
+      });
+      if (sigue) return this.cache;
+      this.cache = null;
+    }
 
     const existente = await this.prisma.institucion.findFirst({
       where: { tipo: TIPO_COMUNIDAD },

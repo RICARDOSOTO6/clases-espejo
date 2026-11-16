@@ -16,10 +16,7 @@ import {
 } from '../docente-solitario/docente-solitario.service';
 import { ClaseFormalService } from '../docente-solitario/clase-formal.service';
 import { resolverUrlPublica } from '../common/url-publica';
-import {
-  esInstitucionReal,
-  esPertenenciaIndependiente,
-} from '../common/comunidad';
+import { esInstitucionReal, esInstitucionTemporal } from '../common/comunidad';
 import { cupoAcotado, faltantes, textoDeCupo } from '../common/cupo';
 import {
   normalizarSesiones,
@@ -1143,8 +1140,9 @@ export class ConvocatoriasService {
       },
     });
 
-    const real = vinculos.find((v) => !v.institucion.esTemporal) ?? null;
-    const temporal = vinculos.find((v) => v.institucion.esTemporal) ?? null;
+    const real = vinculos.find((v) => esInstitucionReal(v.institucion)) ?? null;
+    const temporal =
+      vinculos.find((v) => esInstitucionTemporal(v.institucion)) ?? null;
 
     return {
       contexto,
@@ -1197,7 +1195,7 @@ export class ConvocatoriasService {
         esInstitucionReal(v.institucion),
       );
       const temporal = docente.instituciones.find((v) =>
-        esPertenenciaIndependiente(v.institucion),
+        esInstitucionTemporal(v.institucion),
       );
       return {
         id: fila.id,
@@ -1316,7 +1314,7 @@ export class ConvocatoriasService {
           esInstitucionReal(v.institucion),
         );
         const temporal = docente.instituciones.find((v) =>
-          esPertenenciaIndependiente(v.institucion),
+          esInstitucionTemporal(v.institucion),
         );
         return {
           id: p.id,
@@ -1351,7 +1349,7 @@ export class ConvocatoriasService {
     const docente = fila.docenteCreador;
     const real = fila.institucion;
     const temporal = docente.instituciones.find((v) =>
-      esPertenenciaIndependiente(v.institucion),
+      esInstitucionTemporal(v.institucion),
     );
     // Docentes de la clase: el creador siempre cuenta; los aceptados se cuentan
     // por los docentes del proyecto (fase 4).

@@ -11,8 +11,8 @@ import * as bcrypt from 'bcrypt';
 import { PrismaService } from '../prisma/prisma.service';
 import { AuthService } from '../auth/auth.service';
 import type { Prisma } from '../../generated/prisma/client';
-import { ESTADO_CACE_APROBADA } from '../common/estados';
 import { esPertenenciaIndependiente } from '../common/comunidad';
+import { ComunidadService } from '../comunidad/comunidad.service';
 import { VERSION_AVISO_PRIVACIDAD } from '../common/privacidad';
 import { exigirPoliticaPassword } from '../common/politica-password';
 import { resolverUrlPublica } from '../common/url-publica';
@@ -36,7 +36,6 @@ import {
   claveDeMateria,
   estaVencida,
   normalizarSesiones,
-  nombreInstitucionTemporal,
   periodoEscolarActual,
   problemaDeSesiones,
   sesionesGuardadas,
@@ -107,6 +106,7 @@ export class DocenteSolitarioService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly auth: AuthService,
+    private readonly comunidad: ComunidadService,
   ) {}
 
   // --- Registro ---
@@ -114,10 +114,11 @@ export class DocenteSolitarioService {
   /**
    * Alta pública de un docente sin institución.
    *
-   * Todo se crea en **una sola transacción**: usuario, institución técnica
-   * temporal, docente y vínculo. No se crea agente (esta ruta no pasa por la
-   * CACE ni por un agente) y la cuenta nace con el correo sin confirmar: hasta
-   * que la persona abra el enlace no puede entrar.
+   * Todo se crea en **una sola transacción**: usuario, docente y vínculo con la
+   * **Comunidad de Apoyo a Clases Espejo**. No se crea ninguna institución: la red
+   * es una sola fila compartida por todos los docentes sin institución. Tampoco se
+   * crea agente (esta ruta no pasa por la CACE) y la cuenta nace con el correo sin
+   * confirmar: hasta que la persona abra el enlace no puede entrar.
    */
   async registrar(dto: RegistroDocenteSolitarioDto, peticion?: Request) {
     exigirPoliticaPassword(dto.password, dto.correo);
@@ -135,12 +136,9 @@ export class DocenteSolitarioService {
     // Identificador interno, no un documento: el modelo exige `dni` único y en
     // esta versión no se le pide identificación a la persona.
     const identificador = `SOLO-${randomBytes(10).toString('hex')}`;
-    const nombreCompleto = [
-      dto.nombres.trim(),
-      dto.apellidoPaterno.trim(),
-      dto.apellidoMaterno.trim(),
-    ].join(' ');
-    const logoCace = await this.logoDeLaCace();
+    // La red es una sola fila para toda la base: se resuelve fuera de la
+    // transacción porque puede crearla si falta.
+    const comunidad = await this.comunidad.asegurar();
 
     const { usuario } = await this.prisma.$transaction(async (tx) => {
       const usuario = await tx.usuario.create({
@@ -160,26 +158,6 @@ export class DocenteSolitarioService {
         },
       });
 
-      // Institución técnica: existe para que el modelo siga siendo el mismo,
-      // pero no es una institución de verdad (ver `esTemporal`).
-      const institucion = await tx.institucion.create({
-        data: {
-          nombre: nombreInstitucionTemporal(nombreCompleto),
-          pais: dto.pais.trim(),
-          codigoPais: dto.codigoPais.trim().toUpperCase(),
-          ciudad: '',
-          telefono: '',
-          direccion: '',
-          correoInstitucional: correo,
-          logoUrl: logoCace,
-          activa: true,
-          registroCompleto: true,
-          // Sin intervención de la CACE: nace aprobada.
-          estadoCace: ESTADO_CACE_APROBADA,
-          esTemporal: true,
-        },
-      });
-
       const docente = await tx.docente.create({
         data: {
           usuarioId: usuario.id,
@@ -187,13 +165,16 @@ export class DocenteSolitarioService {
           especialidad: dto.especialidad.trim(),
           materiaPrincipal: dto.materiaPrincipal.trim(),
           presentacion: (dto.presentacion ?? '').trim(),
+          // El país es de la persona: la red no tiene país ni bandera.
+          pais: dto.pais.trim(),
+          codigoPais: dto.codigoPais.trim().toUpperCase(),
         },
       });
 
       await tx.docenteInstitucion.create({
         data: {
           docenteId: docente.id,
-          institucionId: institucion.id,
+          institucionId: comunidad.id,
           numeroEmpleado: identificador,
           activo: true,
         },
@@ -233,7 +214,7 @@ export class DocenteSolitarioService {
   // --- Perfil ---
 
   async perfil(usuarioId: number) {
-    const contexto = await this.exigirDocenteIndependiente(usuarioId);
+    await this.exigirDocenteIndependiente(usuarioId);
     const datos = await this.prisma.usuario.findUnique({
       where: { id: usuarioId },
       select: {
@@ -253,16 +234,13 @@ export class DocenteSolitarioService {
             especialidad: true,
             materiaPrincipal: true,
             presentacion: true,
+            pais: true,
+            codigoPais: true,
           },
         },
       },
     });
     if (!datos) throw new NotFoundException('La cuenta no existe.');
-
-    const institucion = await this.prisma.institucion.findUnique({
-      where: { id: contexto.institucionId },
-      select: { pais: true, codigoPais: true },
-    });
 
     return {
       id: datos.id,
@@ -277,8 +255,8 @@ export class DocenteSolitarioService {
       tipoDocumento: datos.tipoDocumento,
       avisoIdentificador: AVISO_IDENTIFICADOR_INTERNO,
       activo: datos.activo,
-      pais: institucion?.pais ?? '',
-      codigoPais: institucion?.codigoPais ?? '',
+      pais: datos.docente?.pais ?? '',
+      codigoPais: datos.docente?.codigoPais ?? '',
       materiaPrincipal: datos.docente?.materiaPrincipal ?? '',
       gradoAcademico: datos.docente?.gradoAcademico ?? '',
       especialidad: datos.docente?.especialidad ?? '',
@@ -312,8 +290,7 @@ export class DocenteSolitarioService {
       ...(dto.presentacion != null
         ? { presentacion: dto.presentacion.trim() }
         : {}),
-    };
-    const datosInstitucion = {
+      // El país es un dato de la persona desde la fase 6.
       ...(dto.pais != null ? { pais: dto.pais.trim() } : {}),
       ...(dto.codigoPais != null
         ? { codigoPais: dto.codigoPais.trim().toUpperCase() }
@@ -331,12 +308,6 @@ export class DocenteSolitarioService {
         await tx.docente.update({
           where: { id: contexto.docenteId },
           data: datosDocente,
-        });
-      }
-      if (Object.keys(datosInstitucion).length > 0) {
-        await tx.institucion.update({
-          where: { id: contexto.institucionId },
-          data: datosInstitucion,
         });
       }
     });

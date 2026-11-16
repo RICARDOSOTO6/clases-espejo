@@ -107,3 +107,61 @@ tal, y eso se cerró en 6.1 porque el respaldo de datos ya la deja existiendo:
   se cambia en 6.2.
 - El frontend sigue usando `docenteIndependiente` para decidir qué enseñar; se
   ajusta en 6.2 y 6.7.
+
+## 6.2 · Registro y panel único
+
+### El alta ya no crea instituciones
+
+`POST /auth/registro-docente-solitario` crea **usuario, docente y vínculo con la
+Comunidad**, en una sola transacción, y nada más. Se fue la institución técnica
+temporal que existía solo para cumplir el modelo.
+
+**El país pasa a ser un dato de la persona.** Antes vivía en la institución
+temporal; la red no tiene país ni bandera, así que `DOCENTE` gana `pais` y
+`codigo_pais` (migración `20261114130000_fase6_docente_pais`), que además **copia**
+el país de la institución temporal de cada cuenta existente: 7 docentes
+conservaron su país (`México`/`Colombia`) con su código.
+
+### Panel único
+
+- `/panel/docente-solitario` sigue redirigiendo a `/panel` (fase 5) y ahora el menú
+  del miembro de la red es **el de cualquier docente**: Inicio, Calendario,
+  Mis clases espejo, Nueva clase, Buscar par, Solicitudes, Mi perfil y Ayuda.
+  Lo que no aparece son las secciones de institución.
+- La etiqueta del rol dice **«Docente»** y la **pertenencia** («Comunidad de Apoyo
+  a Clases Espejo») ocupa el lugar del país y la bandera: no se pinta ninguna
+  bandera. En la ventana de perfil, la fila se llama «Pertenencia» y no lleva
+  número de empleado.
+
+### Un hallazgo que obligó a decidir (y su consecuencia)
+
+Con los dos docentes en la **misma** institución (la red), la clase entre dos
+miembros tiene **un solo participante** (`PROYECTO_PARTICIPANTE` es único por
+proyecto e institución), igual que una clase con dos docentes de la misma
+institución. Consecuencia visible: **la lista de alumnos es una sola para la
+clase**, no una por docente, como ocurría en la fase 1 con dos instituciones
+técnicas.
+
+Es coherente con el modelo de la guía (la red es una institución a efectos de
+participación, con varios docentes dentro), pero cambia el comportamiento de la
+fase 1. Queda anotado aquí y en el acta: si se quiere una lista por docente, hay
+que decidir en 6.6 un participante por persona.
+
+### Comprobaciones del bloque 6.2
+
+| Comprobación | Resultado |
+|---|---|
+| Alta nueva: ¿crea institución temporal? | **no** (la prueba cuenta 0 instituciones `esTemporal`) |
+| Vínculo del alta | `COMUNIDAD`, número interno `SOLO-…`, país y código en el docente |
+| `GET /instituciones` para un miembro de la red | 0 instituciones (la red no se ofrece) |
+| Panel en navegador a 1366×900 y 390×844 | **9 comprobaciones, 0 fallos** ([`verificar-fase6-panel.mjs`](../../backend/scripts/verificar-fase6-panel.mjs)): abre sin errores, «Docente», pertenencia visible, **0 banderas**, menú con Calendario y Mis clases espejo, sin secciones de institución, sin desbordamiento |
+| `tsc`, `ngc`, `lint:ci` (backend y frontend) | limpios |
+| Unitarias del backend | **23 suites · 130 pruebas** |
+| e2e | **31 suites · 227 pruebas** |
+| Pruebas de frontend | **14 archivos · 56 pruebas** |
+| `ng build` | correcto (solo el aviso de presupuesto de CSS que ya existía) |
+
+La comprobación de navegador se hizo contra el servidor de pruebas (`:3001`, base
+`_test`) con una cuenta recién registrada, para no dejar cuentas de prueba en la
+base de demostración.
+

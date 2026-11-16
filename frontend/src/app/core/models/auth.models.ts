@@ -114,6 +114,11 @@ export interface Institucion {
   registroCompleto: boolean;
   /** Ruta del logo (`/logos/…`), si la institución tiene uno. */
   logoUrl?: string | null;
+  /**
+   * `INSTITUCION` o `COMUNIDAD` (fase 6). La Comunidad de Apoyo a Clases Espejo
+   * es la red de docentes independientes: no tiene país, ni bandera, ni agente.
+   */
+  tipo?: string;
   /** PENDIENTE, APROBADA, RECHAZADA o VETADA. */
   estadoCace?: string;
   /** Motivo del rechazo o del veto. */

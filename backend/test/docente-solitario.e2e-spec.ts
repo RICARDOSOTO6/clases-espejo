@@ -108,21 +108,45 @@ describe('Fase 1: docente solitario', () => {
     const tokenA = loginA.body.access_token as string;
     const tokenB = loginB.body.access_token as string;
 
-    const institucionA = await prisma.institucion.findFirstOrThrow({
-      where: { correoInstitucional: correoA },
-      select: { id: true, esTemporal: true, nombre: true },
+    // Fase 6: el alta ya **no crea una institución temporal**. El docente queda
+    // vinculado a la Comunidad de Apoyo a Clases Espejo, que es una sola fila
+    // compartida por todos los docentes sin institución.
+    const vinculoA = await prisma.docenteInstitucion.findFirstOrThrow({
+      where: {
+        activo: true,
+        docente: { usuario: { correo: correoA } },
+      },
+      select: {
+        numeroEmpleado: true,
+        institucion: {
+          select: { id: true, tipo: true, esTemporal: true, nombre: true },
+        },
+        docente: { select: { pais: true, codigoPais: true } },
+      },
     });
-    expect(institucionA.esTemporal).toBe(true);
-    expect(institucionA.nombre).not.toBe('');
+    expect(vinculoA.institucion.tipo).toBe('COMUNIDAD');
+    expect(vinculoA.institucion.esTemporal).toBe(false);
+    expect(vinculoA.institucion.nombre).toBe(
+      'Comunidad de Apoyo a Clases Espejo',
+    );
+    expect(vinculoA.numeroEmpleado).not.toBe('');
+    // El país es de la persona, no de la red.
+    expect(vinculoA.docente.pais).toBe('México');
+    expect(vinculoA.docente.codigoPais).toBe('MX');
 
-    // La institución técnica no aparece como destino de clases normales.
+    const temporales = await prisma.institucion.count({
+      where: { esTemporal: true },
+    });
+    expect(temporales).toBe(0);
+
+    // La red no aparece como destino de una solicitud institucional.
     const catalogo = await request(app.getHttpServer())
       .get('/instituciones')
       .set('Authorization', `Bearer ${tokenA}`)
       .expect(200);
     expect(
       (catalogo.body as { id: number }[]).some(
-        (fila) => fila.id === institucionA.id,
+        (fila) => fila.id === vinculoA.institucion.id,
       ),
     ).toBe(false);
 
@@ -195,7 +219,12 @@ describe('Fase 1: docente solitario', () => {
       },
     });
     expect(proyecto.docentes).toHaveLength(2);
-    expect(proyecto.participantes).toHaveLength(2);
+    // Fase 6: los dos docentes son de la **red**, así que la clase tiene un solo
+    // participante (la Comunidad) con dos docentes dentro, igual que una clase
+    // con dos docentes de la misma institución. Lo que no se pierde es el cupo:
+    // se cuentan los docentes, no los participantes.
+    expect(proyecto.participantes).toHaveLength(1);
+    expect(proyecto.participantes[0].estado).toBe('APROBADA');
     expect(proyecto.sesiones).toHaveLength(2);
     expect(proyecto.listasAlumnos).toHaveLength(0);
 

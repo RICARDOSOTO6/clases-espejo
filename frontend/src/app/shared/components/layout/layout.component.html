@@ -505,7 +505,12 @@
         <div class="perfil-identidad">
           <p class="perfil-nombre">{{ userName }}</p>
           <p class="perfil-rol">{{ rolEtiqueta() }}</p>
-          @if (flagUrl) {
+          @if (esDeLaComunidad()) {
+            <!-- Fase 6: la red no tiene país ni bandera; se muestra la pertenencia. -->
+            <p class="perfil-pais">
+              <span>{{ pertenenciaEtiqueta() }}</span>
+            </p>
+          } @else if (flagUrl) {
             <p class="perfil-pais">
               <img class="navbar-flag" [src]="flagUrl" [alt]="flagAlt" width="22" height="16" />
               <span>{{ flagAlt }}</span>

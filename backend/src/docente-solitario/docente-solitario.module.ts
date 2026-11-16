@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 import { AuthModule } from '../auth/auth.module';
+import { ComunidadModule } from '../comunidad/comunidad.module';
 import { DocenteSolitarioService } from './docente-solitario.service';
 import { ClaseFormalService } from './clase-formal.service';
 import {
@@ -16,7 +17,7 @@ import {
  * `ClaseFormalService` se exporta porque lo usa también «Buscar par» (fase 2).
  */
 @Module({
-  imports: [AuthModule],
+  imports: [AuthModule, ComunidadModule],
   controllers: [RegistroDocenteSolitarioController, DocenteSolitarioController],
   providers: [DocenteSolitarioService, ClaseFormalService],
   exports: [DocenteSolitarioService, ClaseFormalService],

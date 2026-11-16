@@ -445,11 +445,27 @@ export class LayoutComponent implements OnInit {
     }
 
     if (this.rol === 'DOCENTE_SOLITARIO') {
-      // Menú corto: esta ruta no tiene solicitudes, calendario ni comunidad. Lo
-      // que hay es su perfil, sus clases y el tablero de «Buscar par», sin
-      // institución a la vista.
+      // Fase 6: un miembro de la Comunidad usa **el mismo panel** que cualquier
+      // docente. Lo único que no ve son las secciones de institución («Mi
+      // institución», docentes y materias institucionales), porque la red no es
+      // una institución y no tiene agente. Lo demás es igual: sus clases, el
+      // calendario, «Buscar par» y las solicitudes directas.
       return [
         { id: 'inicio', etiqueta: 'Inicio', icono: 'inicio', ruta: this.homeRoute },
+        {
+          id: 'calendario',
+          etiqueta: 'Calendario',
+          icono: 'calendario',
+          accion: 'calendario',
+          contador: 'urgencias',
+        },
+        {
+          id: 'proyectos',
+          etiqueta: 'Mis clases espejo',
+          icono: 'clases',
+          ancla: 'proyectos',
+          contador: 'proyectos',
+        },
         { id: 'nueva', etiqueta: 'Nueva clase', icono: 'clases', ruta: '/clases/nueva' },
         {
           id: 'buscar-par',
@@ -576,11 +592,36 @@ export class LayoutComponent implements OnInit {
         return 'Presidencia de la CACE';
       case 'SECRETARIA_CACE':
         return 'Secretaría de la CACE';
+      // Fase 6: el rol es «Docente». La red se muestra aparte, como pertenencia,
+      // no como país ni como bandera.
       case 'DOCENTE_SOLITARIO':
-        return 'Docente independiente';
+        return 'Docente';
       default:
         return 'Docente';
     }
+  });
+
+  /**
+   * La **pertenencia** del docente: su institución o, si es de la red, el nombre
+   * de la Comunidad. Es lo que se enseña en vez del país y la bandera, porque la
+   * red no tiene ninguno de los dos.
+   */
+  readonly pertenenciaEtiqueta = computed(() => {
+    const p = this.perfil();
+    const vinculo = p?.docente?.instituciones?.[0];
+    const institucion = vinculo?.institucion;
+    if (institucion?.tipo === 'COMUNIDAD') {
+      return institucion.nombre || 'Comunidad de Apoyo a Clases Espejo';
+    }
+    if (this.rol === 'DOCENTE_SOLITARIO') return 'Comunidad de Apoyo a Clases Espejo';
+    return institucion?.nombre ?? '';
+  });
+
+  /** ¿Es miembro de la red? Entonces no hay bandera ni país que enseñar. */
+  readonly esDeLaComunidad = computed(() => {
+    if (this.rol === 'DOCENTE_SOLITARIO') return true;
+    const institucion = this.perfil()?.docente?.instituciones?.[0]?.institucion;
+    return institucion?.tipo === 'COMUNIDAD';
   });
 
   /** Cuántos pendientes hay: se muestra como insignia en la campana. */
@@ -621,6 +662,12 @@ export class LayoutComponent implements OnInit {
       filas.push({ etiqueta: 'Grado académico', valor: p.docente.gradoAcademico });
       filas.push({ etiqueta: 'Especialidad', valor: p.docente.especialidad });
       p.docente.instituciones.forEach((vinculo) => {
+        // Fase 6: la red no es una institución y no da número de empleado; se
+        // muestra como **pertenencia**.
+        if (vinculo.institucion.tipo === 'COMUNIDAD') {
+          filas.push({ etiqueta: 'Pertenencia', valor: vinculo.institucion.nombre });
+          return;
+        }
         filas.push({
           etiqueta: 'Institución',
           valor: `${vinculo.institucion.nombre} · No. empleado ${vinculo.numeroEmpleado}`,

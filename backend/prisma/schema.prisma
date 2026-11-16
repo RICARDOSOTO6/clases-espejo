@@ -470,6 +470,12 @@ model Docente {
   /// Presentación breve para quien llega por una invitación (máximo 500
   /// caracteres; el límite lo valida el DTO, aquí solo se guarda).
   presentacion   String               @default("")
+  /// País declarado por la persona, y su código ISO de dos letras aparte. Antes
+  /// de la fase 6 vivía en la institución técnica del docente; al dejar de haber
+  /// institución para los docentes sin institución, el país pasa a ser un dato de
+  /// la persona. La red no tiene país propio: no se muestra bandera.
+  pais           String               @default("")
+  codigoPais     String               @default("") @map("codigo_pais")
   usuario        Usuario              @relation(fields: [usuarioId], references: [id])
   creadoEn       DateTime             @default(now()) @map("creado_en")
   actualizadoEn  DateTime             @default(now()) @updatedAt @map("actualizado_en")
