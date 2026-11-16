@@ -9,8 +9,15 @@ import { API_URL } from '../api-url';
 export class InstitucionesService {
   private readonly http = inject(HttpClient);
 
-  listar(): Observable<Institucion[]> {
-    return this.http.get<Institucion[]>(`${API_URL}/instituciones`);
+  /**
+   * Instituciones a las que se les puede pedir una clase.
+   *
+   * Fase 7: con `conRed` la lista incluye la **red de la CACE** como destino; si se
+   * elige, el formulario pide además al docente, porque la red no asigna a nadie.
+   */
+  listar(opciones: { conRed?: boolean } = {}): Observable<Institucion[]> {
+    const query = opciones.conRed ? '?conRed=1' : '';
+    return this.http.get<Institucion[]>(`${API_URL}/instituciones${query}`);
   }
 
   /**

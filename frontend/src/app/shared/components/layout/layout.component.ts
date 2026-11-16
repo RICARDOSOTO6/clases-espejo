@@ -34,6 +34,7 @@ import {
 import { GuiaComponent } from '../guia/guia.component';
 import { ModalComponent } from '../modal/modal.component';
 import { AnuncioBandaComponent } from '../anuncio-banda/anuncio-banda.component';
+import { MateriasPanelComponent } from '../materias-panel/materias-panel.component';
 /**
  * Iconos del esqueleto (trazo, misma familia Lucide que ya usa la aplicación).
  * Cada entrada es la lista de `d` que se pintan dentro del mismo `<svg>`.
@@ -166,7 +167,13 @@ type PanelAbierto = 'notificaciones' | 'mensajes' | 'usuario' | null;
   // `AnuncioBandaComponent` se incluye **una sola vez aquí**, en el inicio de
   // todos los paneles: el componente decide por su cuenta si se ve (solo en el
   // inicio y solo con un anuncio de prioridad ALTA vigente).
-  imports: [RouterLink, ModalComponent, GuiaComponent, AnuncioBandaComponent],
+  imports: [
+    RouterLink,
+    ModalComponent,
+    GuiaComponent,
+    AnuncioBandaComponent,
+    MateriasPanelComponent,
+  ],
   templateUrl: './layout.component.html',
 })
 export class LayoutComponent implements OnInit {
@@ -223,6 +230,11 @@ export class LayoutComponent implements OnInit {
   readonly seccionActiva = signal(this.seccionDeUrl(this.router.url));
 
   readonly perfilAbierto = signal(false);
+
+  /** ¿Quien está en pantalla es docente? Solo él administra sus materias. */
+  readonly esDocente = computed(
+    () => this.rol === 'DOCENTE' || this.rol === 'DOCENTE_SOLITARIO',
+  );
   readonly ayudaAbierta = signal(false);
   /** Guía interactiva: `true` mientras hay un recorrido en pantalla. */
   readonly guiaActiva = signal(false);
@@ -466,14 +478,6 @@ export class LayoutComponent implements OnInit {
           ancla: 'proyectos',
           contador: 'proyectos',
         },
-        { id: 'nueva', etiqueta: 'Nueva clase', icono: 'clases', ruta: '/clases/nueva' },
-        {
-          // Materias de autoservicio (fase 6.5): la red no tiene agente.
-          id: 'mis-materias',
-          etiqueta: 'Mis materias',
-          icono: 'materias',
-          ruta: '/mis-materias',
-        },
         {
           id: 'buscar-par',
           etiqueta: 'Buscar par',
@@ -572,7 +576,7 @@ export class LayoutComponent implements OnInit {
         ruta: '/buscar-par',
       },
       {
-        // Solicitudes directas de colaboración (fase 5).
+        // La bandeja: lo que llega y lo que envié.
         id: 'solicitudes-colaboracion',
         etiqueta: 'Solicitudes',
         icono: 'solicitudes',

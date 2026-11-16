@@ -136,13 +136,11 @@ export const routes: Routes = [
     pathMatch: 'full',
   },
   {
-    // Materias de autoservicio de un miembro de la Comunidad (fase 6.5).
+    // Fase 7: las materias se editan dentro de «Mi perfil». La ruta antigua se
+    // conserva como redirección para los enlaces guardados.
     path: 'mis-materias',
-    loadComponent: () =>
-      import('./features/mis-materias/mis-materias.component').then(
-        (m) => m.MisMateriasComponent,
-      ),
-    canActivate: [authGuard],
+    redirectTo: 'panel',
+    pathMatch: 'full',
   },
   {
     // Bandeja de solicitudes directas de colaboración (fase 5).

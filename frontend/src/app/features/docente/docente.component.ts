@@ -4,6 +4,10 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { HttpErrorResponse } from '@angular/common/http';
 import { AuthService } from '../../core/services/auth.service';
 import { SolicitudesService } from '../../core/services/solicitudes.service';
+import {
+  DirectorioService,
+  DocenteDelDirectorio,
+} from '../../core/services/directorio.service';
 import { InstitucionesService } from '../../core/services/instituciones.service';
 import { ProyectosService } from '../../core/services/proyectos.service';
 import { IdentidadCaceService } from '../../core/services/identidad-cace.service';
@@ -41,6 +45,27 @@ import { fechaLarga, fechaTexto, hoyTexto } from '../../core/utils/fecha.util';
     PremioTarjetaComponent,
   ],
   templateUrl: './docente.component.html',
+  // Fase 7: el buscador de docentes de la red, dentro del formulario de solicitud.
+  styles: [
+    `
+      .resultados-docente {
+        list-style: none;
+        margin: 0.5rem 0 0;
+        padding: 0;
+        display: grid;
+        gap: 0.35rem;
+        max-height: 14rem;
+        overflow-y: auto;
+      }
+      .resultados-docente .btn {
+        width: 100%;
+        text-align: left;
+      }
+      .resultados-docente .btn.elegido {
+        outline: 2px solid currentColor;
+      }
+    `,
+  ],
 })
 export class DocenteComponent implements OnInit, OnDestroy {
   private readonly auth = inject(AuthService);
@@ -55,6 +80,7 @@ export class DocenteComponent implements OnInit, OnDestroy {
       : 'DOCENTE',
   );
   private readonly solicitudesService = inject(SolicitudesService);
+  private readonly directorio = inject(DirectorioService);
   private readonly institucionesService = inject(InstitucionesService);
   private readonly proyectosService = inject(ProyectosService);
   private readonly recordatoriosService = inject(RecordatoriosService);
@@ -186,6 +212,8 @@ export class DocenteComponent implements OnInit, OnDestroy {
   solicitudForm = this.fb.group({
     asignacionOrigenId: this.fb.control<number | null>(null, Validators.required),
     institucionDestinoId: this.fb.control<number | null>(null, Validators.required),
+    /** Fase 7: solo cuando el destino es la red hay que decir a qué docente va. */
+    docenteDestinoUsuarioId: this.fb.control<number | null>(null),
     materiaDestinoId: this.fb.control<number | null>(null),
     titulo: ['', Validators.required],
     objetivo: ['', Validators.required],
@@ -214,7 +242,9 @@ export class DocenteComponent implements OnInit, OnDestroy {
       },
       error: () => this.asignaciones.set([]),
     });
-    this.institucionesService.listar().subscribe({
+    // Fase 7: el formulario de solicitud ofrece la red además de las
+    // instituciones reales.
+    this.institucionesService.listar({ conRed: true }).subscribe({
       next: (r) => this.instituciones.set(r),
       error: () => this.instituciones.set([]),
     });
@@ -414,6 +444,44 @@ export class DocenteComponent implements OnInit, OnDestroy {
     });
   }
 
+  /** ¿El destino elegido es la red de la CACE? */
+  readonly destinoEsLaRed = computed(() => {
+    const id = this.solicitudForm.controls.institucionDestinoId.value;
+    const institucion = this.instituciones().find((i) => i.id === id);
+    return institucion?.tipo === 'COMUNIDAD';
+  });
+
+  /** Docentes de la red que coinciden con la búsqueda (para elegir el destino). */
+  readonly docentesDeLaRed = signal<DocenteDelDirectorio[]>([]);
+  readonly buscandoDocente = signal(false);
+
+  /** Busca dentro de la red: aquí sí se elige a la persona. */
+  buscarDocenteDeLaRed(texto: string): void {
+    const institucion = this.instituciones().find(
+      (i) => i.tipo === 'COMUNIDAD',
+    );
+    if (!institucion) return;
+    this.buscandoDocente.set(true);
+    this.directorio.buscar({ texto, institucionId: institucion.id }).subscribe({
+      next: (r) => {
+        this.docentesDeLaRed.set(
+          r.items.filter(
+            (d) => d.usuarioId !== this.auth.currentUser()?.id,
+          ),
+        );
+        this.buscandoDocente.set(false);
+      },
+      error: () => {
+        this.docentesDeLaRed.set([]);
+        this.buscandoDocente.set(false);
+      },
+    });
+  }
+
+  elegirDocenteDeLaRed(docente: DocenteDelDirectorio): void {
+    this.solicitudForm.patchValue({ docenteDestinoUsuarioId: docente.usuarioId });
+  }
+
   openNueva(): void {
     this.editandoSolicitud = null;
     this.solicitudForm.reset({
@@ -425,8 +493,11 @@ export class DocenteComponent implements OnInit, OnDestroy {
       fechaPropuesta: '',
     });
     this.materiasDestino.set([]);
+    this.docentesDeLaRed.set([]);
     this.solicitudError.set(null);
     this.showSolicitudModal.set(true);
+    // La red primero en la lista de docentes posibles.
+    this.buscarDocenteDeLaRed('');
   }
 
   openEditar(s: Solicitud): void {
@@ -455,6 +526,13 @@ export class DocenteComponent implements OnInit, OnDestroy {
 
     const v = this.solicitudForm.value;
     if (v.asignacionOrigenId == null || v.institucionDestinoId == null) return;
+    // Fase 7: pedirle una clase a la red es pedírsela a una persona concreta.
+    if (this.destinoEsLaRed() && v.docenteDestinoUsuarioId == null) {
+      this.solicitudError.set(
+        'Elige al docente de la Comunidad con el que quieres la clase: la red no asigna a nadie.',
+      );
+      return;
+    }
 
     if ((v.fechaPropuesta ?? '') < hoyTexto()) {
       this.solicitudError.set('La fecha propuesta no puede estar en el pasado');
@@ -472,6 +550,9 @@ export class DocenteComponent implements OnInit, OnDestroy {
     const dto: CreateSolicitudDto = {
       asignacionOrigenId: v.asignacionOrigenId,
       institucionDestinoId: v.institucionDestinoId,
+      docenteDestinoUsuarioId: this.destinoEsLaRed()
+        ? (v.docenteDestinoUsuarioId ?? undefined)
+        : undefined,
       materiaDestinoId: v.materiaDestinoId ?? null,
       titulo: (v.titulo ?? '').trim(),
       objetivo: (v.objetivo ?? '').trim(),

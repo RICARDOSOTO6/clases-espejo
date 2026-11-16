@@ -1,31 +1,30 @@
+import { HttpErrorResponse } from '@angular/common/http';
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { HttpErrorResponse } from '@angular/common/http';
-import { AuthService } from '../../core/services/auth.service';
 import {
   DocenteMateriasService,
   MateriaDelCatalogo,
   MateriaPropia,
   MateriaSugerida,
-} from '../../core/services/docente-materias.service';
-import { LayoutComponent } from '../../shared/components/layout/layout.component';
-import { extraerMensajeError } from '../../core/utils/http-error.util';
+} from '../../../core/services/docente-materias.service';
+import { extraerMensajeError } from '../../../core/utils/http-error.util';
 
 /**
- * **Mis materias** (fase 6.5).
+ * **Materias del docente** (fase 6.5, unificado en el perfil en la fase 7).
  *
- * Un miembro de la Comunidad administra sus materias sin agente: ve las que
- * tiene, busca en el catálogo de la red, crea la que falta, se asigna una o se
- * quita otra. Si el nombre se parece a una que ya existe, el servidor lo avisa
- * con sugerencias antes de crear otra.
+ * Se ve dentro de «Mi perfil»: el docente administra sus materias sin agente —las
+ * que tiene, el catálogo de la red, crear la que falta, asignarse una o quitarse
+ * otra—. Si el nombre se parece a una que ya existe, el servidor lo avisa con
+ * sugerencias antes de crear otra.
+ *
+ * No trae armazón propio: lo pinta la pantalla que lo use.
  */
 @Component({
-  selector: 'app-mis-materias',
-  imports: [ReactiveFormsModule, LayoutComponent],
-  templateUrl: './mis-materias.component.html',
+  selector: 'app-materias-panel',
+  imports: [ReactiveFormsModule],
+  templateUrl: './materias-panel.component.html',
 })
-export class MisMateriasComponent {
-  private readonly auth = inject(AuthService);
+export class MateriasPanelComponent {
   private readonly service = inject(DocenteMateriasService);
   private readonly fb = inject(FormBuilder);
 
@@ -46,14 +45,8 @@ export class MisMateriasComponent {
     descripcion: [''],
   });
 
-  readonly nombreUsuario = computed(() => {
-    const u = this.auth.currentUser();
-    return u ? `${u.nombres} ${u.apellidoPaterno}`.trim() : '';
-  });
-
-  readonly rolLayout = computed(() =>
-    this.auth.currentUser()?.perteneceALaComunidad ? 'DOCENTE_SOLITARIO' : 'DOCENTE',
-  );
+  /** Cuántas materias tiene ya: se muestra en el resumen del perfil. */
+  readonly total = computed(() => this.materias().length);
 
   constructor() {
     this.cargar();
@@ -174,10 +167,5 @@ export class MisMateriasComponent {
     this.sugerencias.set([]);
     this.formulario.patchValue({ nombre: sugerida.nombre });
     this.buscarCatalogo(sugerida.nombre);
-  }
-
-  logout(): void {
-    this.auth.logout();
-    location.assign('/login');
   }
 }

@@ -494,7 +494,7 @@
 
 <!-- Perfil: datos reales de /usuarios/me -->
 @if (perfilAbierto()) {
-  <app-modal title="Mi perfil" size="sm" (cerrado)="cerrarPerfil()">
+  <app-modal title="Mi perfil" size="md" (cerrado)="cerrarPerfil()">
     <div class="perfil">
       <div class="perfil-head">
         @if (foto(); as imagen) {
@@ -608,6 +608,14 @@
             </dd>
           </div>
         </dl>
+
+        @if (esDocente()) {
+          <!-- Fase 7: las materias se editan junto con el perfil, no en una
+               pantalla aparte. -->
+          <div class="perfil-materias">
+            <app-materias-panel />
+          </div>
+        }
 
         <div class="perfil-correo">
           <h3>Cambiar el correo</h3>

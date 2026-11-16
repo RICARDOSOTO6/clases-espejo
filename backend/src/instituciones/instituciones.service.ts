@@ -10,7 +10,7 @@ import { PrismaService } from '../prisma/prisma.service';
 import { UpdateInstitucionDto } from './dto/update-institucion.dto';
 import { ESTADO_CACE_APROBADA } from '../common/estados';
 import { estadoHabilitacion } from '../common/institucion-habilitada';
-import { TIPO_INSTITUCION } from '../common/comunidad';
+import { TIPO_COMUNIDAD, TIPO_INSTITUCION } from '../common/comunidad';
 
 /** Carpeta donde se guardan los logos (dentro de `uploads`). */
 export const LOGOS_DIR = join(process.cwd(), 'uploads', 'instituciones');
@@ -24,9 +24,9 @@ export class InstitucionesService {
    * CACE**: una pendiente, rechazada o vetada no puede recibir clases espejo, y
    * ofrecerla como destino sería dejar al docente proponer algo imposible.
    */
-  async listar(usuarioId: number) {
+  async listar(usuarioId: number, opciones: { conRed?: boolean } = {}) {
     const propias = await this.institucionesPropias(usuarioId);
-    return this.prisma.institucion.findMany({
+    const reales = await this.prisma.institucion.findMany({
       where: {
         activa: true,
         registroCompleto: true,
@@ -52,6 +52,37 @@ export class InstitucionesService {
       },
       orderBy: { nombre: 'asc' },
     });
+
+    if (!opciones.conRed) return reales;
+
+    // Fase 7: la red de la CACE se ofrece como destino en el formulario de
+    // solicitud. No es una institución real (decisión cerrada de la fase 6): quien
+    // la elija tiene que elegir además al docente, porque no hay nadie que asigne.
+    // Se devuelve sin país ni bandera y con su `tipo`, que es como el frontend sabe
+    // que tiene que pedir el docente.
+    const red = await this.prisma.institucion.findFirst({
+      where: { tipo: TIPO_COMUNIDAD, activa: true },
+      select: { id: true, nombre: true },
+    });
+    if (!red) return reales;
+
+    return [
+      {
+        id: red.id,
+        nombre: red.nombre,
+        pais: '',
+        codigoPais: '',
+        estado: 'APROBADA',
+        ciudad: '',
+        telefono: '',
+        correoInstitucional: '',
+        direccion: '',
+        logoUrl: null,
+        registroCompleto: true,
+        tipo: TIPO_COMUNIDAD,
+      },
+      ...reales,
+    ];
   }
 
   /**

@@ -61,8 +61,15 @@ export class InstitucionesController {
   }
 
   @Get()
-  listar(@CurrentUser('sub') usuarioId: number) {
-    return this.institucionesService.listar(usuarioId);
+  listar(
+    @CurrentUser('sub') usuarioId: number,
+    @Query('conRed') conRed?: string,
+  ) {
+    // Fase 7: el formulario de solicitud pide la lista **con la red** para poder
+    // ofrecerla como destino; el resto de pantallas la sigue sin ver.
+    return this.institucionesService.listar(usuarioId, {
+      conRed: conRed === '1' || conRed === 'true',
+    });
   }
 
   @Get('mia')

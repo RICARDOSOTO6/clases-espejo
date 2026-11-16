@@ -29,7 +29,7 @@ import { LoginComponent } from './features/auth/login/login.component';
 import { RegisterComponent } from './features/auth/register/register.component';
 import { VerificacionComponent } from './features/verificacion/verificacion.component';
 import { LayoutComponent } from './shared/components/layout/layout.component';
-import { MisMateriasComponent } from './features/mis-materias/mis-materias.component';
+import { MateriasPanelComponent } from './shared/components/materias-panel/materias-panel.component';
 import { DocenteMateriasService } from './core/services/docente-materias.service';
 import { SolicitudesColaboracionComponent } from './features/solicitudes/solicitudes.component';
 import { SolicitudesColaboracionService } from './core/services/solicitudes-colaboracion.service';
@@ -276,9 +276,9 @@ describe('Accesibilidad de las pantallas principales', () => {
       contenedor.remove();
     }
   });
-  it('«Mis materias» no tiene violaciones graves', async () => {
+  it('el panel de materias del perfil no tiene violaciones graves', async () => {
     TestBed.configureTestingModule({
-      imports: [MisMateriasComponent],
+      imports: [MateriasPanelComponent],
       providers: [
         provideRouter([]),
         { provide: AuthService, useValue: authSimulado() },
@@ -286,7 +286,7 @@ describe('Accesibilidad de las pantallas principales', () => {
         { provide: DocenteMateriasService, useValue: materiasSimuladas() },
       ],
     });
-    await revisar(MisMateriasComponent);
+    await revisar(MateriasPanelComponent);
   });
 
   it('la bandeja de solicitudes con el buscador no tiene violaciones graves', async () => {

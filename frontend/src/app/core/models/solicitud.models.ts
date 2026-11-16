@@ -117,6 +117,11 @@ export interface CreateSolicitudDto {
   titulo: string;
   objetivo: string;
   fechaPropuesta: string;
+  /**
+   * Fase 7: cuando el destino es la red de la CACE no hay institución que asigne,
+   * así que la propuesta va directa al docente elegido.
+   */
+  docenteDestinoUsuarioId?: number;
 }
 
 export interface RevisarSolicitudDto {

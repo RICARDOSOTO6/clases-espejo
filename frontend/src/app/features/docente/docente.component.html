@@ -52,14 +52,12 @@
               Ir a mi panel de agente
             </button>
           }
-          @if (usuario?.perteneceALaComunidad) {
-            <a class="btn btn-primary welcome-action" routerLink="/clases/nueva"> Nueva clase </a>
-            <a class="btn btn-secondary" routerLink="/solicitudes"> Solicitar colaboración </a>
-          } @else {
-            <button class="btn btn-primary welcome-action" (click)="openNueva()">
-              Nueva solicitud
-            </button>
-          }
+          <!-- Fase 7: un solo camino para pedir una clase, igual para los docentes
+               con institución y para los de la red. Los botones de «Nueva clase» y
+               «Solicitar colaboración» se retiraron. -->
+          <button class="btn btn-primary welcome-action" (click)="openNueva()">
+            Nueva solicitud
+          </button>
         </div>
       </div>
     </section>
@@ -323,10 +321,50 @@
         <select id="s-destino" formControlName="institucionDestinoId" (change)="onDestinoChange()">
           <option [ngValue]="null" disabled>Selecciona una institución</option>
           @for (i of instituciones(); track i.id) {
-            <option [ngValue]="i.id">{{ i.nombre }} ({{ i.pais }})</option>
+            <option [ngValue]="i.id">
+              {{ i.tipo === 'COMUNIDAD' ? i.nombre + ' — elegir docente' : i.nombre + ' (' + i.pais + ')' }}
+            </option>
           }
         </select>
       </div>
+
+      @if (destinoEsLaRed()) {
+        <!-- Fase 7: la red no tiene quien asigne, así que aquí se elige a la persona. -->
+        <div class="form-field">
+          <label for="s-docente-red">Docente de la Comunidad</label>
+          <input
+            id="s-docente-red"
+            type="search"
+            placeholder="Busca por nombre o materia"
+            (input)="buscarDocenteDeLaRed($any($event.target).value)"
+          />
+          <p class="field-hint">
+            La red de la CACE no asigna a nadie: elige tú al docente con el que quieres la clase.
+          </p>
+          @if (buscandoDocente()) {
+            <p class="muted">Buscando…</p>
+          }
+          <ul class="resultados-docente">
+            @for (d of docentesDeLaRed(); track d.usuarioId) {
+              <li>
+                <button
+                  type="button"
+                  class="btn btn-secondary"
+                  [class.elegido]="solicitudForm.controls.docenteDestinoUsuarioId.value === d.usuarioId"
+                  (click)="elegirDocenteDeLaRed(d)"
+                >
+                  {{ d.nombre }}
+                  @if (d.materias.length) {
+                    <span class="muted">— {{ d.materias.join(', ') }}</span>
+                  }
+                </button>
+              </li>
+            } @empty {
+              <li class="muted">Nadie coincide con esa búsqueda.</li>
+            }
+          </ul>
+        </div>
+      }
 
       <div class="form-field">
         <label for="s-materia-destino">Materia destino (opcional)</label>

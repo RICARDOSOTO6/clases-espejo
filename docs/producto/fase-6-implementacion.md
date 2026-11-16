@@ -525,3 +525,42 @@ camino completo de la fase 1 en la base de prueba:
 red (directorio, mis materias, aviso de solo lectura) no se actualizaron en
 `docs/producto/`. El sistema funciona y está probado; las capturas son material
 para la revisión de experiencia.
+
+## Fase 7 · Un solo formulario de solicitud y las materias en el perfil
+
+Cambios pedidos después de cerrar la fase 6:
+
+1. **Un solo camino para pedir una clase.** Los botones «Nueva clase» y «Solicitar
+   colaboración» desaparecen; queda **«Nueva solicitud»**, el mismo formulario para
+   un docente con institución y para un miembro de la red.
+2. **La red entre los destinos.** El selector de institución incluye la **Comunidad
+   de Apoyo a Clases Espejo**. Si se elige, hay que **elegir al docente**: la red no
+   tiene agente ni secretaría que asigne. Si se elige una institución real, sigue
+   siendo el instituto quien asigna.
+3. **«Mis materias» se unifica con «Mi perfil».** Las materias se editan dentro del
+   perfil; la pantalla suelta desaparece y `/mis-materias` redirige al panel.
+
+### Cómo quedó cada caso
+
+| Quien pide | Destino elegido | Qué pasa |
+|---|---|---|
+| Docente de una institución | Otra institución | Solicitud institucional: la decide el agente del destino, que asigna al docente (flujo de la fase 4, sin cambios) |
+| Docente de una institución o de la red | La **red** + un docente | Solicitud **directa**: le llega al docente elegido y él decide; la red no aprueba nada |
+| Cualquiera | La red **sin** elegir docente | Se rechaza con un mensaje que lo explica |
+
+La decisión cerrada de la fase 6 se respeta: la red **no** es un destino
+institucional —no se le pide una clase «a la Comunidad»—; lo que se elige es a una
+persona, y la petición se guarda como solicitud directa.
+
+### Comprobaciones
+
+| Comprobación | Resultado |
+|---|---|
+| Suite nueva `backend/test/fase7-solicitud-unica.e2e-spec.ts` | **4 de 4** |
+| — `GET /instituciones` no incluye la red; `?conRed=1` sí, sin país ni bandera | sí |
+| — pedir a la red sin docente | **400** con explicación |
+| — pedir a la red con docente | **201** y aparece en la bandeja del docente elegido como directa |
+| — institución real | **201**, sin asignación todavía: la asigna su agente |
+| e2e completo | **38 suites · 279 pruebas** |
+| Unitarias del backend · pruebas del frontend | 131 · 58 |
+| `tsc`, `ngc`, `lint:ci`, `nest build`, `ng build` | limpios |

@@ -6,6 +6,9 @@ import {
 } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { exigirAgenteHabilitado } from '../common/institucion-habilitada';
+import { esComunidad, PERTENENCIA_SELECT } from '../common/comunidad';
+import { SolicitudesColaboracionService } from '../solicitudes-colaboracion/solicitudes-colaboracion.service';
+import { DESTINO_DOCENTE } from '../common/solicitudes-colaboracion';
 import { CreateSolicitudDto } from './dto/create-solicitud.dto';
 import { UpdateSolicitudDto } from './dto/update-solicitud.dto';
 import { RevisarSolicitudDto } from './dto/revisar-solicitud.dto';
@@ -60,7 +63,12 @@ const ESTADOS_VISIBLES_PARA_DESTINO: string[] = [
 
 @Injectable()
 export class SolicitudesService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    // Fase 7: cuando el destino es la red, la propuesta se guarda como solicitud
+    // directa y la decide el docente elegido.
+    private readonly colaboracion: SolicitudesColaboracionService,
+  ) {}
 
   async crear(usuarioId: number, dto: CreateSolicitudDto) {
     // Un agente cuya institución no está aprobada (o cuyo alta aún no está
@@ -81,6 +89,28 @@ export class SolicitudesService {
       throw new NotFoundException('La asignación de origen no es válida');
     }
 
+    // Fase 7: la red no es un destino institucional (decisión cerrada de la fase
+    // 6), así que pedirle una clase es pedírsela a **una persona**: la solicitud
+    // va directa al docente elegido y él decide. La institución real sigue
+    // recibiendo la propuesta y asignando a su docente. Se resuelve **antes** de la
+    // regla «destino distinto del origen», porque en la red el origen y el destino
+    // son la misma institución: lo que distingue es la persona.
+    const destino = await this.prisma.institucion.findFirst({
+      where: { id: dto.institucionDestinoId, activa: true },
+      select: {
+        ...PERTENENCIA_SELECT,
+        estadoCace: true,
+        motivoCace: true,
+      },
+    });
+    if (!destino)
+      throw new NotFoundException('Institución destino no encontrada');
+    this.exigirInstitucionAprobada(destino, 'destino');
+
+    if (esComunidad(destino)) {
+      return this.crearHaciaLaRed(usuarioId, dto, destino.nombre);
+    }
+
     if (
       dto.institucionDestinoId === asignacion.docenteInstitucion.institucionId
     ) {
@@ -96,14 +126,6 @@ export class SolicitudesService {
       select: { nombre: true, estadoCace: true, motivoCace: true },
     });
     this.exigirInstitucionAprobada(origen, 'origen');
-
-    const destino = await this.prisma.institucion.findFirst({
-      where: { id: dto.institucionDestinoId, activa: true },
-      select: { nombre: true, estadoCace: true, motivoCace: true },
-    });
-    if (!destino)
-      throw new NotFoundException('Institución destino no encontrada');
-    this.exigirInstitucionAprobada(destino, 'destino');
 
     if (dto.materiaDestinoId != null) {
       const materiaDestino = await this.prisma.materia.findFirst({
@@ -130,6 +152,43 @@ export class SolicitudesService {
         estado: ESTADO_SOLICITUD_PENDIENTE,
       },
       include: this.includeCompleto(),
+    });
+  }
+
+  /**
+   * Propuesta a un miembro de la **Comunidad**: se convierte en una solicitud
+   * directa, sin institución que asigne ni aviso institucional (la red no tiene
+   * agente). El docente elegido la acepta o la rechaza desde su bandeja.
+   */
+  private async crearHaciaLaRed(
+    usuarioId: number,
+    dto: CreateSolicitudDto,
+    nombreDeLaRed: string,
+  ) {
+    if (dto.docenteDestinoUsuarioId == null) {
+      throw new BadRequestException(
+        'Para pedirle una clase a la Comunidad hay que elegir al docente: la red no asigna a nadie.',
+      );
+    }
+    const materia = dto.materiaDestinoId
+      ? await this.prisma.materia.findFirst({
+          where: {
+            id: dto.materiaDestinoId,
+            institucion: { tipo: 'COMUNIDAD' },
+          },
+          select: { nombre: true },
+        })
+      : null;
+    return this.colaboracion.crear(usuarioId, {
+      destinoTipo: DESTINO_DOCENTE,
+      docenteDestinoUsuarioId: dto.docenteDestinoUsuarioId,
+      titulo: dto.titulo,
+      materia: materia?.nombre ?? 'Clase espejo',
+      nivelEducativo: 'No especificado',
+      objetivo: dto.objetivo,
+      fechaInicio: dto.fechaPropuesta,
+      // El objetivo es lo que leerá la otra parte, y la red ya está en el destino.
+      mensaje: `${dto.objetivo} (Propuesta enviada desde el formulario de ${nombreDeLaRed}.)`,
     });
   }
 
