@@ -212,17 +212,32 @@ export class SolicitudesColaboracionService {
           'Para pedirle colaboración a una institución hay que decir cuál.',
         );
       }
+      // Fase 6: solo una institución **real** es destino institucional. La red
+      // no se pide como bloque, y una institución archivada o sin aprobar tampoco
+      // puede recibir solicitudes.
       const institucion = await this.prisma.institucion.findFirst({
         where: {
           id: dto.institucionDestinoId,
+          tipo: 'INSTITUCION',
           esTemporal: false,
           activa: true,
+          archivadaEn: null,
+          estadoCace: 'APROBADA',
         },
         select: { id: true },
       });
       if (!institucion) {
-        throw new NotFoundException(
-          'Esa institución no existe o no está activa.',
+        throw new BadRequestException(
+          'Esa institución no existe, no está activa o no recibe solicitudes.',
+        );
+      }
+      // Sin docentes activos no hay a quién asignarle la clase.
+      const docentesActivos = await this.prisma.docenteInstitucion.count({
+        where: { institucionId: institucion.id, activo: true },
+      });
+      if (docentesActivos === 0) {
+        throw new BadRequestException(
+          'Esa institución todavía no tiene docentes activos: pídesela a un docente concreto.',
         );
       }
       institucionDestinoId = institucion.id;
@@ -232,12 +247,20 @@ export class SolicitudesColaboracionService {
           'Para pedirle colaboración a un docente hay que decir a cuál.',
         );
       }
+      // Fase 6: el docente destino tiene que estar disponible de verdad: cuenta
+      // activa, correo confirmado y un vínculo activo (su institución o la red).
       const docente = await this.prisma.docente.findFirst({
-        where: { usuarioId: dto.docenteDestinoUsuarioId },
+        where: {
+          usuarioId: dto.docenteDestinoUsuarioId,
+          usuario: { activo: true, correoVerificado: true },
+          instituciones: { some: { activo: true } },
+        },
         select: { id: true, usuarioId: true },
       });
       if (!docente) {
-        throw new NotFoundException('Ese docente no existe.');
+        throw new BadRequestException(
+          'Ese docente no está disponible para recibir solicitudes: puede estar inactivo, con el correo sin confirmar o sin institución activa.',
+        );
       }
       if (docente.id === contexto.docenteId) {
         throw new BadRequestException(
@@ -304,6 +327,61 @@ export class SolicitudesColaboracionService {
     }
 
     return this.detalle(usuarioId, creada.id);
+  }
+
+  /**
+   * **Avisos de solo lectura** para una institución (fase 6.4).
+   *
+   * Devuelve las solicitudes **dirigidas a sus docentes**: la institución queda
+   * informada, pero no puede aprobarlas, rechazarlas ni asignarlas. Es una
+   * bandeja informativa, sin botones de decisión.
+   */
+  async solicitudesDirectasDe(usuarioId: number, institucionId: number) {
+    await this.exigirMiembroDeLaInstitucion(usuarioId, institucionId);
+
+    const filas = await this.prisma.solicitudColaboracion.findMany({
+      where: {
+        destinoTipo: DESTINO_DOCENTE,
+        docenteDestino: {
+          instituciones: { some: { institucionId, activo: true } },
+        },
+      },
+      include: this.include(),
+      orderBy: { creadoEn: 'desc' },
+      take: 100,
+    });
+
+    return filas.map((fila) => ({
+      id: fila.id,
+      estado: estadoVisible(fila),
+      titulo: fila.titulo,
+      materia: fila.materia,
+      nivelEducativo: fila.nivelEducativo,
+      creadoEn: fila.creadoEn,
+      expiraEn: fila.expiraEn,
+      // Cuándo se avisó a la institución; si es una solicitud a un miembro de la
+      // red no hay aviso y queda nulo.
+      institucionNotificadaEn: fila.institucionNotificadaEn,
+      solicitante: {
+        nombre: [
+          fila.solicitante.nombres,
+          fila.solicitante.apellidoPaterno,
+          fila.solicitante.apellidoMaterno,
+        ]
+          .filter(Boolean)
+          .join(' '),
+      },
+      docente: {
+        usuarioId: fila.docenteDestino?.usuario.id ?? null,
+        nombre: [
+          fila.docenteDestino?.usuario.nombres,
+          fila.docenteDestino?.usuario.apellidoPaterno,
+          fila.docenteDestino?.usuario.apellidoMaterno,
+        ]
+          .filter(Boolean)
+          .join(' '),
+      },
+    }));
   }
 
   /** El solicitante retira su solicitud mientras nadie la resolvió. */

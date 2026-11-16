@@ -215,3 +215,50 @@ Corregido: la ruta ya devuelve JSON.
 | e2e completo | **32 suites · 238 pruebas** |
 | Unitarias del backend · pruebas del frontend | 130 · 56 |
 | `tsc`, `ngc`, `lint:ci`, `nest build`, `ng build` | limpios |
+
+## 6.4 · Solicitudes dirigidas y aviso institucional
+
+### Destinos validados
+
+- **Institución**: tiene que ser real (`tipo = INSTITUCION`), estar activa,
+  aprobada por la CACE y **sin archivar**; además necesita al menos un docente
+  activo al que asignarle la clase. La **Comunidad nunca es un destino
+  institucional**: a la red se le pide a un docente concreto.
+- **Docente**: cuenta activa, correo confirmado y un vínculo activo (su
+  institución o la red). Un docente inactivo, con el correo sin confirmar o sin
+  pertenencia no puede recibir solicitudes.
+
+### Aviso institucional de solo lectura
+
+- Solicitud directa a un docente **con institución**: se marca
+  `institucionNotificadaEn`; no se crea aprobación ni asignación institucional.
+- Solicitud directa a un miembro de la **red**: `institucionNotificadaEn` queda
+  nulo y no se avisa a nadie, porque no hay institución detrás.
+- `GET /instituciones/:id/solicitudes/directas`: bandeja **informativa** para el
+  agente o la secretaría. Devuelve las solicitudes dirigidas a sus docentes con
+  estado y fecha del aviso, sin datos de contacto y **sin ninguna ruta para
+  aprobarlas, rechazarlas o asignarlas**.
+- El panel del agente gana la tarjeta «Solicitudes directas a mis docentes», con
+  la nota de que es de solo lectura y sin botones.
+
+### Comprobaciones del bloque 6.4
+
+| Comprobación | Resultado |
+|---|---|
+| Suite nueva `test/solicitudes-directas.e2e-spec.ts` | **10 de 10** |
+| — la red no es destino institucional | **400** |
+| — institución archivada / docente inactivo / correo sin confirmar | **400** |
+| — directa a docente con institución: aviso sí, aprobación no | sí |
+| — la institución no puede asignar ni revisar una directa | **403** |
+| — directa a la red: sin aviso (`institucionNotificadaEn` nulo) | sí |
+| — el docente acepta y se crea la clase | sí |
+| — la bandeja informativa no trae correos ni teléfonos | sí |
+| — nadie resuelve una solicitud ajena | **403** |
+| Panel del agente en navegador ([`verificar-fase6-avisos.mjs`](../../backend/scripts/verificar-fase6-avisos.mjs)) | **8 comprobaciones, 0 fallos**: la API responde 200; la tarjeta existe, dice «solo lectura», **0 botones** de decisión, 0 correos, sin desbordamiento a 1366×900 ni 390×844, consola limpia |
+| e2e completo | **33 suites · 248 pruebas** |
+| Unitarias backend · pruebas frontend | 130 · 56 |
+| `tsc`, `ngc`, `lint:ci`, `nest build`, `ng build` | limpios |
+
+**Un fallo encontrado al comprobarlo en el navegador:** la tarjeta se insertó
+dentro de un `@if (participacionesPendientes().length > 0)`, así que no aparecía
+cuando no había participaciones pendientes. Se movió fuera y ahora se ve siempre.

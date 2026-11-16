@@ -112,6 +112,19 @@ export class SolicitudesInstitucionController {
     return this.service.bandejaDeLaInstitucion(usuarioId, institucionId);
   }
 
+  /**
+   * **Avisos de solo lectura** (fase 6.4): las solicitudes dirigidas a sus
+   * docentes. La institución queda informada, pero no puede aprobarlas,
+   * rechazarlas ni asignarlas: por eso no hay rutas de decisión para ellas.
+   */
+  @Get('directas')
+  solicitudesDirectas(
+    @CurrentUser('sub') usuarioId: number,
+    @Param('institucionId', ParseIntPipe) institucionId: number,
+  ) {
+    return this.service.solicitudesDirectasDe(usuarioId, institucionId);
+  }
+
   /** La institución la abre: pasa a «en revisión». */
   @Post(':solicitudId/revisar')
   revisar(

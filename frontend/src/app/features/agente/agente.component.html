@@ -845,8 +845,68 @@
         }
       </section>
 
+        <section class="card" id="solicitudes-directas">
+        <div class="card-head">
+          <div class="card-head-title">
+            <span class="card-head-icon" aria-hidden="true">
+              <svg
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M4 4h16v16H4z" />
+                <path d="m4 7 8 6 8-6" />
+              </svg>
+            </span>
+            <h2 id="solicitudes-directas">Solicitudes directas a mis docentes</h2>
+            <span class="card-head-count">{{ solicitudesDirectas().length }}</span>
+          </div>
+        </div>
+        <p class="muted">
+          Solo lectura: estas solicitudes van dirigidas a un docente concreto y las
+          responde él. Tu institución queda informada, sin aprobar ni bloquear nada.
+        </p>
+
+        @if (solicitudesDirectas().length === 0) {
+          <p class="muted">Todavía no hay solicitudes dirigidas a tus docentes.</p>
+        } @else {
+          <div class="tabla-scroll">
+            <table class="tabla">
+              <thead>
+                <tr>
+                  <th>Solicita</th>
+                  <th>Para</th>
+                  <th>Clase</th>
+                  <th>Materia</th>
+                  <th>Estado</th>
+                  <th>Aviso</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (aviso of solicitudesDirectas(); track aviso.id) {
+                  <tr>
+                    <td>{{ aviso.solicitante.nombre }}</td>
+                    <td>{{ aviso.docente.nombre }}</td>
+                    <td>{{ aviso.titulo }}</td>
+                    <td>{{ aviso.materia }}</td>
+                    <td><span class="estado">{{ aviso.estado }}</span></td>
+                    <td>{{ aviso.institucionNotificadaEn ? 'Avisada' : '—' }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+      </section>
       @if (participacionesPendientes().length > 0) {
-        <section class="card" id="participaciones-pendientes">
+
+
+      <section class="card" id="participaciones-pendientes">
           <div class="card-head">
             <div class="card-head-title">
               <span class="card-head-icon" aria-hidden="true">

@@ -12,6 +12,10 @@ import {
 } from '../../core/services/agentes.service';
 import { MateriasService } from '../../core/services/materias.service';
 import { InstitucionesService } from '../../core/services/instituciones.service';
+import {
+  AvisoSolicitudDirecta,
+  SolicitudesColaboracionService,
+} from '../../core/services/solicitudes-colaboracion.service';
 import { SolicitudesService } from '../../core/services/solicitudes.service';
 import { ProyectosService } from '../../core/services/proyectos.service';
 import { ParticipantesService } from '../../core/services/participantes.service';
@@ -65,6 +69,7 @@ export class AgenteComponent implements OnInit, OnDestroy {
   private readonly materiasService = inject(MateriasService);
   private readonly institucionesService = inject(InstitucionesService);
   private readonly solicitudesService = inject(SolicitudesService);
+  private readonly colaboracion = inject(SolicitudesColaboracionService);
   private readonly proyectosService = inject(ProyectosService);
   private readonly participantesService = inject(ParticipantesService);
   private readonly recordatoriosService = inject(RecordatoriosService);
@@ -259,6 +264,13 @@ export class AgenteComponent implements OnInit, OnDestroy {
 
   // --- Solicitudes recibidas (Semana 4) ---
   solicitudesEntrantes = signal<SolicitudEntrante[]>([]);
+
+  /**
+   * Avisos de **solo lectura** (fase 6.4): solicitudes dirigidas a los docentes
+   * de la institución. La institución queda informada y no puede decidirlas, por
+   * eso aquí no hay botones de aceptar, rechazar ni asignar.
+   */
+  solicitudesDirectas = signal<AvisoSolicitudDirecta[]>([]);
   proyectos = signal<Proyecto[]>([]);
 
   /** Agenda de recordatorios: vencimientos, clases próximas y tareas. */
@@ -596,12 +608,25 @@ export class AgenteComponent implements OnInit, OnDestroy {
     });
   }
 
+  /**
+   * Carga los avisos de solo lectura para una institución. Si falla, la sección
+   * queda vacía y el resto del panel sigue funcionando: es informativa.
+   */
+  cargarSolicitudesDirectas(institucionId: number): void {
+    this.colaboracion.directasDeLaInstitucion(institucionId).subscribe({
+      next: (filas) => this.solicitudesDirectas.set(filas ?? []),
+      error: () => this.solicitudesDirectas.set([]),
+    });
+  }
+
   cargarInstitucion(): void {
     this.institucionesService.obtenerMia().subscribe({
       next: (r) => {
         this.institucion.set(r);
         this.institucionCargada.set(true);
         this.publicarEnLayout();
+        // La bandeja informativa necesita el id de la institución.
+        this.cargarSolicitudesDirectas(r.id);
         // Solo tiene sentido pedir las altas si el agente ya puede operar.
         if (r.puedeOperar) {
           this.cargarAltasPendientes();

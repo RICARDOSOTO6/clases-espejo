@@ -70,6 +70,23 @@ export interface NuevaSolicitud {
 }
 
 /**
+ * **Aviso de solo lectura** para una institución (fase 6.4): una solicitud
+ * dirigida a uno de sus docentes. La institución queda informada y nada más.
+ */
+export interface AvisoSolicitudDirecta {
+  id: number;
+  estado: string;
+  titulo: string;
+  materia: string;
+  nivelEducativo: string;
+  creadoEn: string;
+  expiraEn: string | null;
+  institucionNotificadaEn: string | null;
+  solicitante: { nombre: string };
+  docente: { usuarioId: number | null; nombre: string };
+}
+
+/**
  * Solicitudes directas de colaboración (fase 5).
  *
  * El canal directo: pedirle una clase a una institución (que asigna a un docente
@@ -130,6 +147,18 @@ export class SolicitudesColaboracionService {
   bandejaDeLaInstitucion(institucionId: number): Observable<SolicitudColaboracion[]> {
     return this.http.get<SolicitudColaboracion[]>(
       `${API_URL}/instituciones/${institucionId}/solicitudes`,
+    );
+  }
+
+  /**
+   * **Solo lectura** (fase 6.4): las solicitudes dirigidas a los docentes de la
+   * institución. No hay ninguna operación para aprobarlas o rechazarlas.
+   */
+  directasDeLaInstitucion(
+    institucionId: number,
+  ): Observable<AvisoSolicitudDirecta[]> {
+    return this.http.get<AvisoSolicitudDirecta[]>(
+      `${API_URL}/instituciones/${institucionId}/solicitudes/directas`,
     );
   }
 
