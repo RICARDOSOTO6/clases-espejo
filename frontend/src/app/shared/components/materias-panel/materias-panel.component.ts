@@ -23,6 +23,107 @@ import { extraerMensajeError } from '../../../core/utils/http-error.util';
   selector: 'app-materias-panel',
   imports: [ReactiveFormsModule],
   templateUrl: './materias-panel.component.html',
+  // Estilos propios y discretos: la sección vive dentro de «Mi perfil» y no debe
+  // competir con lo que ya hay allí (ni con tarjetas ni con títulos grandes).
+  styles: [
+    `
+      .materias {
+        border-top: 1px solid #e5e7eb;
+        padding-top: 0.9rem;
+        margin-top: 0.9rem;
+        font-size: 0.9rem;
+      }
+      .materias-cabeza {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 0.5rem;
+      }
+      .materias-cabeza h3 {
+        margin: 0;
+        font-size: 0.95rem;
+        font-weight: 600;
+      }
+      .materias-periodo {
+        font-size: 0.75rem;
+        color: #6b7280;
+      }
+      .materias-nota,
+      .materias-vacio {
+        margin: 0.35rem 0 0.5rem;
+        font-size: 0.8rem;
+        color: #6b7280;
+      }
+      .materias-lista {
+        list-style: none;
+        margin: 0.4rem 0 0;
+        padding: 0;
+      }
+      .materias-lista li {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.35rem 0;
+        border-bottom: 1px solid #f1f2f4;
+      }
+      .materias-lista li:last-child {
+        border-bottom: none;
+      }
+      .materias-nombre {
+        flex: 1 1 auto;
+        font-weight: 500;
+      }
+      .materias-detalle {
+        font-size: 0.75rem;
+        color: #6b7280;
+      }
+      .materias-accion {
+        flex: 0 0 auto;
+        padding: 0.15rem 0.6rem;
+        font-size: 0.78rem;
+      }
+      .materias-pliegue {
+        margin-top: 0.6rem;
+        border-top: 1px solid #f1f2f4;
+        padding-top: 0.5rem;
+      }
+      .materias-pliegue > summary {
+        cursor: pointer;
+        font-size: 0.85rem;
+        font-weight: 500;
+        color: #1f4e79;
+      }
+      .materias-etiqueta,
+      .materias-campo label {
+        display: block;
+        font-size: 0.78rem;
+        color: #4b5563;
+        margin: 0.5rem 0 0.2rem;
+      }
+      .materias-campo input,
+      .materias-pliegue input {
+        width: 100%;
+      }
+      .materias-error {
+        margin: 0.2rem 0 0;
+        font-size: 0.75rem;
+        color: #b91c1c;
+      }
+      .materias-acciones {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.4rem;
+        margin-top: 0.6rem;
+      }
+      .materias-sugerencias {
+        margin-top: 0.5rem;
+      }
+      .materias .alert {
+        margin: 0.4rem 0;
+        font-size: 0.8rem;
+      }
+    `,
+  ],
 })
 export class MateriasPanelComponent {
   private readonly service = inject(DocenteMateriasService);

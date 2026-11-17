@@ -609,9 +609,10 @@
           </div>
         </dl>
 
-        @if (esDocente()) {
-          <!-- Fase 7: las materias se editan junto con el perfil, no en una
-               pantalla aparte. -->
+        @if (esDeLaComunidad()) {
+          <!-- Fase 7: las materias se editan junto con el perfil, no en una pantalla
+               aparte. Es **solo para los docentes de la red**: un docente con
+               institución tiene sus materias por la institución y no las elige él. -->
           <div class="perfil-materias">
             <app-materias-panel />
           </div>

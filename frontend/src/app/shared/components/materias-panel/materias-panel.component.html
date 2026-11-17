@@ -1,59 +1,57 @@
-<section class="card welcome">
-    <div class="welcome-text">
-      <h2 class="perfil-materias-titulo">Tus materias</h2>
-      <p>
-        Las materias de tu perfil. Aquí no
-        hay agente: las eliges tú.
-      </p>
-    </div>
+<!--
+  Materias del docente de la **red**, dentro de «Mi perfil».
+  Sin tarjetas ni encabezados grandes: el perfil ya tiene su jerarquía, y esto es una
+  sección más. Lo que se consulta (las materias que tengo) va a la vista; lo que se
+  usa de vez en cuando (buscar y crear) va plegado.
+-->
+<div class="materias">
+  <div class="materias-cabeza">
+    <h3>Materias</h3>
     @if (periodo()) {
-      <span class="estado">Periodo {{ periodo() }}</span>
+      <span class="materias-periodo">Periodo {{ periodo() }}</span>
     }
-  </section>
+  </div>
+  <p class="materias-nota">
+    En la Comunidad no hay agente: las materias las eliges tú.
+  </p>
 
   @if (error(); as mensaje) {
-    <div class="alerta alerta-error" role="alert">{{ mensaje }}</div>
+    <div class="alert alert-error" role="alert">{{ mensaje }}</div>
   }
   @if (aviso(); as mensaje) {
-    <div class="alerta alerta-ok" role="status">{{ mensaje }}</div>
+    <div class="alert alert-success" role="status">{{ mensaje }}</div>
   }
 
-  <section class="card">
-    <h2>Las que tengo</h2>
-    @if (cargando()) {
-      <p class="muted">Cargando…</p>
-    } @else if (materias().length === 0) {
-      <p class="muted">
-        Todavía no tienes materias. Busca una abajo y asígnatela, o crea la que
-        falte.
-      </p>
-    } @else {
-      <ul class="lista-materias">
-        @for (materia of materias(); track materia.id) {
-          <li>
-            <div>
-              <strong>{{ materia.nombre }}</strong>
-              @if (materia.descripcion) {
-                <span class="field-hint">{{ materia.descripcion }}</span>
-              }
-            </div>
-            <button
-              type="button"
-              class="btn btn-secondary"
-              [disabled]="trabajando() === materia.id"
-              (click)="quitarme(materia)"
-            >
-              Quitar
-            </button>
-          </li>
-        }
-      </ul>
-    }
-  </section>
+  @if (cargando()) {
+    <p class="materias-vacio">Cargando tus materias…</p>
+  } @else if (materias().length === 0) {
+    <p class="materias-vacio">
+      Todavía no tienes materias. Ábrelo abajo para buscar una o crear la que falte.
+    </p>
+  } @else {
+    <ul class="materias-lista">
+      @for (materia of materias(); track materia.id) {
+        <li>
+          <span class="materias-nombre">{{ materia.nombre }}</span>
+          @if (materia.descripcion) {
+            <span class="materias-detalle">{{ materia.descripcion }}</span>
+          }
+          <button
+            type="button"
+            class="btn btn-secondary materias-accion"
+            [disabled]="trabajando() === materia.id"
+            (click)="quitarme(materia)"
+          >
+            Quitar
+          </button>
+        </li>
+      }
+    </ul>
+  }
 
-  <section class="card">
-    <h2>Catálogo de la red</h2>
-    <label for="buscar-materia" class="label-buscador">Buscar materia</label>
+  <details class="materias-pliegue">
+    <summary>Buscar en el catálogo de la red</summary>
+    <label for="buscar-materia" class="materias-etiqueta">Buscar materia</label>
     <input
       id="buscar-materia"
       type="search"
@@ -63,24 +61,22 @@
       autocomplete="off"
     />
     @if (buscando()) {
-      <p class="field-hint">Buscando…</p>
+      <p class="materias-nota">Buscando…</p>
     }
     @if (catalogo().length === 0) {
-      <p class="muted">No hay materias con esa búsqueda. Puedes crear la tuya abajo.</p>
+      <p class="materias-nota">No hay materias con esa búsqueda. Puedes crear la tuya abajo.</p>
     } @else {
-      <ul class="lista-materias">
+      <ul class="materias-lista">
         @for (materia of catalogo(); track materia.id) {
           <li>
-            <div>
-              <strong>{{ materia.nombre }}</strong>
-              <span class="field-hint">{{ materia.clave }}</span>
-            </div>
+            <span class="materias-nombre">{{ materia.nombre }}</span>
+            <span class="materias-detalle">{{ materia.clave }}</span>
             @if (materia.asignada) {
-              <span class="estado">Ya la tienes</span>
+              <span class="materias-periodo">Ya la tienes</span>
             } @else {
               <button
                 type="button"
-                class="btn btn-secondary"
+                class="btn btn-secondary materias-accion"
                 [disabled]="trabajando() === materia.id"
                 (click)="asignarme(materia)"
               >
@@ -91,38 +87,36 @@
         }
       </ul>
     }
-  </section>
+  </details>
 
-  <section class="card">
-    <h2>Crear una materia que falte</h2>
+  <details class="materias-pliegue">
+    <summary>Crear una materia que falte</summary>
     <form [formGroup]="formulario" (ngSubmit)="crear(false)">
-      <div class="form-grid">
-        <div class="form-field">
-          <label for="m-nombre">Nombre de la materia</label>
-          <input id="m-nombre" formControlName="nombre" maxlength="160" />
-          @if (formulario.controls.nombre.touched && formulario.controls.nombre.invalid) {
-            <p class="field-error">Escribe al menos tres caracteres.</p>
-          }
-        </div>
-        <div class="form-field">
-          <label for="m-descripcion">Descripción (opcional)</label>
-          <input id="m-descripcion" formControlName="descripcion" maxlength="300" />
-        </div>
+      <div class="materias-campo">
+        <label for="m-nombre">Nombre de la materia</label>
+        <input id="m-nombre" formControlName="nombre" maxlength="160" />
+        @if (formulario.controls.nombre.touched && formulario.controls.nombre.invalid) {
+          <p class="materias-error">Escribe al menos tres caracteres.</p>
+        }
+      </div>
+      <div class="materias-campo">
+        <label for="m-descripcion">Descripción (opcional)</label>
+        <input id="m-descripcion" formControlName="descripcion" maxlength="300" />
       </div>
 
       @if (sugerencias().length > 0) {
-        <div class="sugerencias">
-          <p class="field-hint">
-            Ya existen materias parecidas. Si alguna es la tuya, úsala en vez de
-            crear otra:
+        <div class="materias-sugerencias">
+          <p class="materias-nota">
+            Ya existen materias parecidas. Si alguna es la tuya, úsala en vez de crear
+            otra:
           </p>
-          <ul class="lista-materias">
+          <ul class="materias-lista">
             @for (sugerida of sugerencias(); track sugerida.id) {
               <li>
-                <strong>{{ sugerida.nombre }}</strong>
+                <span class="materias-nombre">{{ sugerida.nombre }}</span>
                 <button
                   type="button"
-                  class="btn btn-secondary"
+                  class="btn btn-secondary materias-accion"
                   (click)="usarSugerencia(sugerida)"
                 >
                   Es esta
@@ -133,7 +127,7 @@
         </div>
       }
 
-      <div class="acciones">
+      <div class="materias-acciones">
         <button type="submit" class="btn btn-primary" [disabled]="trabajando() === -1">
           {{ trabajando() === -1 ? 'Creando…' : 'Crear materia' }}
         </button>
@@ -148,8 +142,9 @@
           </button>
         }
       </div>
-      <p class="field-hint">
+      <p class="materias-nota">
         Se crea en el catálogo de la red, sin duplicar por acentos ni mayúsculas.
       </p>
     </form>
-  </section>
+  </details>
+</div>

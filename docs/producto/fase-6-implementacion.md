@@ -608,3 +608,25 @@ materias y elegirlo.
 | — el docente ve el bloque «Solicitudes directas para ti» con su solicitud y el botón | sí |
 | — el buscador es un desplegable cerrado, con una opción por docente y sin botones sueltos | sí |
 | Texto duplicado en la documentación | corregido: el bloque se había insertado una vez por cada aparición de la tabla |
+
+### Las materias del perfil son solo de la red (y con su estilo)
+
+Un docente **con institución** no elige sus materias: se las asigna la institución.
+Así que la sección «Materias» del perfil quedó **solo para los miembros de la
+Comunidad** (se decide con la pertenencia, no con el rol).
+
+También cambió el aspecto: la sección venía con tarjetas y títulos grandes, que
+competían con el resto del perfil. Ahora es una sección más —título `h3`, nota en
+gris, filas separadas por una línea y el botón a la derecha—, y lo que se usa de vez
+en cuando (buscar en el catálogo y crear una materia) va **plegado** en dos
+desplegables.
+
+| Comprobación | Resultado |
+|---|---|
+| Navegador (`verificar-fase7-materias-perfil.mjs`) | **11 comprobaciones, 0 fallos** |
+| — un docente de la red ve la sección | sí, con título `h3` «Materias» |
+| — sin tarjetas ni `h2` dentro de la sección | 0 y 0 |
+| — dos desplegables (catálogo y crear) | sí |
+| — un docente **con institución** no la ve | sí, no aparece |
+| — sin desbordamiento a 1366×900 y consola limpia | sí |
+| Pruebas del frontend · `ngc` · `lint` · `ng build` | 58 · limpios |

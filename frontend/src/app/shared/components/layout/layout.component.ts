@@ -231,10 +231,6 @@ export class LayoutComponent implements OnInit {
 
   readonly perfilAbierto = signal(false);
 
-  /** ¿Quien está en pantalla es docente? Solo él administra sus materias. */
-  readonly esDocente = computed(
-    () => this.rol === 'DOCENTE' || this.rol === 'DOCENTE_SOLITARIO',
-  );
   readonly ayudaAbierta = signal(false);
   /** Guía interactiva: `true` mientras hay un recorrido en pantalla. */
   readonly guiaActiva = signal(false);
