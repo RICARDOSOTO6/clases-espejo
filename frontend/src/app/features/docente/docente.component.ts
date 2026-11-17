@@ -46,7 +46,8 @@ import { fechaLarga, fechaTexto, hoyTexto } from '../../core/utils/fecha.util';
     PremioTarjetaComponent,
   ],
   templateUrl: './docente.component.html',
-  // Fase 7: el buscador de docentes de la red, dentro del formulario de solicitud.
+  // Fase 7: el buscador de docentes de la red (en el formulario) y las filas de las
+  // solicitudes directas, que tienen su propia tarjeta en el panel.
   styles: [
     `
       .resultados-docente {
@@ -64,6 +65,57 @@ import { fechaLarga, fechaTexto, hoyTexto } from '../../core/utils/fecha.util';
       }
       .resultados-docente .btn.elegido {
         outline: 2px solid currentColor;
+      }
+
+      /* Solicitudes directas: una fila por solicitud, con el botón a la derecha y
+         sin romper el ritmo de las demás tarjetas del panel. */
+      .directas-nota {
+        margin: 0 0 0.6rem;
+        font-size: 0.85rem;
+      }
+      .directas-lista {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: grid;
+        gap: 0.4rem;
+      }
+      .directas-fila {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+        padding: 0.55rem 0.7rem;
+        border: 1px solid #e5e7eb;
+        border-radius: 8px;
+        background: #fafbfc;
+      }
+      .directas-texto {
+        display: grid;
+        gap: 0.15rem;
+        min-width: 0;
+      }
+      .directas-titulo {
+        font-size: 0.95rem;
+        overflow-wrap: anywhere;
+      }
+      .directas-meta {
+        font-size: 0.8rem;
+        color: #6b7280;
+      }
+      .directas-accion {
+        flex: 0 0 auto;
+        white-space: nowrap;
+      }
+      @media (max-width: 520px) {
+        .directas-fila {
+          flex-direction: column;
+          align-items: stretch;
+        }
+        .directas-accion {
+          width: 100%;
+          text-align: center;
+        }
       }
     `,
   ],

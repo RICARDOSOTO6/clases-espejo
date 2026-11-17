@@ -664,3 +664,24 @@ nuevas. Además la etiqueta del selector muestra la clave —`Historia (HISTORIA
 El catálogo de la red quedó con tres materias —Estadística, Matematicas y
 Metodologías Ágiles de Software— y la clase 68 sigue entera, con su proyecto en
 curso y la asignación de `solo.prueba.a` apuntando a la materia renombrada.
+
+### Las solicitudes directas tienen su propia tarjeta
+
+Antes vivían dentro de la tarjeta «Mis solicitudes de clase espejo», y eso rompía el
+ritmo del panel: dos títulos y dos listas en el mismo contenedor. Ahora son una
+tarjeta más, **entre la comunidad y mis solicitudes**:
+
+- cabecera con el título y el número como insignia (no pegado al texto);
+- una nota corta que explica que las decide el docente, sin institución de por medio;
+- una fila por solicitud, con el título, quién la manda y la materia a la izquierda y
+  el botón «Responder» a la derecha;
+- en pantallas de menos de 520 px la fila se apila y el botón ocupa el ancho.
+
+| Comprobación | Resultado |
+|---|---|
+| Navegador (`verificar-fase7-directas-panel.mjs`) | **13 comprobaciones, 0 fallos** |
+| — tarjeta propia, fuera de «Mis solicitudes» y de «Mis proyectos» | sí |
+| — contador como insignia y título sin el número | «1» · «Solicitudes directas para ti» |
+| — una fila por solicitud, con el botón a la derecha | sí |
+| — sin desbordamiento a 1366 px ni a 390 px | sí |
+| Pruebas del frontend · `ngc` · `lint` · `ng build` | 58 · limpios |

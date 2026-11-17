@@ -179,25 +179,40 @@
       }
     </section>
 
-    <section id="solicitudes" class="card">
-      @if (solicitudesDirectas().length > 0) {
-        <!-- Fase 7: las solicitudes que llegan **a esta persona** se ven aquí. Un
-             docente de la red no tiene institución que las reciba, así que sin esto
-             no las encontraría en ningún sitio del panel. -->
-        <div class="solicitudes-directas">
-          <h2>Solicitudes directas para ti ({{ solicitudesDirectas().length }})</h2>
-          <ul class="lista">
-            @for (s of solicitudesDirectas(); track s.id) {
-              <li>
-                <strong>{{ s.titulo }}</strong>
-                <span class="muted"> — de {{ s.solicitante }} · {{ s.materia }}</span>
-                <a class="btn btn-secondary" routerLink="/solicitudes">Responder</a>
-              </li>
-            }
-          </ul>
+    @if (solicitudesDirectas().length > 0) {
+      <!-- Fase 7: las solicitudes que llegan **a esta persona** tienen su propio
+           contenedor. Un docente de la red no tiene institución que las reciba, así
+           que sin esto no las encontraría en ningún sitio del panel. -->
+      <section id="solicitudes-directas" class="card">
+        <div class="card-head">
+          <h2>Solicitudes directas para ti</h2>
+          <span class="card-head-count">{{ solicitudesDirectas().length }}</span>
         </div>
-      }
+        <p class="muted directas-nota">
+          Te las mandó otro docente y las decides tú: no pasan por ninguna institución.
+        </p>
+        <ul class="directas-lista">
+          @for (s of solicitudesDirectas(); track s.id) {
+            <li class="directas-fila">
+              <span class="directas-texto">
+                <strong class="directas-titulo">{{ s.titulo }}</strong>
+                <span class="directas-meta">
+                  de {{ s.solicitante }}
+                  @if (s.materia) {
+                    · {{ s.materia }}
+                  }
+                </span>
+              </span>
+              <a class="btn btn-secondary directas-accion" routerLink="/solicitudes">
+                Responder
+              </a>
+            </li>
+          }
+        </ul>
+      </section>
+    }
 
+    <section id="solicitudes" class="card">
       <div class="card-head">
         <h2>Mis solicitudes de clase espejo</h2>
         @if (ui.busqueda()) {
