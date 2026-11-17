@@ -14,7 +14,8 @@ La pantalla ahora:
 - deja buscar por nombre, materia o institución;
 - muestra la afinidad como sugerencia, no como filtro;
 - permite elegir a una persona y abrir una **solicitud dirigida**;
-- reutiliza el formulario de `/solicitudes`, sin crear un segundo sistema;
+- abre un formulario de **Nueva solicitud** con el docente precargado;
+- usa el mismo servicio y las mismas reglas de solicitudes directas;
 - no publica correos ni teléfonos.
 
 ## Lo que se retiró de la experiencia
@@ -41,13 +42,15 @@ publicarlas desde Buscar par.
 Buscar par
   → tarjeta de docente
   → Solicitar colaboración
-  → /solicitudes?docente=…&nombre=…
-  → formulario con el destino ya elegido
+  → /solicitudes/nueva?docente=…&nombre=…
+  → formulario de Nueva solicitud con el destino ya elegido
   → enviar solicitud
+  → /solicitudes?enviada=1
 ```
 
-No se crea ninguna solicitud desde la tarjeta. La tarjeta solo elige el
-destinatario.
+La tarjeta no crea nada por sí sola: abre el formulario **Nueva solicitud** y
+deja el destinatario precargado. El envío usa el flujo de solicitudes directas
+existente, no el formulario institucional antiguo.
 
 ## Implementación
 
@@ -55,9 +58,10 @@ destinatario.
 |---|---|
 | `DirectorioDocentesComponent` | Nueva pantalla de tarjetas, filtros y paginación. |
 | `DirectorioService` | Se reutiliza el endpoint existente `/docentes/directorio`. |
-| `app.routes.ts` | `/buscar-par` apunta al directorio; las rutas de publicación redirigen. |
-| `SolicitudesColaboracionComponent` | Lee `docente`, `nombre`, `tipo` e `institucion` de la URL y precarga el destinatario. |
-| Formulario | No se duplica: sigue siendo el mismo de solicitudes. |
+| `NuevaSolicitudDirectaComponent` | Formulario separado de alta, con el docente precargado. |
+| `app.routes.ts` | `/buscar-par` apunta al directorio; `/solicitudes/nueva` abre el alta. |
+| `SolicitudesColaboracionService` | Mismo servicio y mismas reglas para crear la solicitud. |
+| `/solicitudes` | Recibe `enviada=1` y muestra el aviso de éxito. |
 
 ## Verificación
 

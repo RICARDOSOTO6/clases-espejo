@@ -141,6 +141,16 @@ export const routes: Routes = [
     pathMatch: 'full',
   },
   {
+    // Alta de una solicitud directa a un docente (fase 7): la tarjeta de
+    // «Buscar par» llega aquí con el destinatario precargado.
+    path: 'solicitudes/nueva',
+    loadComponent: () =>
+      import('./features/solicitudes/nueva-solicitud-directa.component').then(
+        (m) => m.NuevaSolicitudDirectaComponent,
+      ),
+    canActivate: [authGuard],
+  },
+  {
     // Bandeja de solicitudes directas de colaboración (fase 5).
     path: 'solicitudes',
     loadComponent: () =>

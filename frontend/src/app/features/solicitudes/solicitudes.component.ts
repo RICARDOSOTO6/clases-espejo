@@ -169,6 +169,11 @@ export class SolicitudesColaboracionComponent {
       });
       this.busquedaDocente.set(nombre);
     }
+    if (params.get('enviada') === '1') {
+      this.exito.set(
+        'Solicitud enviada. La verás en Enviadas y el docente la recibirá en su bandeja.',
+      );
+    }
     this.cargar();
   }
 

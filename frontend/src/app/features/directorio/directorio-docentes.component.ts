@@ -110,12 +110,13 @@ export class DirectorioDocentesComponent {
 
   /** La tarjeta no crea nada: abre el formulario existente con el destino elegido. */
   solicitar(docente: DocenteDelDirectorio): void {
-    void this.router.navigate(['/solicitudes'], {
+    void this.router.navigate(['/solicitudes/nueva'], {
       queryParams: {
         docente: docente.usuarioId,
         nombre: docente.nombre,
         tipo: docente.tipoPertenencia,
         institucion: docente.institucion?.nombre ?? '',
+        materia: docente.materias[0] ?? '',
       },
     });
   }
