@@ -102,9 +102,7 @@ export const routes: Routes = [
     // sin cuenta y sin sesión.
     path: 'verificar',
     loadComponent: () =>
-      import('./features/verificacion/verificacion.component').then(
-        (m) => m.VerificacionComponent,
-      ),
+      import('./features/verificacion/verificacion.component').then((m) => m.VerificacionComponent),
   },
   {
     // Compatibilidad con enlaces que todavía traen el folio en la ruta.
@@ -168,32 +166,28 @@ export const routes: Routes = [
     canActivate: [authGuard],
   },
 
-  // --- «Buscar par» (fase 2): publicar una clase y encontrar pareja ---
-  // Cualquier docente entra (con institución o sin ella). `mias` y `nueva` van
-  // antes de `:id` para que no las capture la ruta de detalle.
+  // --- «Buscar par» (fase 6): directorio de docentes para una solicitud dirigida ---
+  // Ya no se publica una clase desde aquí: se elige a una persona y se abre el
+  // formulario de solicitudes con el destino precargado.
   {
     path: 'buscar-par',
     loadComponent: () =>
-      import('./features/convocatorias/tablero/tablero.component').then(
-        (m) => m.TableroTableroComponent,
+      import('./features/directorio/directorio-docentes.component').then(
+        (m) => m.DirectorioDocentesComponent,
       ),
     canActivate: [authGuard],
   },
   {
+    // Las rutas antiguas de publicación se conservan como redirección para no
+    // romper enlaces guardados; ya no ofrecen publicar una clase.
     path: 'buscar-par/nueva',
-    loadComponent: () =>
-      import('./features/convocatorias/formulario/formulario.component').then(
-        (m) => m.FormularioConvocatoriaComponent,
-      ),
-    canActivate: [authGuard],
+    redirectTo: 'buscar-par',
+    pathMatch: 'full',
   },
   {
     path: 'buscar-par/mias',
-    loadComponent: () =>
-      import('./features/convocatorias/mias/mias.component').then(
-        (m) => m.MisConvocatoriasComponent,
-      ),
-    canActivate: [authGuard],
+    redirectTo: 'buscar-par',
+    pathMatch: 'full',
   },
   {
     // Editar un borrador: misma pantalla que el alta, con el id en la ruta.

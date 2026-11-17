@@ -46,7 +46,11 @@ describe('Fase 7: la red entre los destinos del formulario de solicitud', () => 
     destino: 'nueva.destino.fase7@prueba.mx',
   };
 
-  const miembroDeLaRed = async (correo: string, nombres: string, indice: number) => {
+  const miembroDeLaRed = async (
+    correo: string,
+    nombres: string,
+    indice: number,
+  ) => {
     const usuario = await prisma.usuario.create({
       data: {
         nombres,
@@ -138,7 +142,9 @@ describe('Fase 7: la red entre los destinos del formulario de solicitud', () => 
       .set(autenticado(tokenRed))
       .expect(200);
 
-    const nombresSin = (sinRed.body as { nombre: string }[]).map((i) => i.nombre);
+    const nombresSin = (sinRed.body as { nombre: string }[]).map(
+      (i) => i.nombre,
+    );
     const conRedLista = conRed.body as {
       id: number;
       nombre: string;
@@ -190,8 +196,9 @@ describe('Fase 7: la red entre los destinos del formulario de solicitud', () => 
       .get('/solicitudes-colaboracion')
       .set(autenticado(tokenDestino))
       .expect(200);
-    const recibidas = (bandeja.body as { recibidas: { titulo: string; destinoTipo: string }[] })
-      .recibidas;
+    const recibidas = (
+      bandeja.body as { recibidas: { titulo: string; destinoTipo: string }[] }
+    ).recibidas;
     expect(recibidas.some((s) => s.titulo === 'Historia comparada')).toBe(true);
     expect(recibidas.every((s) => s.destinoTipo === 'DOCENTE')).toBe(true);
   });
@@ -199,7 +206,10 @@ describe('Fase 7: la red entre los destinos del formulario de solicitud', () => 
   it('una institución real sigue recibiendo la propuesta para asignar', async () => {
     // El docente de una institución real propone a otra institución real: no se
     // convierte en directa, la decide el agente del destino.
-    const tokenInstitucional = await iniciarSesion(app, semilla.correos.docenteA);
+    const tokenInstitucional = await iniciarSesion(
+      app,
+      semilla.correos.docenteA,
+    );
     const asignaciones = await request(app.getHttpServer())
       .get('/asignaciones/mias')
       .set(autenticado(tokenInstitucional))
@@ -215,7 +225,8 @@ describe('Fase 7: la red entre los destinos del formulario de solicitud', () => 
         asignacionOrigenId: primera.id,
         institucionDestinoId: destinoReal,
         titulo: 'Clase entre instituciones',
-        objetivo: 'Comprobar que el flujo institucional no cambió con la fase 7.',
+        objetivo:
+          'Comprobar que el flujo institucional no cambió con la fase 7.',
         fechaPropuesta: fechaFutura(25).toISOString().slice(0, 10),
       });
     expect(respuesta.status).toBe(201);

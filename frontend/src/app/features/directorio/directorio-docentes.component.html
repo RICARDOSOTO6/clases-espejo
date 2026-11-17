@@ -1,0 +1,137 @@
+<app-layout
+  [userName]="nombreUsuario()"
+  [rol]="rolLayout()"
+  [homeRoute]="homeRoute()"
+  (logout)="logout()"
+>
+  <main class="content">
+    <section class="welcome">
+      <div class="welcome-top">
+        <div class="welcome-text">
+          <h1>Buscar par</h1>
+          <p>
+            Encuentra un docente para una clase espejo. La afinidad es una sugerencia: puedes
+            invitar a cualquier docente activo. Aquí no se publican correos ni teléfonos.
+          </p>
+        </div>
+        <div class="row">
+          <a class="btn btn-secondary" routerLink="/solicitudes">Mis solicitudes</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <form [formGroup]="filtros" (ngSubmit)="buscar()">
+        <div class="form-grid">
+          <div class="form-field">
+            <label for="d-texto">Buscar</label>
+            <input
+              id="d-texto"
+              type="search"
+              formControlName="texto"
+              placeholder="Nombre, materia o institución"
+            />
+          </div>
+          <div class="form-field">
+            <label for="d-materia">Materia o área</label>
+            <input
+              id="d-materia"
+              type="search"
+              formControlName="materia"
+              placeholder="Por ejemplo: Matemáticas"
+            />
+          </div>
+        </div>
+        <div class="grupo-acciones">
+          <button type="submit" class="btn btn-primary" [disabled]="cargando()">
+            {{ cargando() ? 'Buscando...' : 'Buscar docentes' }}
+          </button>
+          <button type="button" class="btn btn-secondary" (click)="limpiar()">Limpiar</button>
+        </div>
+      </form>
+    </section>
+
+    @if (error()) {
+      <div class="alert alert-error" role="alert">{{ error() }}</div>
+    }
+
+    @if (cargando()) {
+      <section class="card" aria-live="polite">
+        <p class="muted">Cargando docentes...</p>
+      </section>
+    } @else if (docentes().length === 0) {
+      <section class="card">
+        <h2>No encontramos docentes</h2>
+        <p class="muted">
+          Prueba con otro nombre, una materia más general o limpia los filtros. La compatibilidad no
+          bloquea la búsqueda: si no aparece una materia, puedes buscar por nombre o institución.
+        </p>
+      </section>
+    } @else {
+      <section class="grid-docentes" aria-label="Docentes disponibles">
+        @for (docente of docentes(); track docente.usuarioId) {
+          <article class="tarjeta-docente">
+            <div class="docente-cabecera">
+              <span class="docente-avatar" aria-hidden="true">
+                {{ iniciales(docente.nombre) }}
+              </span>
+              <div class="docente-identidad">
+                <h2>{{ docente.nombre }}</h2>
+                <p class="docente-pertenencia">{{ pertenencia(docente) }}</p>
+              </div>
+            </div>
+
+            <div class="docente-materias">
+              @if (docente.materias.length > 0) {
+                @for (materia of docente.materias; track materia) {
+                  <span class="chip">{{ materia }}</span>
+                }
+              } @else {
+                <span class="muted">Sin materias declaradas</span>
+              }
+            </div>
+
+            <div class="docente-pie">
+              <span
+                class="afinidad"
+                [class]="'afinidad afinidad-' + docente.afinidad.toLowerCase()"
+              >
+                {{ etiquetaDeAfinidad(docente.afinidad) }}
+              </span>
+              <button type="button" class="btn btn-primary" (click)="solicitar(docente)">
+                Solicitar colaboración
+              </button>
+            </div>
+          </article>
+        }
+      </section>
+
+      @if (total() > tamanoPagina) {
+        <nav class="paginacion" aria-label="Paginación de docentes">
+          <button
+            type="button"
+            class="btn btn-secondary"
+            [disabled]="!hayAnterior()"
+            (click)="irAnterior()"
+          >
+            Anterior
+          </button>
+          <span class="muted">Página {{ pagina() }} · {{ total() }} docentes</span>
+          <button
+            type="button"
+            class="btn btn-secondary"
+            [disabled]="!haySiguiente()"
+            (click)="irSiguiente()"
+          >
+            Siguiente
+          </button>
+        </nav>
+      }
+    }
+
+    <p class="muted aviso-privacidad">
+      Solo mostramos nombre, institución o Comunidad, materias y afinidad. No mostramos correos,
+      teléfonos ni documentos.
+    </p>
+  </main>
+</app-layout>

@@ -113,7 +113,8 @@ describe('Fase 7: la red en las bandejas (diagnóstico)', () => {
         asignacionOrigenId: asignacionRedId,
         institucionDestinoId: destinoReal,
         titulo: 'Historia desde la red',
-        objetivo: 'Comprobar que la institución destino ve la propuesta de la red.',
+        objetivo:
+          'Comprobar que la institución destino ve la propuesta de la red.',
         fechaPropuesta: fechaFutura(22).toISOString().slice(0, 10),
       });
     expect(creada.status).toBe(201);
@@ -152,7 +153,8 @@ describe('Fase 7: la red en las bandejas (diagnóstico)', () => {
       .get('/solicitudes-colaboracion')
       .set(autenticado(tokenRed))
       .expect(200);
-    const recibidas = (bandeja.body as { recibidas: { titulo: string }[] }).recibidas;
+    const recibidas = (bandeja.body as { recibidas: { titulo: string }[] })
+      .recibidas;
     // Lo que hoy ocurre: la solicitud institucional creada por el mismo docente no
     // le aparece en la bandeja de colaboración (son dos bandejas distintas).
     expect(Array.isArray(recibidas)).toBe(true);

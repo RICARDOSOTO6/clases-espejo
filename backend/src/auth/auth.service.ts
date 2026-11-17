@@ -15,10 +15,7 @@ import * as bcrypt from 'bcrypt';
 import { PrismaService } from '../prisma/prisma.service';
 import { MailService } from '../mail/mail.service';
 import { resolverUrlPublica } from '../common/url-publica';
-import {
-  esComunidad,
-  esPertenenciaIndependiente,
-} from '../common/comunidad';
+import { esComunidad, esPertenenciaIndependiente } from '../common/comunidad';
 import { Rol, rolesDeVinculos } from '../common/capacidades';
 import {
   ESTADO_CACE_APROBADA,

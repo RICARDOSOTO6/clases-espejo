@@ -1,6 +1,6 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { RouterLink } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { HttpErrorResponse } from '@angular/common/http';
 import { AuthService } from '../../core/services/auth.service';
 import {
@@ -85,6 +85,7 @@ export class SolicitudesColaboracionComponent {
   private readonly service = inject(SolicitudesColaboracionService);
   private readonly instituciones = inject(InstitucionesService);
   private readonly directorio = inject(DirectorioService);
+  private readonly route = inject(ActivatedRoute);
   private readonly fb = inject(FormBuilder);
 
   readonly bandeja = signal<BandejaSolicitudes | null>(null);
@@ -95,9 +96,7 @@ export class SolicitudesColaboracionComponent {
   readonly pestana = signal<Pestana>('recibidas');
 
   /** Instituciones reales a las que se les puede pedir colaboración. */
-  readonly institucionesDisponibles = signal<
-    { id: number; nombre: string; pais: string }[]
-  >([]);
+  readonly institucionesDisponibles = signal<{ id: number; nombre: string; pais: string }[]>([]);
 
   readonly niveles = NIVELES_EDUCATIVOS;
 
@@ -115,9 +114,7 @@ export class SolicitudesColaboracionComponent {
   });
 
   readonly rolLayout = computed(() =>
-    this.auth.currentUser()?.perteneceALaComunidad
-      ? 'DOCENTE_SOLITARIO'
-      : 'DOCENTE',
+    this.auth.currentUser()?.perteneceALaComunidad ? 'DOCENTE_SOLITARIO' : 'DOCENTE',
   );
 
   readonly homeRoute = computed(() => '/panel');
@@ -145,6 +142,33 @@ export class SolicitudesColaboracionComponent {
   readonly minimoMensaje = 20;
 
   constructor() {
+    const params = this.route.snapshot.queryParamMap;
+    const usuarioId = Number(params.get('docente'));
+    if (Number.isFinite(usuarioId) && usuarioId > 0) {
+      const nombre = params.get('nombre')?.trim() || 'Docente seleccionado';
+      const tipo = params.get('tipo') === 'INSTITUCION' ? 'INSTITUCION' : 'COMUNIDAD';
+      const institucionNombre = params.get('institucion')?.trim() || '';
+      this.formulario.patchValue({
+        destinoTipo: 'DOCENTE',
+        docenteDestinoUsuarioId: usuarioId,
+      });
+      this.docenteElegido.set({
+        usuarioId,
+        nombre,
+        tipoPertenencia: tipo,
+        institucion:
+          tipo === 'INSTITUCION'
+            ? {
+                id: 0,
+                nombre: institucionNombre || 'Institución',
+                tipo: 'INSTITUCION',
+              }
+            : null,
+        materias: [],
+        afinidad: 'SIN_DATO',
+      });
+      this.busquedaDocente.set(nombre);
+    }
     this.cargar();
   }
 
@@ -187,9 +211,7 @@ export class SolicitudesColaboracionComponent {
       error: (err: HttpErrorResponse) => {
         this.resultadosDocente.set([]);
         this.buscandoDocente.set(false);
-        this.error.set(
-          extraerMensajeError(err, 'No se pudo buscar en el directorio'),
-        );
+        this.error.set(extraerMensajeError(err, 'No se pudo buscar en el directorio'));
       },
     });
   }
@@ -238,12 +260,8 @@ export class SolicitudesColaboracionComponent {
     this.service
       .crear({
         destinoTipo: esInstitucion ? 'INSTITUCION' : 'DOCENTE',
-        institucionDestinoId: esInstitucion
-          ? Number(v.institucionDestinoId)
-          : undefined,
-        docenteDestinoUsuarioId: !esInstitucion
-          ? Number(v.docenteDestinoUsuarioId)
-          : undefined,
+        institucionDestinoId: esInstitucion ? Number(v.institucionDestinoId) : undefined,
+        docenteDestinoUsuarioId: !esInstitucion ? Number(v.docenteDestinoUsuarioId) : undefined,
         titulo: (v.titulo ?? '').trim(),
         materia: (v.materia ?? '').trim(),
         nivelEducativo: v.nivelEducativo ?? '',
