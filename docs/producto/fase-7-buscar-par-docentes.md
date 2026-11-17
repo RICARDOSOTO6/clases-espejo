@@ -14,7 +14,8 @@ La pantalla ahora:
 - deja buscar por nombre, materia o institución;
 - muestra la afinidad como sugerencia, no como filtro;
 - permite elegir a una persona y abrir una **solicitud dirigida**;
-- abre un formulario de **Nueva solicitud** con el docente precargado;
+- abre el formulario de **Nueva solicitud en un modal**, con el docente
+  precargado;
 - usa el mismo servicio y las mismas reglas de solicitudes directas;
 - no publica correos ni teléfonos.
 
@@ -42,24 +43,23 @@ publicarlas desde Buscar par.
 Buscar par
   → tarjeta de docente
   → Solicitar colaboración
-  → /solicitudes/nueva?docente=…&nombre=…
-  → formulario de Nueva solicitud con el destino ya elegido
+  → modal Nueva solicitud con el destino ya elegido
   → enviar solicitud
   → /solicitudes?enviada=1
 ```
 
-La tarjeta no crea nada por sí sola: abre el formulario **Nueva solicitud** y
-deja el destinatario precargado. El envío usa el flujo de solicitudes directas
-existente, no el formulario institucional antiguo.
+La tarjeta no crea nada por sí sola: abre el modal **Nueva solicitud** y deja el
+destinatario precargado. El envío usa el flujo de solicitudes directas existente,
+no el formulario institucional antiguo.
 
 ## Implementación
 
 | Pieza | Cambio |
 |---|---|
-| `DirectorioDocentesComponent` | Nueva pantalla de tarjetas, filtros y paginación. |
+| `DirectorioDocentesComponent` | Tarjetas, filtros, paginación y modal de alta. |
 | `DirectorioService` | Se reutiliza el endpoint existente `/docentes/directorio`. |
-| `NuevaSolicitudDirectaComponent` | Formulario separado de alta, con el docente precargado. |
-| `app.routes.ts` | `/buscar-par` apunta al directorio; `/solicitudes/nueva` abre el alta. |
+| `ModalComponent` | Formulario de Nueva solicitud estilizado y accesible. |
+| `app.routes.ts` | `/solicitudes/nueva` queda como redirección; el alta vive en el modal. |
 | `SolicitudesColaboracionService` | Mismo servicio y mismas reglas para crear la solicitud. |
 | `/solicitudes` | Recibe `enviada=1` y muestra el aviso de éxito. |
 
@@ -68,7 +68,7 @@ existente, no el formulario institucional antiguo.
 | Qué | Resultado |
 |---|---|
 | Frontend: `tsc`, `ngc`, lint y build | limpios |
-| Frontend: pruebas | **58 pruebas**, 14 archivos |
+| Frontend: pruebas | **60 pruebas**, 15 archivos |
 | Backend: lint y build | limpios |
 | Backend: suite completa | **283 pruebas**, 40 archivos |
 | Directorio API | Responde con docentes activos y sin datos de contacto |

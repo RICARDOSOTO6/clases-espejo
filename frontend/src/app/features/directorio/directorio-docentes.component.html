@@ -134,4 +134,97 @@
       teléfonos ni documentos.
     </p>
   </main>
+
+  @if (mostrarFormulario()) {
+    @if (destino(); as d) {
+      <app-modal
+        [title]="'Nueva solicitud a ' + d.nombre"
+        size="md"
+        [cerrarConFondo]="false"
+        (cerrado)="cerrarFormulario()"
+      >
+        <div class="destino-modal">
+          <span class="destino-modal-etiqueta">Solicitud dirigida a</span>
+          <strong>{{ d.nombre }}</strong>
+          <span class="muted">
+            {{
+              d.tipoPertenencia === 'COMUNIDAD'
+                ? 'Comunidad de Apoyo a Clases Espejo'
+                : d.institucion?.nombre || 'Institución'
+            }}
+          </span>
+        </div>
+
+        <form [formGroup]="formulario" (ngSubmit)="enviar()">
+          <div class="form-grid">
+            <div class="form-field">
+              <label for="f-solicitud-titulo">Título de la clase</label>
+              <input id="f-solicitud-titulo" type="text" formControlName="titulo" />
+            </div>
+            <div class="form-field">
+              <label for="f-solicitud-materia">Materia</label>
+              <input id="f-solicitud-materia" type="text" formControlName="materia" />
+            </div>
+            <div class="form-field">
+              <label for="f-solicitud-nivel">Nivel educativo</label>
+              <select id="f-solicitud-nivel" formControlName="nivelEducativo">
+                <option value="" disabled>Elige un nivel</option>
+                @for (nivel of niveles; track nivel) {
+                  <option [value]="nivel">{{ nivel }}</option>
+                }
+              </select>
+            </div>
+          </div>
+
+          <div class="form-field">
+            <label for="f-solicitud-objetivo">Objetivo de aprendizaje</label>
+            <textarea id="f-solicitud-objetivo" rows="4" formControlName="objetivo"></textarea>
+            <p class="field-hint">Explica qué se llevan los alumnos de la colaboración.</p>
+          </div>
+
+          <div class="form-grid">
+            <div class="form-field">
+              <label for="f-solicitud-inicio">Empieza (opcional)</label>
+              <input id="f-solicitud-inicio" type="date" formControlName="fechaInicio" />
+            </div>
+            <div class="form-field">
+              <label for="f-solicitud-fin">Termina (opcional)</label>
+              <input id="f-solicitud-fin" type="date" formControlName="fechaFin" />
+            </div>
+          </div>
+
+          <div class="form-field">
+            <label for="f-solicitud-mensaje">Tu mensaje</label>
+            <textarea
+              id="f-solicitud-mensaje"
+              rows="4"
+              formControlName="mensaje"
+              placeholder="Cuéntale al docente qué tienes en mente."
+            ></textarea>
+            <p class="field-hint">Mínimo 20 caracteres.</p>
+          </div>
+
+          @if (errorFormulario()) {
+            <div class="alert alert-error" role="alert">
+              {{ errorFormulario() }}
+            </div>
+          }
+
+          <div class="form-grid-actions">
+            <button type="submit" class="btn btn-primary" [disabled]="enviando()">
+              {{ enviando() ? 'Enviando...' : 'Enviar solicitud' }}
+            </button>
+            <button
+              type="button"
+              class="btn btn-secondary"
+              [disabled]="enviando()"
+              (click)="cerrarFormulario()"
+            >
+              Cancelar
+            </button>
+          </div>
+        </form>
+      </app-modal>
+    }
+  }
 </app-layout>
