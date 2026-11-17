@@ -651,6 +651,16 @@ nuevas. Además la etiqueta del selector muestra la clave —`Historia (HISTORIA
 | — aceptarla no crea materias nuevas en el catálogo de la red | el catálogo queda igual |
 | — sin asignaciones con materias inventadas | 0 |
 
-**Dato que hay que revisar en la base de demostración:** la simulación anterior ya
-creó una materia «Clase espejo» (id 57) con una asignación. No se borró: quitarla es
-una decisión sobre datos reales y hay que pedirla antes.
+**Limpieza de la base de demostración (autorizada):** con
+[`backend/scripts/limpiar-materias-demo.cjs`](../../backend/scripts/limpiar-materias-demo.cjs)
+(sin `--apply` solo enseña el inventario) se dejó el catálogo de la red en orden:
+
+| Materia | Qué se hizo | Por qué |
+|---|---|---|
+| «Clase espejo» (57) | **renombrada** a «Metodologías Ágiles de Software» (clave `METODOLOGIAS-AGILES-DE-SOFTWARE`) | la usa la clase 68 (proyecto 35, en curso): borrarla la habría roto |
+| «ii» (52) | **borrada** con su asignación | ninguna clase ni solicitud la usaban |
+| «Matemáticas» / `MATEM-TICAS` (54) | **borrada** con su asignación | duplicado de «Matematicas» / `MATEMATICAS` (55), que se queda |
+
+El catálogo de la red quedó con tres materias —Estadística, Matematicas y
+Metodologías Ágiles de Software— y la clase 68 sigue entera, con su proyecto en
+curso y la asignación de `solo.prueba.a` apuntando a la materia renombrada.
