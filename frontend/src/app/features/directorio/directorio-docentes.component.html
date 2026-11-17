@@ -91,15 +91,23 @@
               }
             </div>
 
+            <div class="docente-divisor" aria-hidden="true"></div>
+
             <div class="docente-pie">
               <span
                 class="afinidad"
                 [class]="'afinidad afinidad-' + docente.afinidad.toLowerCase()"
               >
+                <span class="afinidad-punto" aria-hidden="true"></span>
                 {{ etiquetaDeAfinidad(docente.afinidad) }}
               </span>
-              <button type="button" class="btn btn-primary" (click)="solicitar(docente)">
-                Solicitar colaboración
+              <button
+                type="button"
+                class="btn btn-solicitar"
+                [attr.aria-label]="'Solicitar colaboración a ' + docente.nombre"
+                (click)="solicitar(docente)"
+              >
+                <span>Solicitar<br />colaboración</span>
               </button>
             </div>
           </article>
