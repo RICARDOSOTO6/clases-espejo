@@ -17,6 +17,7 @@ La pantalla ahora:
 - abre el formulario de **Nueva solicitud en un modal**, con el docente
   precargado;
 - usa el mismo servicio y las mismas reglas de solicitudes directas;
+- toma los colores del tema de la CACE (`--accent`, `--accent-soft`, `--accent-texto`), así que el cambio de personalización también cambia las tarjetas;
 - no publica correos ni teléfonos.
 
 ## Lo que se retiró de la experiencia
