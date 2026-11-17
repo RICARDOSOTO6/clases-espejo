@@ -630,3 +630,27 @@ desplegables.
 | — un docente **con institución** no la ve | sí, no aparece |
 | — sin desbordamiento a 1366×900 y consola limpia | sí |
 | Pruebas del frontend · `ngc` · `lint` · `ng build` | 58 · limpios |
+
+### La materia de una propuesta a la red (fallo del 16 de noviembre)
+
+En «Nueva solicitud», el selector «Materia de origen (tu asignación)» mostraba una
+entrada que parecía una clase. La causa: cuando la propuesta va a la **red** y no se
+elegía materia destino, se guardaba con `materia: 'Clase espejo'`. Al aceptarla, el
+flujo de la clase creaba esa materia en el catálogo de la red **y una asignación**
+para el docente, así que a partir de ahí aparecía en su lista de materias.
+
+Ahora la propuesta usa una materia de verdad: la que se eligió como destino y, si no
+hay, la de la **asignación de origen**. Aceptarla ya no crea materias ni asignaciones
+nuevas. Además la etiqueta del selector muestra la clave —`Historia (HISTORIA) ·
+2026`— para que no se confunda una materia con otra cosa.
+
+| Comprobación | Resultado |
+|---|---|
+| `backend/test/fase7-materia-propuesta.e2e-spec.ts` | **2 de 2** |
+| — la propuesta sin materia destino toma la de la asignación de origen | «Historia» |
+| — aceptarla no crea materias nuevas en el catálogo de la red | el catálogo queda igual |
+| — sin asignaciones con materias inventadas | 0 |
+
+**Dato que hay que revisar en la base de demostración:** la simulación anterior ya
+creó una materia «Clase espejo» (id 57) con una asignación. No se borró: quitarla es
+una decisión sobre datos reales y hay que pedirla antes.

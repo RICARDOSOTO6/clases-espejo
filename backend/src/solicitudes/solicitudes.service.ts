@@ -183,7 +183,12 @@ export class SolicitudesService {
         'Para pedirle una clase a la Comunidad hay que elegir al docente: la red no asigna a nadie.',
       );
     }
-    const materia = dto.materiaDestinoId
+    // La materia de la propuesta sale del **catálogo de la red**: la que se eligió
+    // como destino o, si no se eligió ninguna, la de la asignación de origen. Antes
+    // se inventaba «Clase espejo», y al aceptarse acababa como materia del docente
+    // en su lista de asignaciones: el selector de «Materia de origen» mostraba
+    // entonces algo que parecía una clase y no una materia.
+    const materiaElegida = dto.materiaDestinoId
       ? await this.prisma.materia.findFirst({
           where: {
             id: dto.materiaDestinoId,
@@ -192,11 +197,24 @@ export class SolicitudesService {
           select: { nombre: true },
         })
       : null;
+    const materiaDeOrigen = materiaElegida
+      ? null
+      : await this.prisma.asignacionDocente.findUnique({
+          where: { id: dto.asignacionOrigenId },
+          select: { materia: { select: { nombre: true } } },
+        });
+    const materia =
+      materiaElegida?.nombre ?? materiaDeOrigen?.materia.nombre ?? '';
+    if (!materia) {
+      throw new BadRequestException(
+        'La asignación de origen no es válida: elige la materia de la clase.',
+      );
+    }
     return this.colaboracion.crear(usuarioId, {
       destinoTipo: DESTINO_DOCENTE,
       docenteDestinoUsuarioId: dto.docenteDestinoUsuarioId,
       titulo: dto.titulo,
-      materia: materia?.nombre ?? 'Clase espejo',
+      materia,
       nivelEducativo: 'No especificado',
       objetivo: dto.objetivo,
       fechaInicio: dto.fechaPropuesta,

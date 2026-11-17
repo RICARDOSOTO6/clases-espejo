@@ -646,8 +646,13 @@ export class DocenteComponent implements OnInit, OnDestroy {
   }
 
   // --- Helpers ---
+  /**
+   * Cómo se nombra una asignación en el selector de origen. Con la clave a la vista
+   * se distingue una **materia** de cualquier otra cosa que se llame parecido.
+   */
   nombreAsignacion(a: AsignacionMia): string {
-    return `${a.materia.nombre} · ${a.periodoEscolar}`;
+    const clave = a.materia.clave ? ` (${a.materia.clave})` : '';
+    return `${a.materia.nombre}${clave} · ${a.periodoEscolar}`;
   }
 
   estadoLabel(s: Solicitud): string {
