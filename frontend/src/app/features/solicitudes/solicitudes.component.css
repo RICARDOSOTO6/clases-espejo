@@ -263,10 +263,12 @@
 }
 
 .solicitud-acciones .btn {
+  flex: 0 0 auto;
   min-height: 36px;
   border-radius: 6px;
   font-size: 13px;
   font-weight: 600;
+  white-space: nowrap;
 }
 
 .solicitud-acciones .btn-primary {

@@ -136,7 +136,7 @@
                       (click)="confirmar(solicitud)"
                       [disabled]="trabajando() === solicitud.id"
                     >
-                      Confirmar y crear la clase
+                      Confirmar
                     </button>
                   } @else {
                     <button
@@ -144,8 +144,9 @@
                       type="button"
                       (click)="aceptar(solicitud)"
                       [disabled]="trabajando() === solicitud.id"
+                      aria-label="Aceptar y crear la clase"
                     >
-                      Aceptar y crear la clase
+                      Aceptar
                     </button>
                   }
                   <button

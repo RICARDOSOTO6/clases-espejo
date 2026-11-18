@@ -322,6 +322,17 @@
   letter-spacing: 0.03em;
 }
 
+.form-grid-actions {
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.form-grid-actions .btn {
+  flex: 0 0 auto;
+  min-width: 132px;
+  white-space: nowrap;
+}
+
 @media (max-width: 640px) {
   .grid-docentes {
     grid-template-columns: 1fr;
@@ -338,5 +349,14 @@
 
   .paginacion {
     flex-wrap: wrap;
+  }
+
+  .form-grid-actions {
+    flex-direction: column-reverse;
+  }
+
+  .form-grid-actions .btn {
+    width: 100%;
+    min-width: 0;
   }
 }
