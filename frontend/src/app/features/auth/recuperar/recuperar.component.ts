@@ -14,9 +14,11 @@ import { mensajeDeControl } from '../../../core/utils/formulario.util';
  * cuenta: así no se puede usar este formulario para averiguar qué correos están
  * registrados. El enlace llega al correo y caduca en una hora.
  */
+import { LogoCaceComponent } from '../../../shared/components/logo-cace/logo-cace.component';
+
 @Component({
   selector: 'app-recuperar',
-  imports: [ReactiveFormsModule, RouterLink],
+  imports: [ReactiveFormsModule, RouterLink, LogoCaceComponent],
   templateUrl: './recuperar.component.html',
 })
 export class RecuperarComponent {
@@ -63,9 +65,7 @@ export class RecuperarComponent {
       },
       error: (err: HttpErrorResponse) => {
         this.loading.set(false);
-        this.error.set(
-          extraerMensajeError(err, 'No se pudo enviar el correo de recuperación'),
-        );
+        this.error.set(extraerMensajeError(err, 'No se pudo enviar el correo de recuperación'));
       },
     });
   }

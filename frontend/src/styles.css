@@ -15,6 +15,11 @@
   --primary-100: #e0f2fe; /* fondos azules */
   --primary-50: #f0f9ff; /* fondos suaves */
 
+  /* — Logotipo: toma los mismos tonos que el tema — */
+  --logo-azul-claro: var(--primary-600);
+  --logo-azul-medio: var(--primary-700);
+  --logo-azul-oscuro: var(--primary-900);
+
   /* — Neutros — */
   --neutral-950: #172033; /* texto principal */
   --neutral-700: #475569; /* texto secundario */
@@ -331,6 +336,12 @@ img {
   width: 32px;
   height: 32px;
   object-fit: contain;
+}
+
+.navbar-logo app-logo-cace {
+  display: block;
+  width: 32px;
+  height: 32px;
 }
 
 .navbar-name {
@@ -1982,6 +1993,12 @@ textarea.ng-invalid.ng-touched:focus {
   width: 150px;
   height: 150px;
   object-fit: contain;
+}
+
+.auth-logo-chip app-logo-cace {
+  display: block;
+  width: 150px;
+  height: 150px;
 }
 
 .auth-hero-name {

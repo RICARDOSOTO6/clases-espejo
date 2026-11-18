@@ -10,9 +10,11 @@ import { extraerMensajeError } from '../../../core/utils/http-error.util';
  * vigente. Sin esto no se entra al panel: la aceptación se guarda en el
  * servidor y la sesión local se actualiza al terminar.
  */
+import { LogoCaceComponent } from '../../../shared/components/logo-cace/logo-cace.component';
+
 @Component({
   selector: 'app-aceptar-aviso',
-  imports: [RouterLink],
+  imports: [RouterLink, LogoCaceComponent],
   templateUrl: './aceptar-aviso.component.html',
 })
 export class AceptarAvisoComponent implements OnInit {

@@ -1,9 +1,5 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
-import {
-  FormBuilder,
-  ReactiveFormsModule,
-  Validators,
-} from '@angular/forms';
+import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { HttpErrorResponse } from '@angular/common/http';
 import { AuthService } from '../../../core/services/auth.service';
@@ -22,9 +18,11 @@ export const PASSWORD_MINIMO = 12;
  * uso: al guardar la nueva contraseña, el servidor lo gasta y cierra las
  * sesiones abiertas.
  */
+import { LogoCaceComponent } from '../../../shared/components/logo-cace/logo-cace.component';
+
 @Component({
   selector: 'app-restablecer',
-  imports: [ReactiveFormsModule, RouterLink],
+  imports: [ReactiveFormsModule, RouterLink, LogoCaceComponent],
   templateUrl: './restablecer.component.html',
 })
 export class RestablecerComponent implements OnInit {
@@ -115,9 +113,7 @@ export class RestablecerComponent implements OnInit {
       },
       error: (err: HttpErrorResponse) => {
         this.loading.set(false);
-        this.error.set(
-          extraerMensajeError(err, 'No se pudo restablecer la contraseña'),
-        );
+        this.error.set(extraerMensajeError(err, 'No se pudo restablecer la contraseña'));
       },
     });
   }

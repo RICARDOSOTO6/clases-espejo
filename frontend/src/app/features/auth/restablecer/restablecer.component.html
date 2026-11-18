@@ -2,7 +2,7 @@
   <aside class="auth-hero">
     <div class="auth-hero-inner">
       <div class="auth-logo-chip">
-        <img [src]="logo()" alt="Logo de Clases Espejo" />
+        <app-logo-cace alt="Logo de Clases Espejo" />
       </div>
       <p class="auth-hero-lema">{{ lema() }}</p>
       <p class="auth-hero-tag">{{ descripcion() }}</p>
@@ -42,9 +42,7 @@
             @if (mensajeDe('password'); as msg) {
               <p class="field-error">{{ msg }}</p>
             }
-            <p class="muted text-sm">
-              Al menos {{ minimo }} caracteres y distinta de tu correo.
-            </p>
+            <p class="muted text-sm">Al menos {{ minimo }} caracteres y distinta de tu correo.</p>
           </div>
 
           <div class="form-field">
@@ -65,11 +63,7 @@
             <div class="alert alert-error" role="alert">{{ error() }}</div>
           }
 
-          <button
-            type="submit"
-            class="btn btn-primary"
-            [disabled]="form.invalid || loading()"
-          >
+          <button type="submit" class="btn btn-primary" [disabled]="form.invalid || loading()">
             @if (loading()) {
               <span class="spinner" aria-hidden="true"></span>
             }

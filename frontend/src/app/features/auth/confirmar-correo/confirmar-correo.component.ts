@@ -12,9 +12,11 @@ import { extraerMensajeError } from '../../../core/utils/http-error.util';
  * una dirección nueva al cambiar de correo. El servidor decide cuál es según el
  * correo del token, y aquí solo se enseña el resultado.
  */
+import { LogoCaceComponent } from '../../../shared/components/logo-cace/logo-cace.component';
+
 @Component({
   selector: 'app-confirmar-correo',
-  imports: [RouterLink],
+  imports: [RouterLink, LogoCaceComponent],
   templateUrl: './confirmar-correo.component.html',
 })
 export class ConfirmarCorreoComponent implements OnInit {
@@ -52,10 +54,7 @@ export class ConfirmarCorreoComponent implements OnInit {
       error: (err: HttpErrorResponse) => {
         this.estado.set('error');
         this.error.set(
-          extraerMensajeError(
-            err,
-            'El enlace de confirmación no es válido o caducó.',
-          ),
+          extraerMensajeError(err, 'El enlace de confirmación no es válido o caducó.'),
         );
       },
     });

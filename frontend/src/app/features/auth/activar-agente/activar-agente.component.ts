@@ -10,10 +10,12 @@ import { CARGOS, PAISES, TIPOS_DOCUMENTO } from '../../../core/constants/catalog
  * Cuestionario público de la invitación que crea la presidencia. La persona
  * crea su institución; la CACE la revisa después.
  */
+import { LogoCaceComponent } from '../../../shared/components/logo-cace/logo-cace.component';
+
 @Component({
   selector: 'app-activar-agente',
   standalone: true,
-  imports: [ReactiveFormsModule, RouterLink],
+  imports: [ReactiveFormsModule, RouterLink, LogoCaceComponent],
   templateUrl: './activar-agente.component.html',
 })
 export class ActivarAgenteComponent implements OnInit {

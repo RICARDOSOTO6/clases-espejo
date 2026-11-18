@@ -10,10 +10,12 @@ import { extraerMensajeError } from '../../../core/utils/http-error.util';
  * sola vez y el correo se pide aquí, aunque la invitación se haya creado sin
  * correo.
  */
+import { LogoCaceComponent } from '../../../shared/components/logo-cace/logo-cace.component';
+
 @Component({
   selector: 'app-activar-secretaria',
   standalone: true,
-  imports: [ReactiveFormsModule, RouterLink],
+  imports: [ReactiveFormsModule, RouterLink, LogoCaceComponent],
   templateUrl: './activar-secretaria.component.html',
 })
 export class ActivarSecretariaComponent implements OnInit {

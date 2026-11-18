@@ -21,9 +21,11 @@ const CAMPOS_INSTITUCION = [
   'direccion',
 ];
 
+import { LogoCaceComponent } from '../../../shared/components/logo-cace/logo-cace.component';
+
 @Component({
   selector: 'app-register',
-  imports: [ReactiveFormsModule, RouterLink],
+  imports: [ReactiveFormsModule, RouterLink, LogoCaceComponent],
   templateUrl: './register.component.html',
 })
 export class RegisterComponent {

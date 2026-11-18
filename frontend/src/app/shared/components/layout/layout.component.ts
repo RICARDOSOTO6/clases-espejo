@@ -35,6 +35,7 @@ import { GuiaComponent } from '../guia/guia.component';
 import { ModalComponent } from '../modal/modal.component';
 import { AnuncioBandaComponent } from '../anuncio-banda/anuncio-banda.component';
 import { MateriasPanelComponent } from '../materias-panel/materias-panel.component';
+import { LogoCaceComponent } from '../logo-cace/logo-cace.component';
 /**
  * Iconos del esqueleto (trazo, misma familia Lucide que ya usa la aplicación).
  * Cada entrada es la lista de `d` que se pintan dentro del mismo `<svg>`.
@@ -173,6 +174,7 @@ type PanelAbierto = 'notificaciones' | 'mensajes' | 'usuario' | null;
     GuiaComponent,
     AnuncioBandaComponent,
     MateriasPanelComponent,
+    LogoCaceComponent,
   ],
   templateUrl: './layout.component.html',
 })
@@ -188,6 +190,7 @@ export class LayoutComponent implements OnInit {
    */
   private readonly identidad = inject(IdentidadCaceService);
   readonly logo = this.identidad.logo;
+  readonly logoPersonalizado = this.identidad.logoPersonalizado;
 
   /** Nombre completo del usuario mostrado en la barra superior. */
   @Input() userName = '';

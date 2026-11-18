@@ -26,7 +26,7 @@
 
       <a class="navbar-brand" [routerLink]="homeRoute">
         <span class="navbar-logo">
-          <img [src]="logo()" alt="" />
+          <app-logo-cace />
         </span>
         <span class="navbar-name">Clases Espejo</span>
       </a>
@@ -764,9 +764,9 @@
           Presiona aquí para ver el recorrido: {{ guiaDelApartado().titulo }}
         </button>
         <p class="muted ayuda-inicio-nota">
-          Estás en <strong>{{ guiaDelApartado().titulo }}</strong
-          >. {{ guiaDelApartado().resumen }} Te voy señalando los botones y los campos uno por uno,
-          sin salir de la pantalla. Puedes cortar cuando quieras con <kbd>Esc</kbd>.
+          Estás en <strong>{{ guiaDelApartado().titulo }}</strong>.
+          {{ guiaDelApartado().resumen }} Te voy señalando los botones y los campos uno por uno, sin
+          salir de la pantalla. Puedes cortar cuando quieras con <kbd>Esc</kbd>.
         </p>
       </div>
 

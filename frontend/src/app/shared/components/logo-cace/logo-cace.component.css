@@ -1,0 +1,17 @@
+:host {
+  display: block;
+  width: 100%;
+  height: 100%;
+  line-height: 0;
+}
+
+.logo-tema,
+:host > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+:host > img {
+  object-fit: contain;
+}

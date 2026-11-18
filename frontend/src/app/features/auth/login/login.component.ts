@@ -8,10 +8,11 @@ import { IdentidadCaceService } from '../../../core/services/identidad-cace.serv
 import { extraerMensajeError } from '../../../core/utils/http-error.util';
 import { mensajeDeControl } from '../../../core/utils/formulario.util';
 import { leerInvitacionPendiente } from '../../../core/utils/invitacion-pendiente.util';
+import { LogoCaceComponent } from '../../../shared/components/logo-cace/logo-cace.component';
 
 @Component({
   selector: 'app-login',
-  imports: [ReactiveFormsModule, RouterLink],
+  imports: [ReactiveFormsModule, RouterLink, LogoCaceComponent],
   templateUrl: './login.component.html',
 })
 export class LoginComponent implements OnInit {
@@ -31,6 +32,7 @@ export class LoginComponent implements OnInit {
 
   /** Logo, lema y descripción de la CACE, ya con respaldo. */
   readonly logo = this.identidad.logo;
+  readonly logoPersonalizado = this.identidad.logoPersonalizado;
   readonly lema = this.identidad.lema;
   readonly descripcion = this.identidad.descripcion;
 
@@ -85,9 +87,7 @@ export class LoginComponent implements OnInit {
     const usuario = this.auth.currentUser();
     // Fase 5: un solo panel de docente. Tener institución o no cambia lo que se
     // muestra dentro, no la puerta por la que se entra.
-    this.router.navigate([
-      usuario?.debeAceptarAviso !== false ? '/aceptar-aviso' : '/panel',
-    ]);
+    this.router.navigate([usuario?.debeAceptarAviso !== false ? '/aceptar-aviso' : '/panel']);
   }
 
   mensajeDe(campo: 'correo' | 'password'): string | null {

@@ -2,7 +2,7 @@
   <aside class="auth-hero">
     <div class="auth-hero-inner">
       <div class="auth-logo-chip">
-        <img src="logo-cace.webp" alt="Logo de Clases Espejo" />
+        <app-logo-cace alt="Logo de Clases Espejo" />
       </div>
       <p class="auth-hero-name">Clases Espejo</p>
       <p class="auth-hero-lema">Uniendo mentes, corazones y proyectos</p>
@@ -27,8 +27,7 @@
         <p class="auth-subtitle">
           @if (correo()) {
             Has sido invitado como docente. Completa tus datos para
-            <strong>{{ correo() }}</strong
-            >.
+            <strong>{{ correo() }}</strong>.
           } @else {
             Completa tus datos para terminar tu registro.
           }

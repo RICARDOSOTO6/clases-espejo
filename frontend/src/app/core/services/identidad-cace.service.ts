@@ -2,11 +2,7 @@ import { isPlatformBrowser } from '@angular/common';
 import { Injectable, PLATFORM_ID, computed, inject, signal } from '@angular/core';
 import { Observable, shareReplay, tap } from 'rxjs';
 import { CaceService } from './cace.service';
-import {
-  CacePublico,
-  PaisBandera,
-  Premio,
-} from '../models/cace-identidad.models';
+import { CacePublico, PaisBandera, Premio } from '../models/cace-identidad.models';
 import {
   DESCRIPCION_CACE_POR_DEFECTO,
   LEMA_CACE_POR_DEFECTO,
@@ -49,14 +45,11 @@ export class IdentidadCaceService {
   readonly premios = this.listaPremios.asReadonly();
 
   /** Lema de la CACE, con el texto de siempre como respaldo. */
-  readonly lema = computed(
-    () => this.configuracion()?.lema?.trim() || LEMA_CACE_POR_DEFECTO,
-  );
+  readonly lema = computed(() => this.configuracion()?.lema?.trim() || LEMA_CACE_POR_DEFECTO);
 
   /** Nombre o descripción de la comunidad, también con respaldo. */
   readonly descripcion = computed(
-    () =>
-      this.configuracion()?.descripcion?.trim() || DESCRIPCION_CACE_POR_DEFECTO,
+    () => this.configuracion()?.descripcion?.trim() || DESCRIPCION_CACE_POR_DEFECTO,
   );
 
   /**
@@ -67,9 +60,13 @@ export class IdentidadCaceService {
     () => urlDeArchivo(this.configuracion()?.logoUrl) ?? LOGO_CACE_POR_DEFECTO,
   );
 
-  readonly tema = computed<TemaCace>(
-    () => this.configuracion()?.tema ?? TEMA_CACE_POR_DEFECTO,
-  );
+  /**
+   * Si la CACE subió un logo propio. En ese caso se respeta su imagen; si no,
+   * el encabezado y el acceso usan el SVG que toma los colores del tema.
+   */
+  readonly logoPersonalizado = computed(() => Boolean(urlDeArchivo(this.configuracion()?.logoUrl)));
+
+  readonly tema = computed<TemaCace>(() => this.configuracion()?.tema ?? TEMA_CACE_POR_DEFECTO);
 
   /**
    * Banderas de la comunidad, ya ordenadas y solo las activas (lo hace el

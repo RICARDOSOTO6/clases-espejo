@@ -2,7 +2,7 @@
   <aside class="auth-hero">
     <div class="auth-hero-inner">
       <div class="auth-logo-chip">
-        <img [src]="logo()" alt="Logo de Clases Espejo" />
+        <app-logo-cace alt="Logo de Clases Espejo" />
       </div>
       <p class="auth-hero-lema">{{ lema() }}</p>
       <p class="auth-hero-tag">{{ descripcion() }}</p>
@@ -12,9 +12,7 @@
   <main class="auth-main">
     <section class="auth-card">
       <h1 class="auth-title">Recuperar contraseña</h1>
-      <p class="auth-subtitle">
-        Escribe tu correo y te enviaremos un enlace para crear una nueva.
-      </p>
+      <p class="auth-subtitle">Escribe tu correo y te enviaremos un enlace para crear una nueva.</p>
 
       @if (enviado()) {
         <div class="alert alert-success" role="status">
@@ -42,11 +40,7 @@
             <div class="alert alert-error" role="alert">{{ error() }}</div>
           }
 
-          <button
-            type="submit"
-            class="btn btn-primary"
-            [disabled]="form.invalid || loading()"
-          >
+          <button type="submit" class="btn btn-primary" [disabled]="form.invalid || loading()">
             @if (loading()) {
               <span class="spinner" aria-hidden="true"></span>
             }

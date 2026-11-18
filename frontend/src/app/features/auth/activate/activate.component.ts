@@ -9,9 +9,11 @@ import { GRADOS_ACADEMICOS, TIPOS_DOCUMENTO } from '../../../core/constants/cata
 import { esTextoValido } from '../../../core/utils/validators';
 import { mensajeDeControl } from '../../../core/utils/formulario.util';
 
+import { LogoCaceComponent } from '../../../shared/components/logo-cace/logo-cace.component';
+
 @Component({
   selector: 'app-activate',
-  imports: [ReactiveFormsModule, RouterLink],
+  imports: [ReactiveFormsModule, RouterLink, LogoCaceComponent],
   templateUrl: './activate.component.html',
 })
 export class ActivateComponent implements OnInit {

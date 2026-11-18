@@ -30,9 +30,11 @@ import { extraerMensajeError } from '../../core/utils/http-error.util';
  * Los estados van también en el atributo `data-verificacion` y cada dato en su
  * `data-dato`, para poder comprobar la página sin depender de los textos.
  */
+import { LogoCaceComponent } from '../../shared/components/logo-cace/logo-cace.component';
+
 @Component({
   selector: 'app-verificacion',
-  imports: [RouterLink],
+  imports: [RouterLink, LogoCaceComponent],
   templateUrl: './verificacion.component.html',
   styleUrl: './verificacion.component.css',
 })
