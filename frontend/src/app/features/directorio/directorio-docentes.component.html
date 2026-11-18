@@ -160,28 +160,37 @@
   @if (mostrarFormulario()) {
     @if (destino(); as d) {
       <app-modal
-        [title]="'Nueva solicitud a ' + d.nombre"
+        title="Nueva solicitud"
         size="md"
         [cerrarConFondo]="false"
         (cerrado)="cerrarFormulario()"
       >
+        <p class="modal-subtitulo">Envía una propuesta de clase espejo</p>
+
         <div class="destino-modal">
-          <span class="destino-modal-etiqueta">Solicitud dirigida a</span>
-          <strong>{{ d.nombre }}</strong>
-          <span class="muted">
-            {{
-              d.tipoPertenencia === 'COMUNIDAD'
-                ? 'Comunidad de Apoyo a Clases Espejo'
-                : d.institucion?.nombre || 'Institución'
-            }}
-          </span>
+          <div class="destino-modal-texto">
+            <span class="destino-modal-etiqueta">Dirigido a</span>
+            <strong>{{ d.nombre }}</strong>
+            <span class="muted">
+              {{
+                d.tipoPertenencia === 'COMUNIDAD'
+                  ? 'Comunidad de Apoyo a Clases Espejo'
+                  : d.institucion?.nombre || 'Institución'
+              }}
+            </span>
+          </div>
         </div>
 
-        <form [formGroup]="formulario" (ngSubmit)="enviar()">
+        <form class="solicitud-form" [formGroup]="formulario" (ngSubmit)="enviar()">
           <div class="form-grid">
             <div class="form-field">
               <label for="f-solicitud-titulo">Título de la clase</label>
-              <input id="f-solicitud-titulo" type="text" formControlName="titulo" />
+              <input
+                id="f-solicitud-titulo"
+                type="text"
+                formControlName="titulo"
+                placeholder="Ej.: Introducción al desarrollo"
+              />
             </div>
             <div class="form-field">
               <label for="f-solicitud-materia">Materia</label>
@@ -191,7 +200,7 @@
                     <option [value]="materia">{{ materia }}</option>
                   }
                 </select>
-                <p class="field-hint">Elige una de las materias del docente seleccionado.</p>
+                <p class="field-hint">Elige una de las materias del docente.</p>
               } @else if (d.materias.length === 1) {
                 <input id="f-solicitud-materia" type="text" [value]="d.materias[0]" readonly />
                 <p class="field-hint">Materia del docente seleccionado.</p>
@@ -202,23 +211,31 @@
                   formControlName="materia"
                   placeholder="Escribe la materia"
                 />
+                <p class="field-hint">El docente no tiene materias declaradas.</p>
               }
             </div>
           </div>
 
           <div class="form-field">
             <label for="f-solicitud-objetivo">Objetivo de aprendizaje</label>
-            <textarea id="f-solicitud-objetivo" rows="4" formControlName="objetivo"></textarea>
+            <textarea
+              id="f-solicitud-objetivo"
+              rows="4"
+              formControlName="objetivo"
+              placeholder="Describe brevemente qué aprenderán los alumnos..."
+            ></textarea>
             <p class="field-hint">Explica qué se llevan los alumnos de la colaboración.</p>
           </div>
 
           <div class="form-grid">
             <div class="form-field">
-              <label for="f-solicitud-inicio">Empieza (opcional)</label>
+              <label for="f-solicitud-inicio"
+                >Empieza <span class="opcional">(opcional)</span></label
+              >
               <input id="f-solicitud-inicio" type="date" formControlName="fechaInicio" />
             </div>
             <div class="form-field">
-              <label for="f-solicitud-fin">Termina (opcional)</label>
+              <label for="f-solicitud-fin">Termina <span class="opcional">(opcional)</span></label>
               <input id="f-solicitud-fin" type="date" formControlName="fechaFin" />
             </div>
           </div>
@@ -240,10 +257,7 @@
             </div>
           }
 
-          <div class="form-grid-actions">
-            <button type="submit" class="btn btn-primary" [disabled]="enviando()">
-              {{ enviando() ? 'Enviando...' : 'Enviar solicitud' }}
-            </button>
+          <div class="form-grid-actions modal-acciones">
             <button
               type="button"
               class="btn btn-secondary"
@@ -251,6 +265,9 @@
               (click)="cerrarFormulario()"
             >
               Cancelar
+            </button>
+            <button type="submit" class="btn btn-primary" [disabled]="enviando()">
+              {{ enviando() ? 'Enviando...' : 'Enviar solicitud' }}
             </button>
           </div>
         </form>
