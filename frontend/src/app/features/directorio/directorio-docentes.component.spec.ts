@@ -21,9 +21,7 @@ describe('Directorio de docentes', () => {
 
   const crearComponente = () => {
     const directorio = {
-      buscar: vi.fn(() =>
-        of({ items: [docente], total: 1, pagina: 1, tamanoPagina: 10 }),
-      ),
+      buscar: vi.fn(() => of({ items: [docente], total: 1, pagina: 1, tamanoPagina: 10 })),
     };
     const colaboracion = { crear: vi.fn(() => of({})) };
     const router = { navigate: vi.fn(() => Promise.resolve(true)) };
@@ -46,9 +44,7 @@ describe('Directorio de docentes', () => {
       ],
     });
 
-    const componente = TestBed.runInInjectionContext(
-      () => new DirectorioDocentesComponent(),
-    );
+    const componente = TestBed.runInInjectionContext(() => new DirectorioDocentesComponent());
     return { componente, directorio, colaboracion, router };
   };
 
@@ -61,13 +57,21 @@ describe('Directorio de docentes', () => {
     expect(componente.formulario.controls.materia.value).toBe('Matemáticas');
   });
 
+  it('permite elegir entre las materias del docente', () => {
+    const { componente } = crearComponente();
+    componente.solicitar({ ...docente, materias: ['Matemáticas', 'Física'] });
+
+    expect(componente.formulario.controls.materia.value).toBe('Matemáticas');
+    componente.formulario.patchValue({ materia: 'Física' });
+    expect(componente.formulario.controls.materia.value).toBe('Física');
+  });
+
   it('envía la solicitud directa y vuelve a la bandeja', () => {
     const { componente, colaboracion, router } = crearComponente();
     componente.solicitar(docente);
     componente.formulario.patchValue({
       titulo: 'Clase de matemáticas',
       materia: 'Matemáticas',
-      nivelEducativo: 'Licenciatura',
       objetivo: 'Comparar estrategias de resolución de problemas.',
       mensaje: 'Hola, me gustaría colaborar en una clase espejo.',
     });

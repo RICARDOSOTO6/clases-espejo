@@ -12,10 +12,12 @@ import {
   NuevaSolicitud,
   SolicitudesColaboracionService,
 } from '../../core/services/solicitudes-colaboracion.service';
-import { NIVELES_EDUCATIVOS } from '../../core/models/docente-solitario.models';
 import { extraerMensajeError } from '../../core/utils/http-error.util';
 import { LayoutComponent } from '../../shared/components/layout/layout.component';
 import { ModalComponent } from '../../shared/components/modal/modal.component';
+
+/** El formulario ya no pregunta el nivel: se conserva el campo con este valor. */
+const NIVEL_NO_ESPECIFICADO = 'No especificado';
 
 /**
  * Directorio de docentes de «Buscar par».
@@ -45,7 +47,6 @@ export class DirectorioDocentesComponent {
   readonly formulario = this.fb.group({
     titulo: ['', [Validators.required, Validators.maxLength(120)]],
     materia: ['', [Validators.required, Validators.maxLength(160)]],
-    nivelEducativo: ['', [Validators.required]],
     objetivo: ['', [Validators.required, Validators.maxLength(2000)]],
     fechaInicio: [''],
     fechaFin: [''],
@@ -56,7 +57,6 @@ export class DirectorioDocentesComponent {
   readonly mostrarFormulario = signal(false);
   readonly enviando = signal(false);
   readonly errorFormulario = signal<string | null>(null);
-  readonly niveles = NIVELES_EDUCATIVOS;
 
   readonly docentes = signal<DocenteDelDirectorio[]>([]);
   readonly cargando = signal(true);
@@ -137,7 +137,6 @@ export class DirectorioDocentesComponent {
     this.formulario.reset({
       titulo: '',
       materia: docente.materias[0] ?? '',
-      nivelEducativo: '',
       objetivo: '',
       fechaInicio: '',
       fechaFin: '',
@@ -173,7 +172,7 @@ export class DirectorioDocentesComponent {
       docenteDestinoUsuarioId: destino.usuarioId,
       titulo: (v.titulo ?? '').trim(),
       materia: (v.materia ?? '').trim(),
-      nivelEducativo: v.nivelEducativo ?? '',
+      nivelEducativo: NIVEL_NO_ESPECIFICADO,
       objetivo: (v.objetivo ?? '').trim(),
       fechaInicio: v.fechaInicio || undefined,
       fechaFin: v.fechaFin || undefined,

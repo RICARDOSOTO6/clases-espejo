@@ -62,6 +62,7 @@ no el formulario institucional antiguo.
 | `ModalComponent` | Formulario de Nueva solicitud estilizado y accesible. |
 | `app.routes.ts` | `/solicitudes/nueva` queda como redirección; el alta vive en el modal. |
 | `SolicitudesColaboracionService` | Mismo servicio y mismas reglas para crear la solicitud. |
+| `Modal` | La materia se elige entre las del docente; si solo hay una, se precarga. El nivel educativo ya no se pregunta. |
 | `/solicitudes` | Recibe `enviada=1` y muestra el aviso de éxito. |
 
 ## Verificación
@@ -69,7 +70,7 @@ no el formulario institucional antiguo.
 | Qué | Resultado |
 |---|---|
 | Frontend: `tsc`, `ngc`, lint y build | limpios |
-| Frontend: pruebas | **60 pruebas**, 15 archivos |
+| Frontend: pruebas | **61 pruebas**, 15 archivos |
 | Backend: lint y build | limpios |
 | Backend: suite completa | **283 pruebas**, 40 archivos |
 | Directorio API | Responde con docentes activos y sin datos de contacto |

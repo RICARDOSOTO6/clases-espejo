@@ -109,7 +109,10 @@
               </div>
 
               <p class="solicitud-materia">
-                {{ solicitud.materia }} · {{ solicitud.nivelEducativo }}
+                {{ solicitud.materia }}
+                @if (solicitud.nivelEducativo && solicitud.nivelEducativo !== 'No especificado') {
+                  · {{ solicitud.nivelEducativo }}
+                }
               </p>
               @if (solicitud.accionPendiente) {
                 <p class="solicitud-accion muted">{{ solicitud.accionPendiente }}</p>

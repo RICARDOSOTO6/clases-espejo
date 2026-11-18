@@ -185,16 +185,24 @@
             </div>
             <div class="form-field">
               <label for="f-solicitud-materia">Materia</label>
-              <input id="f-solicitud-materia" type="text" formControlName="materia" />
-            </div>
-            <div class="form-field">
-              <label for="f-solicitud-nivel">Nivel educativo</label>
-              <select id="f-solicitud-nivel" formControlName="nivelEducativo">
-                <option value="" disabled>Elige un nivel</option>
-                @for (nivel of niveles; track nivel) {
-                  <option [value]="nivel">{{ nivel }}</option>
-                }
-              </select>
+              @if (d.materias.length > 1) {
+                <select id="f-solicitud-materia" formControlName="materia">
+                  @for (materia of d.materias; track materia) {
+                    <option [value]="materia">{{ materia }}</option>
+                  }
+                </select>
+                <p class="field-hint">Elige una de las materias del docente seleccionado.</p>
+              } @else if (d.materias.length === 1) {
+                <input id="f-solicitud-materia" type="text" [value]="d.materias[0]" readonly />
+                <p class="field-hint">Materia del docente seleccionado.</p>
+              } @else {
+                <input
+                  id="f-solicitud-materia"
+                  type="text"
+                  formControlName="materia"
+                  placeholder="Escribe la materia"
+                />
+              }
             </div>
           </div>
 
