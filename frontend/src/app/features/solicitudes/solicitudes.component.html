@@ -5,22 +5,18 @@
   (logout)="logout()"
 >
   <main class="content">
-    <section class="welcome">
-      <div class="welcome-top">
-        <div class="welcome-text">
-          <h1>Solicitudes</h1>
-          <p>
-            El canal directo: pídele una clase a una institución o a un docente
-            concreto. No sustituye a «Buscar par»; es para cuando ya sabes con
-            quién quieres trabajar.
-          </p>
-        </div>
-        @if (pendientes() > 0) {
-          <span class="estado pendiente">
-            {{ pendientes() }} esperando tu respuesta
-          </span>
-        }
-      </div>
+    <section class="welcome solicitudes-cabecera">
+      <h1>Solicitudes</h1>
+      <p>
+        El canal directo: pídele una clase a una institución o a un docente concreto. No sustituye a
+        «Buscar par».
+      </p>
+      @if (pendientes() > 0) {
+        <span class="pendientes-pill">
+          <span class="pendientes-punto" aria-hidden="true"></span>
+          {{ pendientes() }} esperando tu respuesta
+        </span>
+      }
     </section>
 
     @if (error()) {
@@ -30,131 +26,147 @@
       <div class="alert alert-success" role="status">{{ exito() }}</div>
     }
 
-    <!-- Fase 7: pedir una clase se hace desde el panel, con un solo formulario
-         que sirve para una institución y para la red. Aquí solo queda la
-         bandeja: lo que me llega, lo que envié y lo que me asignaron. -->
-
-    <section class="card">
-      <div class="card-head">
+    <section class="card bandeja-card">
+      <div class="bandeja-cabecera">
         <h2>Bandeja</h2>
         @if (bandeja()) {
-          <span class="card-head-count">{{ lista().length }}</span>
+          <span class="bandeja-contador">{{ lista().length }}</span>
         }
       </div>
 
-      <div class="form-grid-actions">
+      <div class="bandeja-tabs" role="tablist" aria-label="Filtros de la bandeja">
         <button
-          class="btn"
-          [class.btn-primary]="pestana() === 'recibidas'"
-          [class.btn-secondary]="pestana() !== 'recibidas'"
+          class="bandeja-tab"
+          [class.activa]="pestana() === 'recibidas'"
           type="button"
+          role="tab"
+          [attr.aria-selected]="pestana() === 'recibidas'"
           (click)="pestana.set('recibidas')"
         >
           Recibidas ({{ bandeja()?.contadores?.recibidasPendientes ?? 0 }})
         </button>
         <button
-          class="btn"
-          [class.btn-primary]="pestana() === 'asignadas'"
-          [class.btn-secondary]="pestana() !== 'asignadas'"
+          class="bandeja-tab"
+          [class.activa]="pestana() === 'asignadas'"
           type="button"
+          role="tab"
+          [attr.aria-selected]="pestana() === 'asignadas'"
           (click)="pestana.set('asignadas')"
         >
           Asignadas a mí ({{ bandeja()?.contadores?.asignadasPorConfirmar ?? 0 }})
         </button>
         <button
-          class="btn"
-          [class.btn-primary]="pestana() === 'enviadas'"
-          [class.btn-secondary]="pestana() !== 'enviadas'"
+          class="bandeja-tab"
+          [class.activa]="pestana() === 'enviadas'"
           type="button"
+          role="tab"
+          [attr.aria-selected]="pestana() === 'enviadas'"
           (click)="pestana.set('enviadas')"
         >
           Enviadas ({{ bandeja()?.contadores?.enviadasPendientes ?? 0 }})
         </button>
       </div>
 
+      <div class="bandeja-divisor" aria-hidden="true"></div>
+
       @if (cargando()) {
-        <p class="muted"><span class="spinner" aria-hidden="true"></span> Abriendo la bandeja…</p>
+        <p class="muted">
+          <span class="spinner" aria-hidden="true"></span>
+          Abriendo la bandeja…
+        </p>
       } @else if (lista().length === 0) {
         <p class="muted">No hay solicitudes en esta pestaña.</p>
       } @else {
-        <ul class="lista">
+        <ul class="lista solicitudes-lista">
           @for (solicitud of lista(); track solicitud.id) {
-            <li class="lista-item">
-              <div>
-                <strong>{{ solicitud.titulo }}</strong>
-                <span [class]="solicitud.estado === 'CLASE_CREADA' ? 'estado aprobada' : 'estado'">
-                  {{ solicitud.textoEstado }}
+            <li class="solicitud-item">
+              <div class="solicitud-cabecera">
+                <span class="solicitud-avatar" aria-hidden="true">
+                  {{ iniciales(solicitud.destino.nombre) }}
                 </span>
-                <div class="muted text-sm">
-                  {{ solicitud.materia }} · {{ solicitud.nivelEducativo }} ·
-                  {{ solicitud.destinoTipo === 'INSTITUCION' ? 'a la institución' : 'al docente' }}
-                  <strong>{{ solicitud.destino.nombre }}</strong>
-                  @if (solicitud.destino.institucion) {
-                    ({{ solicitud.destino.institucion }})
-                  }
-                </div>
-                <div class="text-sm">
-                  La envía {{ solicitud.solicitante.nombre }}
-                  @if (solicitud.solicitante.institucion) {
-                    · {{ solicitud.solicitante.institucion }}
-                  }
-                  · vence {{ solicitud.expiraEn?.slice(0, 10) }}
-                </div>
-                <p class="muted text-sm">{{ solicitud.accionPendiente }}</p>
-                <blockquote class="mensaje-enviado">{{ solicitud.mensaje }}</blockquote>
-                @if (solicitud.motivoRechazo) {
-                  <p class="muted text-sm">Motivo: {{ solicitud.motivoRechazo }}</p>
-                }
-                @if (solicitud.asignadaA) {
-                  <p class="muted text-sm">Asignada a {{ solicitud.asignadaA }}</p>
-                }
-
-                <div class="form-grid-actions">
-                  @if (solicitud.proyectoId) {
-                    <a class="btn btn-secondary" [routerLink]="['/proyectos', solicitud.proyectoId]">
-                      Abrir la clase
-                    </a>
-                  }
-                  @if (solicitud.puedoResponder) {
-                    @if (solicitud.estado === 'ASIGNADA') {
-                      <button
-                        class="btn btn-primary"
-                        type="button"
-                        (click)="confirmar(solicitud)"
-                        [disabled]="trabajando() === solicitud.id"
-                      >
-                        Confirmar y crear la clase
-                      </button>
-                    } @else {
-                      <button
-                        class="btn btn-primary"
-                        type="button"
-                        (click)="aceptar(solicitud)"
-                        [disabled]="trabajando() === solicitud.id"
-                      >
-                        Aceptar y crear la clase
-                      </button>
+                <div class="solicitud-identidad">
+                  <div class="solicitud-titulo-linea">
+                    <strong>{{ solicitud.titulo }}</strong>
+                    <span [class]="'solicitud-estado ' + claseEstado(solicitud)">
+                      <span class="solicitud-estado-punto" aria-hidden="true"></span>
+                      {{ solicitud.textoEstado }}
+                    </span>
+                  </div>
+                  <p class="solicitud-meta">
+                    Enviada por
+                    <strong>{{ solicitud.solicitante.nombre }}</strong>
+                    @if (solicitud.solicitante.institucion) {
+                      ({{ solicitud.solicitante.institucion }})
                     }
-                    <button
-                      class="btn btn-secondary"
-                      type="button"
-                      (click)="rechazar(solicitud)"
-                      [disabled]="trabajando() === solicitud.id"
-                    >
-                      Rechazar
-                    </button>
-                  }
-                  @if (solicitud.puedoRetirar) {
-                    <button
-                      class="btn btn-secondary"
-                      type="button"
-                      (click)="retirar(solicitud)"
-                      [disabled]="trabajando() === solicitud.id"
-                    >
-                      Retirar
-                    </button>
-                  }
+                    a
+                    <strong>{{ solicitud.destino.nombre }}</strong>
+                    @if (solicitud.destino.institucion) {
+                      ({{ solicitud.destino.institucion }})
+                    }
+                  </p>
+                  <p class="solicitud-vence">Vence: {{ fechaVencimiento(solicitud.expiraEn) }}</p>
                 </div>
+              </div>
+
+              <p class="solicitud-materia">
+                {{ solicitud.materia }} · {{ solicitud.nivelEducativo }}
+              </p>
+              @if (solicitud.accionPendiente) {
+                <p class="solicitud-accion muted">{{ solicitud.accionPendiente }}</p>
+              }
+              <blockquote class="solicitud-mensaje">{{ solicitud.mensaje }}</blockquote>
+              @if (solicitud.motivoRechazo) {
+                <p class="muted text-sm">Motivo: {{ solicitud.motivoRechazo }}</p>
+              }
+              @if (solicitud.asignadaA) {
+                <p class="muted text-sm">Asignada a {{ solicitud.asignadaA }}</p>
+              }
+
+              <div class="solicitud-acciones">
+                @if (solicitud.proyectoId) {
+                  <a class="btn btn-secondary" [routerLink]="['/proyectos', solicitud.proyectoId]">
+                    Abrir la clase
+                  </a>
+                }
+                @if (solicitud.puedoResponder) {
+                  @if (solicitud.estado === 'ASIGNADA') {
+                    <button
+                      class="btn btn-primary"
+                      type="button"
+                      (click)="confirmar(solicitud)"
+                      [disabled]="trabajando() === solicitud.id"
+                    >
+                      Confirmar y crear la clase
+                    </button>
+                  } @else {
+                    <button
+                      class="btn btn-primary"
+                      type="button"
+                      (click)="aceptar(solicitud)"
+                      [disabled]="trabajando() === solicitud.id"
+                    >
+                      Aceptar y crear la clase
+                    </button>
+                  }
+                  <button
+                    class="btn btn-secondary"
+                    type="button"
+                    (click)="rechazar(solicitud)"
+                    [disabled]="trabajando() === solicitud.id"
+                  >
+                    Rechazar
+                  </button>
+                }
+                @if (solicitud.puedoRetirar) {
+                  <button
+                    class="btn btn-secondary"
+                    type="button"
+                    (click)="retirar(solicitud)"
+                    [disabled]="trabajando() === solicitud.id"
+                  >
+                    Retirar
+                  </button>
+                }
               </div>
             </li>
           }

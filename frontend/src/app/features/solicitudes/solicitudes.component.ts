@@ -33,6 +33,7 @@ type Pestana = 'recibidas' | 'enviadas' | 'asignadas';
   selector: 'app-solicitudes-colaboracion',
   imports: [ReactiveFormsModule, RouterLink, LayoutComponent],
   templateUrl: './solicitudes.component.html',
+  styleUrl: './solicitudes.component.css',
   // Estilos del buscador de docentes (fase 6.3). Van con el componente para no
   // tocar la hoja compartida.
   styles: [
@@ -295,6 +296,31 @@ export class SolicitudesColaboracionComponent {
           this.error.set(extraerMensajeError(err, 'No se pudo enviar'));
         },
       });
+  }
+
+  iniciales(nombre: string): string {
+    const partes = nombre.trim().split(/\s+/).filter(Boolean);
+    return `${partes[0]?.charAt(0) ?? ''}${partes[1]?.charAt(0) ?? ''}`.toUpperCase();
+  }
+
+  fechaVencimiento(valor: string | null): string {
+    if (!valor) return 'sin fecha';
+    const fecha = new Date(valor);
+    if (Number.isNaN(fecha.getTime())) return 'sin fecha';
+    return fecha.toLocaleDateString('es-MX', {
+      day: 'numeric',
+      month: 'short',
+      year: 'numeric',
+    });
+  }
+
+  claseEstado(solicitud: SolicitudColaboracion): string {
+    if (solicitud.estado === 'CLASE_CREADA' || solicitud.estado === 'ACEPTADA') {
+      return 'aprobada';
+    }
+    if (solicitud.estado === 'RECHAZADA') return 'rechazada';
+    if (solicitud.estado === 'VENCIDA') return 'vencida';
+    return 'pendiente';
   }
 
   aceptar(solicitud: SolicitudColaboracion): void {
