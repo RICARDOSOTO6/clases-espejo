@@ -5,10 +5,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { AuthService } from '../../core/services/auth.service';
 import { SolicitudesService } from '../../core/services/solicitudes.service';
 import { SolicitudesColaboracionService } from '../../core/services/solicitudes-colaboracion.service';
-import {
-  DirectorioService,
-  DocenteDelDirectorio,
-} from '../../core/services/directorio.service';
+import { DirectorioService, DocenteDelDirectorio } from '../../core/services/directorio.service';
 import { InstitucionesService } from '../../core/services/instituciones.service';
 import { ProyectosService } from '../../core/services/proyectos.service';
 import { IdentidadCaceService } from '../../core/services/identidad-cace.service';
@@ -50,21 +47,187 @@ import { fechaLarga, fechaTexto, hoyTexto } from '../../core/utils/fecha.util';
   // solicitudes directas, que tienen su propia tarjeta en el panel.
   styles: [
     `
+      .modal-subtitulo {
+        margin: -4px 0 16px;
+        color: var(--text-muted);
+        font-size: 14px;
+        line-height: 1.45;
+      }
+
+      .solicitud-form .form-field {
+        margin-bottom: 18px;
+      }
+
+      .solicitud-form label {
+        color: var(--text);
+        font-size: 13px;
+        font-weight: 600;
+      }
+
+      .solicitud-form input,
+      .solicitud-form select,
+      .solicitud-form textarea {
+        width: 100%;
+        min-height: 44px;
+        padding: 10px 12px;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        background: var(--surface-2, var(--primary-50));
+        color: var(--text);
+        font: inherit;
+        font-size: 14px;
+      }
+
+      .solicitud-form input:focus,
+      .solicitud-form select:focus,
+      .solicitud-form textarea:focus {
+        border-color: var(--accent);
+        outline: 2px solid var(--accent-soft);
+        outline-offset: 1px;
+      }
+
+      .solicitud-form .field-hint {
+        margin: 5px 0 0;
+        color: var(--text-muted);
+        font-size: 12px;
+        line-height: 1.4;
+      }
+
+      .solicitud-form .modal-acciones {
+        justify-content: flex-end;
+        gap: 10px;
+        margin-top: 4px;
+        padding-top: 16px;
+        border-top: 1px solid var(--border);
+      }
+
+      .solicitud-form .modal-acciones .btn {
+        flex: 0 0 auto;
+        min-width: 120px;
+        min-height: 40px;
+        border-radius: 8px;
+        white-space: nowrap;
+      }
+
+      .solicitud-form .modal-acciones .btn-primary {
+        background: var(--accent);
+        color: #ffffff;
+        box-shadow: 0 2px 4px rgba(15, 23, 42, 0.12);
+      }
+
+      .solicitud-form .modal-acciones .btn-primary:hover {
+        background: var(--accent-hover);
+      }
+
+      .solicitud-form .modal-acciones .btn-secondary {
+        border-color: var(--border);
+        color: var(--text-muted);
+        background: var(--surface);
+      }
+
+      .selector-docentes {
+        padding: 14px;
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        background: var(--surface-2, var(--primary-50));
+      }
+
+      .selector-cabecera {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 8px;
+      }
+
+      .selector-cuenta {
+        color: var(--text-muted);
+        font-size: 12px;
+        font-weight: 600;
+        white-space: nowrap;
+      }
+
+      .input-busqueda {
+        position: relative;
+      }
+
+      .input-busqueda svg {
+        position: absolute;
+        top: 50%;
+        left: 12px;
+        color: var(--text-muted);
+        transform: translateY(-50%);
+        pointer-events: none;
+      }
+
+      .input-busqueda input {
+        padding-left: 40px;
+      }
+
       .resultados-docente {
-        list-style: none;
-        margin: 0.5rem 0 0;
-        padding: 0;
         display: grid;
-        gap: 0.35rem;
-        max-height: 14rem;
+        gap: 8px;
+        max-height: 18rem;
+        margin: 12px 0 0;
+        padding: 0 2px 0 0;
         overflow-y: auto;
       }
-      .resultados-docente .btn {
-        width: 100%;
-        text-align: left;
+
+      .docente-opcion {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 10px;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        background: var(--surface);
       }
-      .resultados-docente .btn.elegido {
-        outline: 2px solid currentColor;
+
+      .docente-opcion.elegido {
+        border-color: var(--accent);
+        outline: 2px solid var(--accent-soft);
+      }
+
+      .docente-opcion-avatar {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex: 0 0 38px;
+        width: 38px;
+        height: 38px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, var(--accent-soft) 0%, var(--primary-100) 100%);
+        color: var(--accent-texto);
+        font-size: 12px;
+        font-weight: 700;
+      }
+
+      .docente-opcion-info {
+        display: grid;
+        flex: 1;
+        gap: 2px;
+        min-width: 0;
+      }
+
+      .docente-opcion-info strong {
+        color: var(--text);
+        font-size: 14px;
+        overflow-wrap: anywhere;
+      }
+
+      .docente-opcion-info .muted {
+        font-size: 12px;
+        line-height: 1.35;
+      }
+
+      .docente-opcion-btn {
+        flex: 0 0 auto;
+        white-space: nowrap;
+      }
+
+      .cargar-mas-docentes {
+        width: 100%;
+        margin-top: 10px;
       }
 
       /* Solicitudes directas: una fila por solicitud, con el botón a la derecha y
@@ -116,6 +279,20 @@ import { fechaLarga, fechaTexto, hoyTexto } from '../../core/utils/fecha.util';
           width: 100%;
           text-align: center;
         }
+        .docente-opcion {
+          align-items: flex-start;
+          flex-wrap: wrap;
+        }
+        .docente-opcion-btn {
+          width: 100%;
+        }
+        .solicitud-form .modal-acciones {
+          flex-direction: column;
+        }
+        .solicitud-form .modal-acciones .btn {
+          width: 100%;
+          min-width: 0;
+        }
       }
     `,
   ],
@@ -128,9 +305,7 @@ export class DocenteComponent implements OnInit, OnDestroy {
    * (sin secciones de institución); cualquier otro docente, con el de siempre.
    */
   readonly rolLayout = computed<'DOCENTE' | 'DOCENTE_SOLITARIO'>(() =>
-    this.auth.currentUser()?.perteneceALaComunidad
-      ? 'DOCENTE_SOLITARIO'
-      : 'DOCENTE',
+    this.auth.currentUser()?.perteneceALaComunidad ? 'DOCENTE_SOLITARIO' : 'DOCENTE',
   );
   private readonly solicitudesService = inject(SolicitudesService);
   private readonly directorio = inject(DirectorioService);
@@ -537,28 +712,49 @@ export class DocenteComponent implements OnInit, OnDestroy {
   /** Docentes de la red que coinciden con la búsqueda (para elegir el destino). */
   readonly docentesDeLaRed = signal<DocenteDelDirectorio[]>([]);
   readonly buscandoDocente = signal(false);
+  readonly totalDocentesRed = signal(0);
+  readonly paginaDocentesRed = signal(1);
+  readonly textoBusquedaRed = signal('');
+  readonly cargandoMasDocentesRed = signal(false);
+  readonly hayMasDocentesRed = computed(
+    () => this.docentesDeLaRed().length < this.totalDocentesRed(),
+  );
 
   /** Busca dentro de la red: aquí sí se elige a la persona. */
-  buscarDocenteDeLaRed(texto: string): void {
-    const institucion = this.instituciones().find(
-      (i) => i.tipo === 'COMUNIDAD',
-    );
+  buscarDocenteDeLaRed(texto: string, pagina = 1): void {
+    const institucion = this.instituciones().find((i) => i.tipo === 'COMUNIDAD');
     if (!institucion) return;
-    this.buscandoDocente.set(true);
-    this.directorio.buscar({ texto, institucionId: institucion.id }).subscribe({
+    this.textoBusquedaRed.set(texto);
+    if (pagina === 1) this.buscandoDocente.set(true);
+    else this.cargandoMasDocentesRed.set(true);
+    this.directorio.buscar({ texto, institucionId: institucion.id, pagina }).subscribe({
       next: (r) => {
+        const propios = this.auth.currentUser()?.id;
+        const filtrados = r.items.filter((d) => d.usuarioId !== propios);
         this.docentesDeLaRed.set(
-          r.items.filter(
-            (d) => d.usuarioId !== this.auth.currentUser()?.id,
-          ),
+          pagina === 1 ? filtrados : [...this.docentesDeLaRed(), ...filtrados],
         );
+        this.totalDocentesRed.set(Math.max(0, r.total - (propios != null ? 1 : 0)));
+        this.paginaDocentesRed.set(r.pagina);
         this.buscandoDocente.set(false);
+        this.cargandoMasDocentesRed.set(false);
       },
       error: () => {
-        this.docentesDeLaRed.set([]);
+        if (pagina === 1) this.docentesDeLaRed.set([]);
         this.buscandoDocente.set(false);
+        this.cargandoMasDocentesRed.set(false);
       },
     });
+  }
+
+  cargarMasDocentesRed(): void {
+    if (!this.hayMasDocentesRed() || this.cargandoMasDocentesRed()) return;
+    this.buscarDocenteDeLaRed(this.textoBusquedaRed(), this.paginaDocentesRed() + 1);
+  }
+
+  iniciales(nombre: string): string {
+    const partes = nombre.trim().split(/\s+/).filter(Boolean);
+    return `${partes[0]?.charAt(0) ?? ''}${partes[1]?.charAt(0) ?? ''}`.toUpperCase();
   }
 
   elegirDocenteDeLaRed(docente: DocenteDelDirectorio): void {
