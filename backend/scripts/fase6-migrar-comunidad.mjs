@@ -27,8 +27,12 @@
  *   node scripts/fase6-migrar-comunidad.mjs              # aplica
  */
 import { createRequire } from 'node:module';
+import { join } from 'node:path';
 
-const require = createRequire('C:/Users/ricar/Documents/ClasesEspejo/backend/');
+// La base de resolución es `backend/` (el padre de este script), para que
+// `./dist/...` y los paquetes de `node_modules` se resuelvan igual en Windows
+// y en el servidor. Antes estaba escrita con la ruta absoluta de un portátil.
+const require = createRequire(join(import.meta.dirname, '..', 'package.json'));
 require('dotenv').config();
 const { PrismaClient } = require('./dist/generated/prisma/client');
 const { claveDeMateria, periodoEscolarActual } = require('./dist/src/common/docente-solitario');
