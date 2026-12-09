@@ -57,10 +57,7 @@ export interface GuiaSeccion {
 }
 
 /** Busca el recorrido de un apartado; `undefined` si ese apartado no tiene. */
-export function buscarGuia(
-  guias: GuiaSeccion[],
-  id: string | null,
-): GuiaSeccion | undefined {
+export function buscarGuia(guias: GuiaSeccion[], id: string | null): GuiaSeccion | undefined {
   return id ? guias.find((guia) => guia.id === id) : undefined;
 }
 
@@ -152,8 +149,7 @@ export const GUIA_DOCENTE: GuiaSeccion[] = [
   {
     id: 'completo',
     titulo: 'Tu primera solicitud (de principio a fin)',
-    resumen:
-      'El recorrido largo: proponer la clase, esperar la doble revisión y verla aprobada.',
+    resumen: 'El recorrido largo: proponer la clase, esperar la doble revisión y verla aprobada.',
     pasos: [
       {
         selector: '.welcome',
@@ -201,8 +197,7 @@ export const GUIA_DOCENTE: GuiaSeccion[] = [
       {
         selector: 'app-modal button[type="submit"]',
         titulo: 'Envía la propuesta',
-        texto:
-          'Al guardar, tu solicitud queda en estado «Pendiente» y pasa a revisión.',
+        texto: 'Al guardar, tu solicitud queda en estado «Pendiente» y pasa a revisión.',
       },
       {
         accion: 'cerrar-solicitud',
@@ -257,8 +252,7 @@ export const GUIA_DOCENTE: GuiaSeccion[] = [
       {
         selector: CAMPANA,
         titulo: 'Tu aviso diario',
-        texto:
-          'La campana junta lo pendiente de esta pantalla y te baja a la sección al pulsarlo.',
+        texto: 'La campana junta lo pendiente de esta pantalla y te baja a la sección al pulsarlo.',
       },
       {
         selector: '#comunidad',
@@ -350,27 +344,103 @@ export const GUIA_DOCENTE: GuiaSeccion[] = [
       },
       {
         titulo: 'Cierra cuando termines',
-        texto:
-          'Con la tecla Esc o con la ✕ vuelves a tu panel. La guía se cierra contigo.',
+        texto: 'Con la tecla Esc o con la ✕ vuelves a tu panel. La guía se cierra contigo.',
       },
     ],
   },
 
   {
-    id: 'comunidad',
-    titulo: 'Comunidad',
-    resumen: 'Los países y las instituciones que forman la red CACE.',
+    id: 'buscar-par',
+    titulo: 'Buscar par',
+    resumen: 'Encuentra un docente, revisa su perfil y envíale una solicitud directa.',
     pasos: [
       {
-        selector: '#comunidad',
-        titulo: 'La comunidad CACE',
+        selector: '.buscar-cabecera',
+        titulo: 'Buscar un docente',
         texto:
-          'Los países que forman la Comunidad de Apoyo a Clases Espejo. Puedes proponer clases a instituciones de cualquiera de ellos.',
+          'Aquí puedes encontrar a un docente por nombre, materia o institución. La afinidad es una sugerencia: no impide invitar a nadie.',
       },
       {
-        titulo: '¿Y si no aparece la institución que busco?',
+        selector: '.tabs-buscar',
+        titulo: 'Dos caminos',
         texto:
-          'Solo se listan las instituciones con el registro completo. Si la tuya de destino no aparece, es que aún le faltan datos: su agente tiene que completarlos.',
+          '«Buscar docentes» es este directorio. «Mis solicitudes» abre la bandeja con lo que enviaste y lo que te llegó.',
+      },
+      {
+        selector: '#d-texto',
+        titulo: 'Filtra la lista',
+        texto:
+          'Escribe un nombre, una materia o una institución. También puedes filtrar por materia o limpiar los filtros.',
+      },
+      {
+        selector: '.grid-docentes',
+        titulo: 'Elige a la persona',
+        texto:
+          'Cada tarjeta muestra el nombre, la pertenencia, las materias y la afinidad. Cuando encuentres a alguien, pulsa «Solicitar colaboración».',
+      },
+      {
+        selector: '.btn-solicitar',
+        titulo: 'La solicitud directa',
+        texto:
+          'Se abre un formulario con el docente ya elegido. Elige la materia de su perfil, escribe el objetivo y el mensaje, y revisa la propuesta antes de enviarla.',
+      },
+    ],
+  },
+
+  {
+    id: 'solicitudes-colaboracion',
+    titulo: 'Solicitudes directas',
+    resumen: 'La bandeja de lo que enviaste, lo que te llegó y lo que te asignaron.',
+    pasos: [
+      {
+        selector: '.solicitudes-cabecera',
+        titulo: 'Tu bandeja',
+        texto:
+          'Aquí se reúnen las solicitudes directas de colaboración. El contador superior indica cuántas esperan tu respuesta.',
+      },
+      {
+        selector: '.bandeja-tabs',
+        titulo: 'Tres pestañas',
+        texto:
+          '«Recibidas» son las que te enviaron; «Asignadas a mí», las que una institución te asignó; «Enviadas», las que hiciste tú.',
+      },
+      {
+        selector: '.solicitudes-lista',
+        titulo: 'Cada solicitud',
+        texto:
+          'Cada tarjeta muestra quién la envía, a quién va dirigida, la materia, el estado, la fecha límite y el mensaje.',
+      },
+      {
+        selector: '.solicitud-acciones',
+        titulo: 'Responder',
+        texto:
+          'Desde aquí puedes aceptar, confirmar, rechazar o retirar una solicitud. Al aceptar se crea la clase espejo; el envío no se hace solo.',
+      },
+    ],
+  },
+
+  {
+    id: 'nueva',
+    titulo: 'Nueva clase',
+    resumen: 'Crea una clase espejo como docente independiente y comparte la invitación.',
+    pasos: [
+      {
+        selector: '.content',
+        titulo: 'Prepara tu clase',
+        texto:
+          'Completa los datos de la clase y las sesiones. Después podrás compartir un enlace privado para que otro docente se una.',
+      },
+      {
+        selector: 'form',
+        titulo: 'Los datos de la clase',
+        texto:
+          'Revisa el título, la materia, el objetivo y las fechas. La información que escribas aquí es la que verá el otro docente.',
+      },
+      {
+        selector: '.form-grid-actions',
+        titulo: 'Crea y comparte',
+        texto:
+          'Al guardar se genera la clase y su enlace de invitación. Compártelo solo con la persona que quieres como par.',
       },
     ],
   },
@@ -384,8 +454,7 @@ export const GUIA_AGENTE: GuiaSeccion[] = [
   {
     id: 'completo',
     titulo: 'Preparar tu institución (de principio a fin)',
-    resumen:
-      'El recorrido largo: institución, docentes, materias y revisión de propuestas.',
+    resumen: 'El recorrido largo: institución, docentes, materias y revisión de propuestas.',
     pasos: [
       {
         selector: '.welcome',
@@ -477,8 +546,7 @@ export const GUIA_AGENTE: GuiaSeccion[] = [
       {
         selector: CAMPANA,
         titulo: 'Tu aviso diario',
-        texto:
-          'La campana junta los pendientes de la pantalla y te baja a la sección al pulsarlo.',
+        texto: 'La campana junta los pendientes de la pantalla y te baja a la sección al pulsarlo.',
       },
       {
         selector: '#comunidad',
@@ -618,8 +686,7 @@ export const GUIA_AGENTE: GuiaSeccion[] = [
       {
         selector: '#proyectos',
         titulo: 'Las clases espejo de tu institución',
-        texto:
-          'Aquí sigues su avance: en qué punto está cada una y quiénes participan.',
+        texto: 'Aquí sigues su avance: en qué punto está cada una y quiénes participan.',
       },
       {
         boton: 'Abrir',
@@ -666,8 +733,7 @@ export const GUIA_AGENTE: GuiaSeccion[] = [
       },
       {
         titulo: 'Cierra cuando termines',
-        texto:
-          'Con la tecla Esc o con la ✕ vuelves a tu panel. La guía se cierra contigo.',
+        texto: 'Con la tecla Esc o con la ✕ vuelves a tu panel. La guía se cierra contigo.',
       },
     ],
   },

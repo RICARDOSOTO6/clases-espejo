@@ -286,13 +286,29 @@ export class LayoutComponent implements OnInit {
   private seccionDeUrl(url: string): string {
     const arbol = this.router.parseUrl(url);
     const segmentos = arbol.root.children['primary']?.segments ?? [];
+    const ruta = `/${segmentos.map((segmento) => segmento.path).join('/')}`;
     const ultimo = segmentos[segmentos.length - 1]?.path ?? '';
-    if (ultimo === 'personalizacion' || ultimo === 'certificado') return ultimo;
-    // «Nueva clase» de la ruta del docente sin institución (`/clases/nueva`).
-    if (ultimo === 'nueva') return 'nueva';
-    // Bandeja de solicitudes directas (fase 5).
-    if (ultimo === 'solicitudes') return 'solicitudes-colaboracion';
-    return arbol.fragment || 'inicio';
+
+    // Pantallas propias que no viven dentro de `/panel`.
+    if (ruta.startsWith('/buscar-par')) return 'buscar-par';
+    if (ruta === '/solicitudes') return 'solicitudes-colaboracion';
+    if (ruta === '/clases/nueva') return 'nueva';
+    if (ruta === '/anuncios') return 'anuncios';
+
+    // Secciones propias de la CACE.
+    if (ruta === '/panel/cace/anuncios') return 'anuncios';
+    if (ruta === '/panel/cace/convocatorias') return 'convocatorias';
+    if (ruta === '/panel/personalizacion' || ruta === '/panel/cace/personalizacion') {
+      return 'personalizacion';
+    }
+    if (ruta === '/panel/certificado' || ruta === '/panel/cace/certificado') {
+      return 'certificado';
+    }
+    if (ruta === '/cace/personalizacion') return 'personalizacion';
+    if (ruta === '/cace/certificado') return 'certificado';
+
+    // Los apartados del panel se marcan con el ancla (`#miembros`, `#docentes`).
+    return arbol.fragment || (ultimo === 'nueva' ? 'nueva' : 'inicio');
   }
 
   /** Apartado en el que está el usuario (la clase espejo cuenta como apartado). */
@@ -319,8 +335,75 @@ export class LayoutComponent implements OnInit {
   /** Recorrido del apartado actual: el que ofrece el botón de la ayuda. */
   readonly guiaDelApartado = computed<GuiaSeccion>(() => {
     const guias = this.guiasDisponibles();
-    return buscarGuia(guias, this.apartadoActual()) ?? buscarGuia(guias, 'inicio') ?? guias[0];
+    const especifica = buscarGuia(guias, this.apartadoActual());
+    return especifica ?? this.guiaGenerica(this.apartadoActual());
   });
+
+  /**
+   * Ninguna pantalla se queda sin ayuda. Si el apartado todavía no tiene un
+   * recorrido propio, se explica dónde está y se señalan los controles comunes
+   * del esqueleto; así el botón nunca abre una guía de otra sección.
+   */
+  private guiaGenerica(apartado: string): GuiaSeccion {
+    const titulo = this.etiquetaDeApartado(apartado);
+
+    return {
+      id: apartado,
+      titulo,
+      resumen: 'Una explicación rápida de esta pantalla y de los controles que tienes a mano.',
+      pasos: [
+        {
+          titulo: `Estás en ${titulo}`,
+          texto:
+            'Esta pantalla todavía no tiene un recorrido detallado. Te explico los controles comunes para que puedas orientarte sin salir de aquí.',
+        },
+        {
+          selector: '.navbar-search',
+          titulo: 'Busca dentro de esta pantalla',
+          texto:
+            'El buscador de la barra superior filtra la lista o la tabla que estés viendo. No cambia de pantalla.',
+        },
+        {
+          selector: '.navbar-icon[aria-label^="Notificaciones"]',
+          titulo: 'Lo que está pendiente',
+          texto:
+            'La campana reúne los avisos de esta pantalla. Si hay algo esperando por ti, aparecerá aquí.',
+        },
+        {
+          selector: '.sidebar',
+          titulo: 'El menú lateral',
+          texto:
+            'Desde el menú puedes cambiar de apartado. Los elementos que ves dependen de tu rol y de los permisos de tu cuenta.',
+        },
+        {
+          titulo: 'Sigue explorando',
+          texto:
+            'Puedes cerrar esta ayuda con Esc y volver a abrirla cuando quieras. Si una sección tiene recorrido propio, aparecerá en la lista de la ventana de ayuda.',
+        },
+      ],
+    };
+  }
+
+  /** Nombre legible para la ayuda cuando la pantalla no tiene entrada de menú. */
+  private etiquetaDeApartado(apartado: string): string {
+    const item = this.items().find((entrada) => entrada.id === apartado);
+    if (item) return item.etiqueta;
+
+    switch (apartado) {
+      case 'anuncios':
+        return 'Anuncios';
+      case 'convocatorias':
+        return 'Convocatorias';
+      case 'nueva':
+        return 'Nueva clase';
+      case 'perfil':
+        return 'Mi perfil';
+      case 'solicitudes-colaboracion':
+        return 'Solicitudes';
+      default:
+        return 'Esta pantalla';
+    }
+  }
 
   /** Recorrido que se está mostrando (el pedido o, si no, el del apartado). */
   readonly guiaEnCurso = computed<GuiaSeccion>(
@@ -486,7 +569,7 @@ export class LayoutComponent implements OnInit {
         {
           // Solicitudes directas (fase 5): pedir colaboración a una institución
           // o a un docente concreto.
-          id: 'solicitudes',
+          id: 'solicitudes-colaboracion',
           etiqueta: 'Solicitudes',
           icono: 'solicitudes',
           ruta: '/solicitudes',
@@ -1036,13 +1119,14 @@ export class LayoutComponent implements OnInit {
 
   /**
    * Si el usuario cambia de apartado con la guía abierta, la guía se pasa al
-   * recorrido de ese apartado (y si no tiene, se queda como estaba).
+   * recorrido de ese apartado. Si no tiene uno propio, `guiaEnCurso` usa la
+   * explicación contextual generada para la pantalla.
    */
   private cambiarRecorrido(apartado: string): void {
     if (!this.guiaActiva()) return;
-    if (buscarGuia(this.guiasDisponibles(), apartado)) {
-      this.guiaPedida.set(apartado);
-    }
+    // Aunque el apartado no tenga recorrido propio, se actualiza la guía para
+    // que el esqueleto caiga en la explicación contextual de la pantalla nueva.
+    this.guiaPedida.set(apartado);
   }
 
   /** La guía pide abrir o cerrar algo que vive en la pantalla. */

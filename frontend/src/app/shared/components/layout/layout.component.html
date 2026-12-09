@@ -724,6 +724,52 @@
             a la sección.
           </li>
         </ol>
+      } @else if (rol === 'SECRETARIA_INSTITUCION') {
+        <p class="ayuda-intro">
+          Como secretaría de institución ayudas a que los datos y los docentes estén listos para
+          participar en clases espejo.
+        </p>
+        <ol class="ayuda-pasos">
+          <li>
+            Completa los datos de <em>Mi institución</em>, incluido el <strong>logo</strong>. Sin
+            logo, la ficha institucional queda incompleta.
+          </li>
+          <li>
+            Invita a los <strong>docentes</strong> y revisa sus materias. La secretaría no aprueba
+            instituciones ni firma certificados: eso le corresponde a la CACE.
+          </li>
+          <li>
+            Consulta las <strong>solicitudes</strong> y las <strong>clases espejo</strong> de tu
+            institución. Las clases las organizan los docentes.
+          </li>
+          <li>
+            La <strong>campana</strong> reúne lo pendiente de esta pantalla y te baja a la sección
+            correspondiente.
+          </li>
+        </ol>
+      } @else if (rol === 'DOCENTE_SOLITARIO') {
+        <p class="ayuda-intro">
+          Como docente independiente puedes buscar un par, enviar solicitudes directas y crear tus
+          propias clases espejo sin pertenecer a una institución.
+        </p>
+        <ol class="ayuda-pasos">
+          <li>
+            En <strong>Buscar par</strong> encuentra docentes por nombre o materia. La afinidad es
+            una sugerencia, no un requisito.
+          </li>
+          <li>
+            Desde <strong>Solicitudes</strong> revisa lo que enviaste y lo que te llegó. Aceptar una
+            solicitud crea la clase; rechazarla o retirarla no la crea.
+          </li>
+          <li>
+            También puedes crear una <strong>nueva clase</strong> y compartir su enlace privado con
+            el docente que quieras como par.
+          </li>
+          <li>
+            La <strong>campana</strong> te avisa de lo que espera respuesta y de las sesiones
+            próximas.
+          </li>
+        </ol>
       } @else {
         <p class="ayuda-intro">
           Como docente propones clases espejo y, una vez aprobadas, organizas la clase con el
@@ -732,7 +778,8 @@
         <ol class="ayuda-pasos">
           <li>
             <strong>Crea una solicitud</strong> desde <em>Mis solicitudes</em>: elige tu materia, la
-            institución destino y una fecha futura.
+            institución destino y una fecha futura. También puedes usar <strong>Buscar par</strong>
+            para contactar directamente a un docente.
           </li>
           <li>
             Si te la <strong>rechazan</strong>, ábrela con <em>Corregir y reenviar</em>: vuelve a
