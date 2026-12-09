@@ -817,6 +817,29 @@
         </p>
       </div>
 
+      <section class="ayuda-preguntas" aria-labelledby="ayuda-preguntas-titulo">
+        <p id="ayuda-preguntas-titulo" class="ayuda-atajos-title">
+          Preguntas frecuentes de esta pantalla
+        </p>
+        <div class="ayuda-preguntas-lista">
+          @for (pregunta of preguntasAyuda(); track pregunta.id) {
+            <details class="ayuda-pregunta">
+              <summary>{{ pregunta.pregunta }}</summary>
+              <p>{{ pregunta.respuesta }}</p>
+              @if (pregunta.accion; as accion) {
+                <button
+                  type="button"
+                  class="btn btn-secondary ayuda-pregunta-accion"
+                  (click)="responderPregunta(pregunta)"
+                >
+                  {{ accion.etiqueta }}
+                </button>
+              }
+            </details>
+          }
+        </div>
+      </section>
+
       <div class="ayuda-atajos">
         <p class="ayuda-atajos-title">Atajos y detalles útiles</p>
         <ul>
@@ -866,4 +889,29 @@
     (cerrar)="terminarGuia()"
     (accion)="ejecutarAccionGuia($event)"
   />
+}
+
+@if (!ayudaAbierta() && !guiaActiva()) {
+  <button
+    type="button"
+    class="ayuda-fab"
+    (click)="abrirAyuda()"
+    aria-label="Abrir la ayuda de esta pantalla"
+    title="Abrir ayuda"
+  >
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      aria-hidden="true"
+    >
+      <circle cx="12" cy="12" r="9"></circle>
+      <path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 2.5-3 4"></path>
+      <path d="M12 17h.01"></path>
+    </svg>
+    <span>Ayuda</span>
+  </button>
 }

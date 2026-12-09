@@ -2894,6 +2894,125 @@ textarea.ng-invalid.ng-touched:focus {
   line-height: 1.5;
 }
 
+/* Preguntas frecuentes de la pantalla actual. Son `<details>` nativos para que
+   funcionen con teclado y lectores de pantalla sin JavaScript adicional. */
+.ayuda-preguntas {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.ayuda-preguntas-lista {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ayuda-pregunta {
+  overflow: hidden;
+  border: 1px solid var(--neutral-200);
+  border-radius: 10px;
+  background: var(--surface);
+}
+
+.ayuda-pregunta summary {
+  padding: 10px 12px;
+  color: var(--text);
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.4;
+  cursor: pointer;
+}
+
+.ayuda-pregunta summary:hover {
+  background: var(--neutral-50);
+}
+
+.ayuda-pregunta[open] summary {
+  border-bottom: 1px solid var(--neutral-200);
+}
+
+.ayuda-pregunta p {
+  margin: 0;
+  padding: 10px 12px;
+  color: var(--text-muted);
+  font-size: 0.85rem;
+  line-height: 1.5;
+}
+
+.ayuda-pregunta-accion {
+  margin: 0 12px 12px;
+  width: auto;
+}
+
+/* Entrada principal a la ayuda: siempre visible, pero fuera del recorrido y
+   de la ventana de ayuda para no tapar sus propios controles. */
+.ayuda-fab {
+  position: fixed;
+  right: max(20px, env(safe-area-inset-right));
+  bottom: calc(20px + env(safe-area-inset-bottom));
+  z-index: 950;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 0 18px;
+  border: 1px solid var(--accent);
+  border-radius: 999px;
+  background: var(--accent);
+  color: #ffffff;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.2);
+  font-size: 0.9rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition:
+    background-color 0.15s ease,
+    transform 0.15s ease;
+}
+
+.ayuda-fab:hover {
+  background: var(--accent-hover);
+  transform: translateY(-1px);
+}
+
+.ayuda-fab:focus-visible {
+  outline: 3px solid var(--accent-soft);
+  outline-offset: 3px;
+}
+
+.ayuda-fab svg {
+  width: 22px;
+  height: 22px;
+  flex: 0 0 22px;
+}
+
+@media (max-width: 600px) {
+  .ayuda-fab {
+    right: max(14px, env(safe-area-inset-right));
+    bottom: calc(14px + env(safe-area-inset-bottom));
+    width: 52px;
+    height: 52px;
+    min-height: 52px;
+    padding: 0;
+    border-radius: 50%;
+  }
+
+  .ayuda-fab span {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ayuda-fab {
+    transition: none;
+  }
+
+  .ayuda-fab:hover {
+    transform: none;
+  }
+}
+
 .ayuda kbd {
   padding: 1px 6px;
   border: 1px solid var(--neutral-300);

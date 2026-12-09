@@ -31,6 +31,7 @@ import {
   buscarGuia,
   guiaProyecto,
 } from '../../../core/constants/guia';
+import { PreguntaAyuda, preguntasDeAyuda } from '../../../core/constants/ayuda-pantalla';
 import { GuiaComponent } from '../guia/guia.component';
 import { ModalComponent } from '../modal/modal.component';
 import { AnuncioBandaComponent } from '../anuncio-banda/anuncio-banda.component';
@@ -416,6 +417,27 @@ export class LayoutComponent implements OnInit {
   );
 
   readonly pasosGuia = computed<PasoGuia[]>(() => this.guiaEnCurso().pasos);
+  /** Preguntas frecuentes de la pantalla actual, filtradas por rol. */
+  readonly preguntasAyuda = computed(() => preguntasDeAyuda(this.apartadoActual(), this.rol));
+
+  /** Ejecuta el acceso directo de una respuesta de ayuda. */
+  responderPregunta(pregunta: PreguntaAyuda): void {
+    const accion = pregunta.accion;
+    if (!accion) return;
+
+    this.cerrarAyuda();
+    if (accion.guia === 'actual') {
+      this.iniciarGuia();
+      return;
+    }
+    if (accion.guia) {
+      this.iniciarGuia(accion.guia);
+      return;
+    }
+    if (accion.ruta) {
+      void this.router.navigateByUrl(accion.ruta);
+    }
+  }
   readonly perfil = signal<Perfil | null>(null);
   readonly cargandoPerfil = signal(false);
   readonly errorPerfil = signal<string | null>(null);
