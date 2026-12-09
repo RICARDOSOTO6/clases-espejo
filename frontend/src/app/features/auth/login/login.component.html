@@ -13,7 +13,10 @@
   <main class="auth-main">
     <section class="auth-card">
       <h1 class="auth-title">Iniciar sesión</h1>
-      <p class="auth-subtitle">Accede con tu cuenta institucional</p>
+      <p class="auth-subtitle">
+        Entra con tu correo y contraseña. Puedes hacerlo como docente de una institución o como
+        docente independiente.
+      </p>
 
       @if (success) {
         <div class="alert alert-success" role="status">
@@ -177,12 +180,33 @@
         </form>
       }
 
-      <p class="auth-alt">¿No tienes cuenta? <a routerLink="/solicitud">Solicita tu alta</a></p>
+      <section class="auth-registro" aria-labelledby="auth-registro-titulo">
+        <p id="auth-registro-titulo" class="auth-registro-titulo">¿No tienes cuenta?</p>
+        <p class="auth-registro-ayuda">
+          Elige la opción que corresponda. Son dos tipos de cuenta distintos.
+        </p>
 
-      <p class="auth-alt">
-        ¿No tienes institución?
-        <a routerLink="/docente-solitario/registro">Regístrate como docente independiente</a>
-      </p>
+        <div class="auth-registro-opciones">
+          <a class="auth-registro-opcion" routerLink="/solicitud">
+            <span class="auth-registro-opcion-titulo">Represento a una institución</span>
+            <span class="auth-registro-opcion-texto">
+              Registra tu institución o únete a una que ya existe. Ten a mano el logo de la
+              institución.
+            </span>
+          </a>
+
+          <a class="auth-registro-opcion" routerLink="/docente-solitario/registro">
+            <span class="auth-registro-opcion-titulo">Soy docente independiente</span>
+            <span class="auth-registro-opcion-texto">
+              No pertenezco a una institución. Confirmo mi correo y ya puedo crear clases espejo.
+            </span>
+          </a>
+        </div>
+
+        <p class="auth-registro-nota">
+          Si recibiste una invitación por correo, abre ese enlace: no necesitas registrarte aquí.
+        </p>
+      </section>
 
       <p class="auth-alt">
         <a routerLink="/recuperar">¿Olvidaste tu contraseña?</a>

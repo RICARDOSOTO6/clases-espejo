@@ -12,11 +12,22 @@
 
   <main class="auth-main">
     <section class="auth-card wide">
-      <h1 class="auth-title">Solicitud de alta</h1>
+      <h1 class="auth-title">Solicitud de alta de institución</h1>
       <p class="auth-subtitle">
-        Solicita incorporarte como Agente de Internacionalización. La solicitud será revisada antes
-        de habilitar la institución.
+        Para quien representa a una institución educativa. Puedes registrar una institución nueva o
+        unirte a una que ya existe. La CACE revisará la solicitud antes de habilitarla.
       </p>
+
+      <p class="auth-cambio-tipo">
+        ¿Eres docente y no representas a una institución?
+        <a routerLink="/docente-solitario/registro">Regístrate como docente independiente</a>.
+      </p>
+
+      <div class="alert alert-warning">
+        <strong>Ten a mano el logo de tu institución.</strong>
+        Si vas a crear una institución nueva, su logo se sube después desde el panel. Sin logo, la
+        ficha de la institución queda incompleta.
+      </div>
 
       <div class="alert alert-info">
         <strong>¿Ya recibiste una invitación?</strong> Abre el enlace que te compartió la
@@ -266,9 +277,9 @@
             </button>
           } @else {
             <p class="field-hint">
-              Vas a crear una institución nueva. Nacerá <strong>pendiente</strong>
-              de aprobación por la CACE: después podrás completar sus datos y subir su logo desde el
-              panel.
+              Vas a crear una institución nueva. Nacerá <strong>pendiente</strong> de aprobación por
+              la CACE: después podrás completar sus datos y subir su logo desde el panel. El logo es
+              necesario para que la ficha institucional quede completa.
             </p>
 
             <div class="form-field">

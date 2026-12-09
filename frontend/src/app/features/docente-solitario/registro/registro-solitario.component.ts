@@ -2,18 +2,14 @@ import { Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { HttpErrorResponse } from '@angular/common/http';
-import {
-  DocenteSolitarioService,
-} from '../../../core/services/docente-solitario.service';
-import {
-  GRADOS_ACADEMICOS,
-  PAISES,
-} from '../../../core/constants/catalogos';
+import { DocenteSolitarioService } from '../../../core/services/docente-solitario.service';
+import { GRADOS_ACADEMICOS, PAISES } from '../../../core/constants/catalogos';
 import { esTextoValido } from '../../../core/utils/validators';
 import { mensajeDeControl } from '../../../core/utils/formulario.util';
 import { extraerMensajeError } from '../../../core/utils/http-error.util';
 import { RegistroDocenteSolitarioDto } from '../../../core/models/docente-solitario.models';
 import { guardarInvitacionPendiente } from '../../../core/utils/invitacion-pendiente.util';
+import { LogoCaceComponent } from '../../../shared/components/logo-cace/logo-cace.component';
 
 /** Presentación breve: máximo del servidor. */
 const PRESENTACION_MAXIMA = 500;
@@ -28,7 +24,7 @@ const PRESENTACION_MAXIMA = 500;
  */
 @Component({
   selector: 'app-registro-solitario',
-  imports: [ReactiveFormsModule, RouterLink],
+  imports: [ReactiveFormsModule, RouterLink, LogoCaceComponent],
   templateUrl: './registro-solitario.component.html',
 })
 export class RegistroSolitarioComponent {

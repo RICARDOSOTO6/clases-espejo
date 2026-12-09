@@ -10,6 +10,7 @@ import {
   guardarInvitacionPendiente,
   olvidarInvitacionPendiente,
 } from '../../../core/utils/invitacion-pendiente.util';
+import { LogoCaceComponent } from '../../../shared/components/logo-cace/logo-cace.component';
 
 /**
  * Página pública de una invitación privada: `/unirse/<token>`.
@@ -21,7 +22,7 @@ import {
  */
 @Component({
   selector: 'app-unirse',
-  imports: [RouterLink],
+  imports: [RouterLink, LogoCaceComponent],
   templateUrl: './unirse.component.html',
 })
 export class UnirseComponent {

@@ -2,7 +2,7 @@
   <aside class="auth-hero">
     <div class="auth-hero-inner">
       <div class="auth-logo-chip">
-        <img src="logo-cace.webp" alt="Logo de Clases Espejo" />
+        <app-logo-cace alt="Logo de Clases Espejo" />
       </div>
 
       <p class="auth-hero-lema">Docente independiente</p>
@@ -17,7 +17,13 @@
     <section class="auth-card wide">
       <h1 class="auth-title">Registro de docente independiente</h1>
       <p class="auth-subtitle">
-        Sin institución y sin aprobación previa: confirmas tu correo y ya puedes crear tu clase.
+        Para docentes que no representan a una institución. Confirmas tu correo y ya puedes crear tu
+        clase espejo.
+      </p>
+
+      <p class="auth-cambio-tipo">
+        ¿Representas a una institución educativa?
+        <a routerLink="/solicitud">Usa la solicitud de alta de institución</a>.
       </p>
 
       <div class="alert alert-info">
@@ -211,9 +217,7 @@
         </button>
       </form>
 
-      <p class="auth-alt">
-        ¿Ya tienes cuenta? <a routerLink="/login">Inicia sesión</a>
-      </p>
+      <p class="auth-alt">¿Ya tienes cuenta? <a routerLink="/login">Inicia sesión</a></p>
 
       <p class="legal-foot">
         <a routerLink="/privacidad">Aviso de privacidad y términos</a>

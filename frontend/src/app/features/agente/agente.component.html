@@ -98,6 +98,13 @@
             <p class="field-hint">PNG, JPG o WEBP · hasta 2 MB</p>
           </div>
         </div>
+        @if (!logoUrl()) {
+          <div class="alert alert-warning" role="status">
+            <strong>Falta el logo de la institución.</strong>
+            Es obligatorio para que la CACE pueda aprobarla y para que aparezca en los certificados.
+            Súbelo aquí antes de enviar la solicitud.
+          </div>
+        }
         @if (logoError()) {
           <div class="alert alert-error" role="alert">{{ logoError() }}</div>
         }
@@ -845,7 +852,7 @@
         }
       </section>
 
-        <section class="card" id="solicitudes-directas">
+      <section class="card" id="solicitudes-directas">
         <div class="card-head">
           <div class="card-head-title">
             <span class="card-head-icon" aria-hidden="true">
@@ -868,8 +875,8 @@
           </div>
         </div>
         <p class="muted">
-          Solo lectura: estas solicitudes van dirigidas a un docente concreto y las
-          responde él. Tu institución queda informada, sin aprobar ni bloquear nada.
+          Solo lectura: estas solicitudes van dirigidas a un docente concreto y las responde él. Tu
+          institución queda informada, sin aprobar ni bloquear nada.
         </p>
 
         @if (solicitudesDirectas().length === 0) {
@@ -894,7 +901,9 @@
                     <td>{{ aviso.docente.nombre }}</td>
                     <td>{{ aviso.titulo }}</td>
                     <td>{{ aviso.materia }}</td>
-                    <td><span class="estado">{{ aviso.estado }}</span></td>
+                    <td>
+                      <span class="estado">{{ aviso.estado }}</span>
+                    </td>
                     <td>{{ aviso.institucionNotificadaEn ? 'Avisada' : '—' }}</td>
                   </tr>
                 }
@@ -904,9 +913,7 @@
         }
       </section>
       @if (participacionesPendientes().length > 0) {
-
-
-      <section class="card" id="participaciones-pendientes">
+        <section class="card" id="participaciones-pendientes">
           <div class="card-head">
             <div class="card-head-title">
               <span class="card-head-icon" aria-hidden="true">

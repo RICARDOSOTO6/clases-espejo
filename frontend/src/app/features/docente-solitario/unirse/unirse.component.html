@@ -2,7 +2,7 @@
   <aside class="auth-hero">
     <div class="auth-hero-inner">
       <div class="auth-logo-chip">
-        <img src="logo-cace.webp" alt="Logo de Clases Espejo" />
+        <app-logo-cace alt="Logo de Clases Espejo" />
       </div>
 
       <p class="auth-hero-lema">Te invitaron a una clase</p>
@@ -40,7 +40,9 @@
           Si todavía no confirmaste tu correo, revisa el buzón antes de volver a este enlace.
         </p>
       } @else if (cargando()) {
-        <p class="muted"><span class="spinner" aria-hidden="true"></span> Abriendo la invitación…</p>
+        <p class="muted">
+          <span class="spinner" aria-hidden="true"></span> Abriendo la invitación…
+        </p>
       } @else if (error(); as texto) {
         <div class="alert alert-error" role="alert">{{ texto }}</div>
         <div class="form-grid-actions">
@@ -113,12 +115,15 @@
           </div>
         } @else {
           <div class="form-grid-actions">
-            <button type="button" class="btn btn-primary" (click)="aceptar()" [disabled]="aceptando()">
+            <button
+              type="button"
+              class="btn btn-primary"
+              (click)="aceptar()"
+              [disabled]="aceptando()"
+            >
               {{ aceptando() ? 'Uniéndome…' : 'Aceptar y unirme a la clase' }}
             </button>
-            <button type="button" class="btn btn-secondary" (click)="rechazar()">
-              Rechazar
-            </button>
+            <button type="button" class="btn btn-secondary" (click)="rechazar()">Rechazar</button>
           </div>
           <p class="muted text-sm">
             Al aceptar se crea la clase espejo con los dos docentes. El enlace queda usado y no se
