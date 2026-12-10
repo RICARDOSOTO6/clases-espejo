@@ -726,9 +726,9 @@ export class LayoutComponent implements OnInit {
     const vinculo = p?.docente?.instituciones?.[0];
     const institucion = vinculo?.institucion;
     if (institucion?.tipo === 'COMUNIDAD') {
-      return institucion.nombre || 'Comunidad de Apoyo a Clases Espejo';
+      return institucion.nombre || 'Comunidad de Apoyo para Clases Espejo';
     }
-    if (this.rol === 'DOCENTE_SOLITARIO') return 'Comunidad de Apoyo a Clases Espejo';
+    if (this.rol === 'DOCENTE_SOLITARIO') return 'Comunidad de Apoyo para Clases Espejo';
     return institucion?.nombre ?? '';
   });
 

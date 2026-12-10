@@ -18,11 +18,7 @@
  */
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
 import { Type, signal } from '@angular/core';
-import {
-  ActivatedRoute,
-  convertToParamMap,
-  provideRouter,
-} from '@angular/router';
+import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
 import { of } from 'rxjs';
 import * as axe from 'axe-core';
 import { LoginComponent } from './features/auth/login/login.component';
@@ -89,16 +85,30 @@ function materiasSimuladas() {
       of({
         periodoEscolar: '2026',
         materias: [
-          { asignacionId: 1, periodoEscolar: '2026', id: 1, clave: 'FISICA', nombre: 'Física', descripcion: '' },
+          {
+            asignacionId: 1,
+            periodoEscolar: '2026',
+            id: 1,
+            clave: 'FISICA',
+            nombre: 'Física',
+            descripcion: '',
+          },
         ],
       }),
     catalogo: () =>
       of({
-        items: [{ id: 2, clave: 'MATEMATICAS', nombre: 'Matemáticas', descripcion: '', asignada: false }],
+        items: [
+          { id: 2, clave: 'MATEMATICAS', nombre: 'Matemáticas', descripcion: '', asignada: false },
+        ],
         total: 1,
         texto: '',
       }),
-    crear: () => of({ materia: { id: 3, clave: 'X', nombre: 'X', descripcion: '' }, creada: true, mensaje: 'ok' }),
+    crear: () =>
+      of({
+        materia: { id: 3, clave: 'X', nombre: 'X', descripcion: '' },
+        creada: true,
+        mensaje: 'ok',
+      }),
     asignarme: () => of({ asignada: true, mensaje: 'ok' }),
     quitarme: () => of({ asignada: false, mensaje: 'ok' }),
   };
@@ -134,7 +144,11 @@ function directorioSimulado() {
             usuarioId: 9,
             nombre: 'Nora Red',
             tipoPertenencia: 'COMUNIDAD',
-            institucion: { id: 1, nombre: 'Comunidad de Apoyo a Clases Espejo', tipo: 'COMUNIDAD' },
+            institucion: {
+              id: 1,
+              nombre: 'Comunidad de Apoyo para Clases Espejo',
+              tipo: 'COMUNIDAD',
+            },
             materias: ['Física'],
             afinidad: 'ALTA',
           },
@@ -167,10 +181,7 @@ async function violacionesGraves(raiz: HTMLElement): Promise<string[]> {
     rules: { 'color-contrast': { enabled: false } },
   });
   return resultado.violations
-    .filter(
-      (violacion) =>
-        violacion.impact === 'critical' || violacion.impact === 'serious',
-    )
+    .filter((violacion) => violacion.impact === 'critical' || violacion.impact === 'serious')
     .map(
       (violacion) =>
         `${violacion.id} (${violacion.impact}): ${violacion.nodes
@@ -269,9 +280,7 @@ describe('Accesibilidad de las pantallas principales', () => {
     document.body.appendChild(contenedor);
     try {
       const graves = await violacionesGraves(contenedor);
-      expect(graves.map((texto) => texto.split(' ')[0])).toContain(
-        'image-alt',
-      );
+      expect(graves.map((texto) => texto.split(' ')[0])).toContain('image-alt');
     } finally {
       contenedor.remove();
     }

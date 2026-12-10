@@ -203,7 +203,7 @@ export class DirectorioDocentesComponent {
 
   pertenencia(docente: DocenteDelDirectorio): string {
     if (docente.tipoPertenencia === 'COMUNIDAD') {
-      return 'Comunidad de Apoyo a Clases Espejo';
+      return 'Comunidad de Apoyo para Clases Espejo';
     }
     return docente.institucion?.nombre ?? 'Institución';
   }

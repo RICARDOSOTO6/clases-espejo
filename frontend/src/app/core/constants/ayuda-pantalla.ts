@@ -263,7 +263,7 @@ const PREGUNTAS_POR_PANTALLA: Record<string, PreguntaAyuda[]> = {
   comunidad: [
     {
       id: 'que-es',
-      pregunta: '¿Qué es la Comunidad de Apoyo a Clases Espejo?',
+      pregunta: '¿Qué es la Comunidad de Apoyo para Clases Espejo?',
       respuesta:
         'Es la red de docentes independientes de la CACE. No es una institución: sus docentes pueden buscar pares y recibir solicitudes directas.',
     },

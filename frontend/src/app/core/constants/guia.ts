@@ -747,7 +747,7 @@ export const GUIA_AGENTE: GuiaSeccion[] = [
         selector: '#comunidad',
         titulo: 'La comunidad CACE',
         texto:
-          'Los países que forman la Comunidad de Apoyo a Clases Espejo. Con sus instituciones puedes acordar clases espejo.',
+          'Los países que forman la Comunidad de Apoyo para Clases Espejo. Con sus instituciones puedes acordar clases espejo.',
       },
       {
         titulo: 'Completa tu institución para aparecer',

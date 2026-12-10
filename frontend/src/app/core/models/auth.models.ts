@@ -27,7 +27,7 @@ export interface Usuario {
   tieneAgente?: boolean;
   tieneDocente?: boolean;
   /**
-   * Docente que pertenece a la **Comunidad de Apoyo a Clases Espejo** (fase 6).
+   * Docente que pertenece a la **Comunidad de Apoyo para Clases Espejo** (fase 6).
    * Comparte el mismo panel que cualquier docente; la red no es una institución.
    */
   perteneceALaComunidad?: boolean;
@@ -118,7 +118,7 @@ export interface Institucion {
   /** Ruta del logo (`/logos/…`), si la institución tiene uno. */
   logoUrl?: string | null;
   /**
-   * `INSTITUCION` o `COMUNIDAD` (fase 6). La Comunidad de Apoyo a Clases Espejo
+   * `INSTITUCION` o `COMUNIDAD` (fase 6). La Comunidad de Apoyo para Clases Espejo
    * es la red de docentes independientes: no tiene país, ni bandera, ni agente.
    */
   tipo?: string;

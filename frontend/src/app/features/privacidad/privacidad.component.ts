@@ -30,7 +30,7 @@ import { FECHA_AVISO_PRIVACIDAD, VERSION_AVISO_PRIVACIDAD } from '../../core/con
         <h2>1. Responsable</h2>
         <p>
           El responsable del tratamiento es la
-          <strong>Comunidad de Apoyo a Clases Espejo (CACE)</strong>, a través de la plataforma
+          <strong>Comunidad de Apoyo para Clases Espejo (CACE)</strong>, a través de la plataforma
           Clases Conjuntas. Para cualquier asunto de privacidad puedes escribir al correo
           institucional de la CACE que aparece en la propia plataforma.
         </p>

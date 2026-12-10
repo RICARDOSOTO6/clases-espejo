@@ -24,11 +24,7 @@ export type TemaCace =
 export const TEMA_CACE_POR_DEFECTO: TemaCace = 'AZUL';
 
 export type TipoReconocimiento =
-  | 'PREMIO'
-  | 'RECONOCIMIENTO'
-  | 'BUENA_PRACTICA'
-  | 'MENCION'
-  | 'SELECCION';
+  'PREMIO' | 'RECONOCIMIENTO' | 'BUENA_PRACTICA' | 'MENCION' | 'SELECCION';
 
 export const TIPOS_RECONOCIMIENTO: { valor: TipoReconocimiento; etiqueta: string }[] = [
   { valor: 'PREMIO', etiqueta: 'Premio' },
@@ -129,7 +125,12 @@ export const TEMAS_CACE: OpcionTema[] = [
  * ve exactamente como antes en lugar de quedarse con huecos.
  */
 export const LEMA_CACE_POR_DEFECTO = 'Uniendo mentes, corazones y proyectos';
-export const DESCRIPCION_CACE_POR_DEFECTO = 'Comunidad de Apoyo a Clases Espejo';
+export const DESCRIPCION_CACE_POR_DEFECTO = 'Comunidad de Apoyo para Clases Espejo';
+/**
+ * Texto que puede seguir llegando desde una configuración guardada antes del
+ * cambio de nombre. Se traduce solo en la presentación; no se modifica la base.
+ */
+export const DESCRIPCION_CACE_ANTERIOR = 'Comunidad de Apoyo a Clases Espejo';
 export const LOGO_CACE_POR_DEFECTO = 'logo-cace.webp';
 
 /**
@@ -137,5 +138,6 @@ export const LOGO_CACE_POR_DEFECTO = 'logo-cace.webp';
  * (`PAISES_CACE`) y que ahora se cargan en `PAIS_COMUNIDAD`. Se usan solo si la
  * tabla quedara vacía.
  */
-export const PAISES_COMUNIDAD_POR_DEFECTO: { codigo: string; nombre: string }[] =
-  PAISES_CACE.map((pais) => ({ codigo: pais.codigo, nombre: pais.nombre }));
+export const PAISES_COMUNIDAD_POR_DEFECTO: { codigo: string; nombre: string }[] = PAISES_CACE.map(
+  (pais) => ({ codigo: pais.codigo, nombre: pais.nombre }),
+);

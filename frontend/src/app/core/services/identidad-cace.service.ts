@@ -4,6 +4,7 @@ import { Observable, shareReplay, tap } from 'rxjs';
 import { CaceService } from './cace.service';
 import { CacePublico, PaisBandera, Premio } from '../models/cace-identidad.models';
 import {
+  DESCRIPCION_CACE_ANTERIOR,
   DESCRIPCION_CACE_POR_DEFECTO,
   LEMA_CACE_POR_DEFECTO,
   LOGO_CACE_POR_DEFECTO,
@@ -47,10 +48,16 @@ export class IdentidadCaceService {
   /** Lema de la CACE, con el texto de siempre como respaldo. */
   readonly lema = computed(() => this.configuracion()?.lema?.trim() || LEMA_CACE_POR_DEFECTO);
 
-  /** Nombre o descripción de la comunidad, también con respaldo. */
-  readonly descripcion = computed(
-    () => this.configuracion()?.descripcion?.trim() || DESCRIPCION_CACE_POR_DEFECTO,
-  );
+  /**
+   * Nombre o descripción de la comunidad, también con respaldo. La configuración
+   * guardada puede traer el nombre anterior: se muestra el nuevo sin alterar la
+   * base ni la configuración de la CACE.
+   */
+  readonly descripcion = computed(() => {
+    const texto = this.configuracion()?.descripcion?.trim();
+    if (texto === DESCRIPCION_CACE_ANTERIOR) return DESCRIPCION_CACE_POR_DEFECTO;
+    return texto || DESCRIPCION_CACE_POR_DEFECTO;
+  });
 
   /**
    * URL del logo lista para un `<img>`: el de la CACE si lo hay y, si no, el
