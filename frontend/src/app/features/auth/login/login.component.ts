@@ -69,7 +69,9 @@ export class LoginComponent implements OnInit {
 
     // Si venía de una invitación privada, se le devuelve allí al entrar.
     const volver = params.get('volver') ?? leerInvitacionPendiente();
-    if (volver.startsWith('/unirse/')) this.volver = volver;
+    if (volver.startsWith('/unirse/') || volver.startsWith('/activate?token=')) {
+      this.volver = volver;
+    }
 
     const user = this.auth.currentUser();
     if (this.auth.isAuthenticated && user) {

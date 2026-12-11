@@ -198,6 +198,21 @@ export class AuthService {
     return this.http.post<{ mensaje: string; correo: string }>(`${API_URL}/auth/activate`, dto);
   }
 
+  /** Añade una institución a una cuenta que ya existe. */
+  vincularInvitacion(token: string): Observable<{ mensaje: string; institucion: string }> {
+    return this.http.post<{ mensaje: string; institucion: string }>(
+      `${API_URL}/auth/invitaciones/vincular`,
+      { token },
+    );
+  }
+
+  /** Desactiva una afiliación; las clases históricas quedan intactas. */
+  salirDeAfiliacion(afiliacionId: number): Observable<{ mensaje: string }> {
+    return this.http.delete<{ mensaje: string }>(
+      `${API_URL}/usuarios/me/afiliaciones/${afiliacionId}`,
+    );
+  }
+
   /** Actualiza en memoria y en localStorage los datos del usuario actual. */
   actualizarUsuario(cambios: Partial<Usuario>): void {
     this.guardarUsuario(cambios);

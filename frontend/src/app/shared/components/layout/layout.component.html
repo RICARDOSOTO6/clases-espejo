@@ -609,6 +609,46 @@
           </div>
         </dl>
 
+        @if (afiliacionesPerfil().length > 0) {
+          <section class="perfil-afiliaciones" aria-label="Mis afiliaciones">
+            <h3>Mis afiliaciones</h3>
+            @for (afiliacion of afiliacionesPerfil(); track afiliacion.id) {
+              <div class="perfil-afiliacion">
+                <div class="perfil-afiliacion-datos">
+                  <strong>{{ afiliacion.institucion.nombre }}</strong>
+                  <span class="muted">
+                    {{
+                      afiliacion.institucion.tipo === 'COMUNIDAD' ? 'Comunidad CACE' : 'Institución'
+                    }}
+                  </span>
+                </div>
+                @if (puedeSalirDeAfiliacion()) {
+                  <button
+                    type="button"
+                    class="btn btn-secondary btn-sm"
+                    [disabled]="saliendoAfiliacion() === afiliacion.id"
+                    (click)="salirDeAfiliacion(afiliacion.id)"
+                  >
+                    {{ saliendoAfiliacion() === afiliacion.id ? 'Saliendo…' : 'Salir' }}
+                  </button>
+                }
+              </div>
+            }
+            @if (!puedeSalirDeAfiliacion()) {
+              <p class="muted perfil-afiliacion-nota">
+                Esta es tu única afiliación activa. Para cambiarla, únete primero a otra institución
+                o a la Comunidad.
+              </p>
+            }
+            @if (avisoAfiliacion()) {
+              <div class="alert alert-success" role="status">{{ avisoAfiliacion() }}</div>
+            }
+            @if (errorAfiliacion()) {
+              <div class="alert alert-error" role="alert">{{ errorAfiliacion() }}</div>
+            }
+          </section>
+        }
+
         @if (esDeLaComunidad()) {
           <!-- Fase 7: las materias se editan junto con el perfil, no en una pantalla
                aparte. Es **solo para los docentes de la red**: un docente con

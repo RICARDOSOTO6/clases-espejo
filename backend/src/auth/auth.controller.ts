@@ -23,6 +23,7 @@ import { CambiarCorreoDto } from './dto/cambiar-correo.dto';
 import { VerificarTotpDto } from './dto/verificar-totp.dto';
 import { ConfirmarTotpDto } from './dto/confirmar-totp.dto';
 import { DesactivarTotpDto } from './dto/desactivar-totp.dto';
+import { VincularInvitacionDto } from './dto/vincular-invitacion.dto';
 import { TotpService } from './totp.service';
 
 @Controller('auth')
@@ -101,6 +102,19 @@ export class AuthController {
   @UseGuards(RateLimitGuard)
   activarCuenta(@Body() dto: ActivateAccountDto) {
     return this.authService.activarCuenta(dto);
+  }
+
+  /**
+   * Una persona que ya tiene cuenta acepta una invitación de otra institución.
+   * Requiere sesión: se añade una afiliación, no se crea otro usuario.
+   */
+  @Post('invitaciones/vincular')
+  @UseGuards(JwtAuthGuard, RateLimitGuard)
+  vincularInvitacion(
+    @CurrentUser('sub') usuarioId: number,
+    @Body() dto: VincularInvitacionDto,
+  ) {
+    return this.authService.vincularInvitacion(usuarioId, dto.token);
   }
 
   /**

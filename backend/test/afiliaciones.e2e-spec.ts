@@ -1,0 +1,223 @@
+/**
+ * Afiliaciones múltiples (fases 1 y 2).
+ *
+ * Comprueba tres cosas que antes no se podían hacer:
+ *
+ * - una cuenta existente acepta una invitación de otra institución sin crear
+ *   otro usuario;
+ * - una solicitud directa guarda la afiliación de origen y la usa al crear la
+ *   clase;
+ * - salir de una institución desactiva la afiliación, pero no borra las clases
+ *   históricas ni permite quedarse sin ninguna afiliación.
+ *
+ * Usa la aplicación en proceso y la base `_test`, igual que el resto de e2e.
+ */
+import request from 'supertest';
+import { INestApplication } from '@nestjs/common';
+import {
+  autenticado,
+  crearAppE2E,
+  iniciarSesion,
+  limpiarBase,
+  sembrarBase,
+  type AppE2E,
+  type Semilla,
+} from './base-e2e';
+import { PrismaService } from '../src/prisma/prisma.service';
+
+jest.setTimeout(120000);
+
+interface AfiliacionPerfil {
+  id: number;
+  activo: boolean;
+  institucion: { id: number; nombre: string; tipo: string };
+}
+
+interface PerfilPrueba {
+  docente: { instituciones: AfiliacionPerfil[] } | null;
+}
+
+describe('Afiliaciones múltiples (e2e)', () => {
+  let app: INestApplication;
+  let prisma: PrismaService;
+  let semilla: Semilla;
+  let tokenAgenteA: string;
+  let tokenAgenteB: string;
+  let tokenDocenteA: string;
+  let tokenDocenteB: string;
+
+  beforeAll(async () => {
+    const e2e: AppE2E = await crearAppE2E();
+    app = e2e.app;
+    prisma = e2e.prisma;
+    await limpiarBase(prisma);
+    semilla = await sembrarBase(prisma);
+
+    tokenAgenteA = await iniciarSesion(app, semilla.correos.agenteA);
+    tokenAgenteB = await iniciarSesion(app, semilla.correos.agenteB);
+    tokenDocenteA = await iniciarSesion(app, semilla.correos.docenteA);
+    tokenDocenteB = await iniciarSesion(app, semilla.correos.docenteB);
+  });
+
+  afterAll(async () => {
+    await app.close();
+  });
+
+  const invitar = async (
+    tokenAgente: string,
+    correo: string,
+    numeroEmpleado: string,
+  ): Promise<string> => {
+    const respuesta = await request(app.getHttpServer())
+      .post('/agentes/invitar-docente')
+      .set(autenticado(tokenAgente))
+      .send({ correo, numeroEmpleado })
+      .expect(201);
+
+    const enlace = respuesta.body.enlace as string;
+    const token = new URL(enlace).searchParams.get('token');
+    expect(token).toBeTruthy();
+    return token!;
+  };
+
+  const perfil = async (token: string): Promise<PerfilPrueba> => {
+    const respuesta = await request(app.getHttpServer())
+      .get('/usuarios/me')
+      .set(autenticado(token))
+      .expect(200);
+    return respuesta.body as PerfilPrueba;
+  };
+
+  const afiliacionA = async (token: string): Promise<AfiliacionPerfil> => {
+    const datos = await perfil(token);
+    const fila = datos.docente?.instituciones.find(
+      (item) => item.activo && item.institucion.id === semilla.institucionAId,
+    );
+    expect(fila).toBeTruthy();
+    return fila!;
+  };
+
+  const afiliacionB = async (token: string): Promise<AfiliacionPerfil> => {
+    const datos = await perfil(token);
+    const fila = datos.docente?.instituciones.find(
+      (item) => item.activo && item.institucion.id === semilla.institucionBId,
+    );
+    expect(fila).toBeTruthy();
+    return fila!;
+  };
+
+  it('un docente existente acepta una invitación sin crear otra cuenta', async () => {
+    const usuariosAntes = await prisma.usuario.count({
+      where: { correo: semilla.correos.docenteB },
+    });
+    const token = await invitar(
+      tokenAgenteA,
+      semilla.correos.docenteB,
+      'EXT-DOCENTE-B',
+    );
+
+    // La invitación es de A y la cuenta es de B: no puede reclamarla otra
+    // persona aunque tenga sesión.
+    await request(app.getHttpServer())
+      .post('/auth/invitaciones/vincular')
+      .set(autenticado(tokenDocenteA))
+      .send({ token })
+      .expect(403);
+
+    const respuesta = await request(app.getHttpServer())
+      .post('/auth/invitaciones/vincular')
+      .set(autenticado(tokenDocenteB))
+      .send({ token })
+      .expect(201);
+
+    expect(respuesta.body.institucion).toBeTruthy();
+    expect(
+      await prisma.usuario.count({ where: { correo: semilla.correos.docenteB } }),
+    ).toBe(usuariosAntes);
+
+    const datos = await perfil(tokenDocenteB);
+    const activas = datos.docente?.instituciones.filter((fila) => fila.activo) ?? [];
+    expect(activas.map((fila) => fila.institucion.id).sort()).toEqual(
+      [semilla.institucionAId, semilla.institucionBId].sort(),
+    );
+  });
+
+  it('la solicitud directa conserva la afiliación de origen y la clase la usa', async () => {
+    // Docente A también se afilia a B para tener dos contextos posibles.
+    const tokenInvitacionA = await invitar(
+      tokenAgenteB,
+      semilla.correos.docenteA,
+      'EXT-DOCENTE-A',
+    );
+    await request(app.getHttpServer())
+      .post('/auth/invitaciones/vincular')
+      .set(autenticado(tokenDocenteA))
+      .send({ token: tokenInvitacionA })
+      .expect(201);
+
+    const origenA = await afiliacionA(tokenDocenteA);
+    const destinoB = await afiliacionB(tokenDocenteB);
+
+    const creada = await request(app.getHttpServer())
+      .post('/solicitudes-colaboracion')
+      .set(autenticado(tokenDocenteA))
+      .send({
+        destinoTipo: 'DOCENTE',
+        docenteDestinoUsuarioId: semilla.usuarioDocenteB,
+        docenteInstitucionOrigenId: origenA.id,
+        titulo: 'Clase con afiliación explícita',
+        materia: 'Matemáticas',
+        nivelEducativo: 'Bachillerato',
+        objetivo: 'Comprobar que la clase conserva la afiliación de origen.',
+        mensaje: 'Esta solicitud se envía desde una afiliación concreta.',
+      })
+      .expect(201);
+
+    const guardada = await prisma.solicitudColaboracion.findUniqueOrThrow({
+      where: { id: creada.body.id as number },
+      select: { docenteInstitucionOrigenId: true },
+    });
+    expect(guardada.docenteInstitucionOrigenId).toBe(origenA.id);
+
+    // Docente B tiene dos afiliaciones: el backend no debe elegir una al azar.
+    await request(app.getHttpServer())
+      .post(`/solicitudes-colaboracion/${creada.body.id}/aceptar`)
+      .set(autenticado(tokenDocenteB))
+      .send({})
+      .expect(400);
+
+    const clase = await request(app.getHttpServer())
+      .post(`/solicitudes-colaboracion/${creada.body.id}/aceptar`)
+      .set(autenticado(tokenDocenteB))
+      .send({ docenteInstitucionId: destinoB.id })
+      .expect(201);
+
+    const participantes = await prisma.proyectoParticipante.findMany({
+      where: { proyectoId: clase.body.proyectoId as number },
+      select: { docenteInstitucionId: true, institucionId: true },
+    });
+    const ids = participantes.map((fila) => fila.docenteInstitucionId);
+    expect(ids).toEqual(expect.arrayContaining([origenA.id, destinoB.id]));
+  });
+
+  it('salir de una institución conserva el historial y no permite quedarse sin afiliación', async () => {
+    const origenA = await afiliacionA(tokenDocenteA);
+    const origenB = await afiliacionB(tokenDocenteA);
+
+    await request(app.getHttpServer())
+      .delete(`/usuarios/me/afiliaciones/${origenA.id}`)
+      .set(autenticado(tokenDocenteA))
+      .expect(200);
+
+    // La clase histórica sigue apuntando a la afiliación desactivada.
+    const historica = await prisma.proyectoParticipante.count({
+      where: { docenteInstitucionId: origenA.id },
+    });
+    expect(historica).toBeGreaterThan(0);
+
+    await request(app.getHttpServer())
+      .delete(`/usuarios/me/afiliaciones/${origenB.id}`)
+      .set(autenticado(tokenDocenteA))
+      .expect(400);
+  });
+});

@@ -298,6 +298,10 @@ model SolicitudColaboracion {
   destinoTipo            String    @map("destino_tipo")
   institucionDestinoId   Int?      @map("institucion_destino_id")
   docenteDestinoId       Int?      @map("docente_destino_id")
+  /// Afiliación desde la que se envió una solicitud directa. Se conserva para
+  /// que la clase nazca con la institución o la Comunidad correctas.
+  docenteInstitucionOrigenId Int? @map("docente_institucion_origen_id")
+  docenteInstitucionOrigen DocenteInstitucion? @relation("SolicitudOrigenAfiliacion", fields: [docenteInstitucionOrigenId], references: [id], onDelete: SetNull)
   titulo                 String
   materia                String
   nivelEducativo         String    @map("nivel_educativo")
@@ -503,6 +507,7 @@ model DocenteInstitucion {
   institucion    Institucion         @relation(fields: [institucionId], references: [id])
   participaciones ProyectoParticipante[]
   listasAlumnos   ListaAlumnos[]
+  solicitudesOrigen SolicitudColaboracion[] @relation("SolicitudOrigenAfiliacion")
 
   @@unique([docenteId, institucionId], map: "docente_institucion_unico")
   @@index([institucionId])

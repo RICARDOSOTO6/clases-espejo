@@ -68,12 +68,23 @@ export class AgentesService {
     // institución no esté aprobada o el alta del agente no esté confirmada.
     await exigirAgenteHabilitado(this.prisma, agenteId);
 
-    const yaEsUsuario = await this.prisma.usuario.findUnique({
+    const usuarioExistente = await this.prisma.usuario.findUnique({
       where: { correo: dto.correo },
+      include: {
+        docente: {
+          include: {
+            instituciones: { select: { institucionId: true, activo: true } },
+          },
+        },
+      },
     });
-    if (yaEsUsuario) {
+    if (
+      usuarioExistente?.docente?.instituciones.some(
+        (fila) => fila.institucionId === agente.institucionId && fila.activo,
+      )
+    ) {
       throw new ConflictException(
-        'Ya existe una cuenta con ese correo: no se puede invitar como docente.',
+        'Ese docente ya pertenece a tu institución. No hace falta otra invitación.',
       );
     }
 

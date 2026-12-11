@@ -15,7 +15,11 @@ import * as bcrypt from 'bcrypt';
 import { PrismaService } from '../prisma/prisma.service';
 import { MailService } from '../mail/mail.service';
 import { resolverUrlPublica } from '../common/url-publica';
-import { esComunidad, esPertenenciaIndependiente } from '../common/comunidad';
+import {
+  esComunidad,
+  esInstitucionReal,
+  esPertenenciaIndependiente,
+} from '../common/comunidad';
 import { Rol, rolesDeVinculos } from '../common/capacidades';
 import {
   ESTADO_CACE_APROBADA,
@@ -768,6 +772,108 @@ export class AuthService {
   }
 
   /**
+   * Vincula una cuenta existente a la institución de una invitación.
+   *
+   * No crea otro usuario: usa la cuenta autenticada y añade una afiliación. El
+   * correo de la invitación debe coincidir con el de la cuenta para evitar que
+   * alguien reclame una invitación ajena.
+   */
+  async vincularInvitacion(usuarioId: number, token: string) {
+    const usuario = await this.prisma.usuario.findUnique({
+      where: { id: usuarioId },
+      include: { docente: true },
+    });
+    if (!usuario) throw new NotFoundException('La cuenta no existe.');
+
+    const invitacion = await this.prisma.invitacion.findUnique({
+      where: { token },
+      include: {
+        institucion: {
+          select: { nombre: true, activa: true, estadoCace: true },
+        },
+      },
+    });
+    if (!invitacion) {
+      throw new NotFoundException('Token de invitación no válido');
+    }
+    if (invitacion.usadaEn) {
+      throw new BadRequestException('La invitación ya fue usada');
+    }
+    if (invitacion.expiracion < new Date()) {
+      throw new BadRequestException('La invitación ha expirado');
+    }
+    if (!usuario.activo) {
+      throw new ForbiddenException('Tu cuenta está desactivada.');
+    }
+    if (usuario.correo.toLowerCase() !== invitacion.correo.toLowerCase()) {
+      throw new ForbiddenException(
+        'Esta invitación pertenece a otro correo. Entra con la cuenta invitada.',
+      );
+    }
+    if (
+      !invitacion.institucion.activa ||
+      invitacion.institucion.estadoCace !== ESTADO_CACE_APROBADA
+    ) {
+      throw new BadRequestException(
+        'La institución de la invitación todavía no está habilitada.',
+      );
+    }
+
+    await this.prisma.$transaction(async (tx) => {
+      const consumo = await tx.invitacion.updateMany({
+        where: { id: invitacion.id, usadaEn: null },
+        data: { usadaEn: new Date() },
+      });
+      if (consumo.count === 0) {
+        throw new BadRequestException('La invitación ya fue usada');
+      }
+
+      const docente =
+        usuario.docente ??
+        (await tx.docente.create({
+          data: {
+            usuarioId: usuario.id,
+            gradoAcademico: '',
+            especialidad: '',
+          },
+        }));
+
+      const vinculo = await tx.docenteInstitucion.findUnique({
+        where: {
+          docenteId_institucionId: {
+            docenteId: docente.id,
+            institucionId: invitacion.institucionId,
+          },
+        },
+      });
+
+      if (vinculo) {
+        await tx.docenteInstitucion.update({
+          where: { id: vinculo.id },
+          data: {
+            activo: true,
+            numeroEmpleado: invitacion.numeroEmpleado,
+          },
+        });
+      } else {
+        await tx.docenteInstitucion.create({
+          data: {
+            docenteId: docente.id,
+            institucionId: invitacion.institucionId,
+            numeroEmpleado: invitacion.numeroEmpleado,
+            activo: true,
+          },
+        });
+      }
+    });
+
+    return {
+      mensaje: `Ahora también perteneces a ${invitacion.institucion.nombre}.`,
+      institucion: invitacion.institucion.nombre,
+    };
+  }
+
+  /**
    * FASE 3: El docente se registra con el token de invitación y crea su cuenta.
    */
   async activarCuenta(dto: ActivateAccountDto) {
@@ -1100,6 +1206,13 @@ export class AuthService {
       perteneceALaComunidad: Boolean(
         usuario.docente?.instituciones?.some(
           (fila) => fila.activo && esComunidad(fila.institucion),
+        ),
+      ),
+      // Una cuenta puede tener a la vez una institución y la Comunidad. Esta
+      // señal evita que el frontend la trate como «solo independiente».
+      perteneceAInstitucion: Boolean(
+        usuario.docente?.instituciones?.some(
+          (fila) => fila.activo && esInstitucionReal(fila.institucion),
         ),
       ),
     };

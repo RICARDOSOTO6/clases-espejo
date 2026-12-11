@@ -46,6 +46,26 @@ export class ActivateComponent implements OnInit {
   showPassword = false;
   success = signal(false);
   tokenInvalido = signal(false);
+  /** Una cuenta ya autenticada puede añadir esta institución sin crear otra. */
+  readonly autenticado = this.auth.isAuthenticated;
+  readonly vinculando = signal(false);
+  readonly vinculado = signal<string | null>(null);
+
+  vincularCuentaExistente(): void {
+    if (!this.token || this.vinculando()) return;
+    this.vinculando.set(true);
+    this.error.set(null);
+    this.auth.vincularInvitacion(this.token).subscribe({
+      next: (res) => {
+        this.vinculando.set(false);
+        this.vinculado.set(res.mensaje);
+      },
+      error: (err: HttpErrorResponse) => {
+        this.vinculando.set(false);
+        this.error.set(extraerMensajeError(err, 'No se pudo vincular la institución.'));
+      },
+    });
+  }
 
   ngOnInit(): void {
     this.token = this.route.snapshot.queryParamMap.get('token');

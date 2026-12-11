@@ -15,6 +15,7 @@ import {
 } from '../common/guards/rate-limit.guard';
 import { SolicitudesColaboracionService } from './solicitudes-colaboracion.service';
 import {
+  AceptarSolicitudDto,
   AsignarSolicitudDto,
   CrearSolicitudDto,
   RechazarSolicitudDto,
@@ -69,8 +70,9 @@ export class SolicitudesColaboracionController {
   aceptar(
     @CurrentUser('sub') usuarioId: number,
     @Param('id', ParseIntPipe) id: number,
+    @Body() dto: AceptarSolicitudDto,
   ) {
-    return this.service.aceptar(usuarioId, id);
+    return this.service.aceptar(usuarioId, id, dto?.docenteInstitucionId);
   }
 
   /** El docente asignado confirma (flujo por institución). */
@@ -78,8 +80,9 @@ export class SolicitudesColaboracionController {
   confirmar(
     @CurrentUser('sub') usuarioId: number,
     @Param('id', ParseIntPipe) id: number,
+    @Body() dto: AceptarSolicitudDto,
   ) {
-    return this.service.confirmar(usuarioId, id);
+    return this.service.confirmar(usuarioId, id, dto?.docenteInstitucionId);
   }
 
   @Post(':id/rechazar')

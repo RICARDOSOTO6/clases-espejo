@@ -441,6 +441,14 @@ export class LayoutComponent implements OnInit {
   readonly perfil = signal<Perfil | null>(null);
   readonly cargandoPerfil = signal(false);
   readonly errorPerfil = signal<string | null>(null);
+  /** Afiliaciones activas del docente, para el perfil y la salida de institución. */
+  readonly afiliacionesPerfil = computed(
+    () => this.perfil()?.docente?.instituciones.filter((fila) => fila.activo) ?? [],
+  );
+  readonly puedeSalirDeAfiliacion = computed(() => this.afiliacionesPerfil().length > 1);
+  readonly saliendoAfiliacion = signal<number | null>(null);
+  readonly avisoAfiliacion = signal<string | null>(null);
+  readonly errorAfiliacion = signal<string | null>(null);
   /** Cambio de correo desde «Mi perfil» (Fase 1). */
   readonly correoNuevo = signal('');
   readonly cambiandoCorreo = signal(false);
@@ -723,8 +731,11 @@ export class LayoutComponent implements OnInit {
    */
   readonly pertenenciaEtiqueta = computed(() => {
     const p = this.perfil();
-    const vinculo = p?.docente?.instituciones?.[0];
-    const institucion = vinculo?.institucion;
+    const activas = p?.docente?.instituciones?.filter((fila) => fila.activo) ?? [];
+    if (activas.length > 1) {
+      return activas.map((fila) => fila.institucion.nombre).join(' · ');
+    }
+    const institucion = activas[0]?.institucion;
     if (institucion?.tipo === 'COMUNIDAD') {
       return institucion.nombre || 'Comunidad de Apoyo para Clases Espejo';
     }
@@ -732,21 +743,27 @@ export class LayoutComponent implements OnInit {
     return institucion?.nombre ?? '';
   });
 
-  /** ¿Es miembro de la red? Entonces no hay bandera ni país que enseñar. */
+  /** ¿Es miembro de la red? La Comunidad puede convivir con una institución. */
   readonly esDeLaComunidad = computed(() => {
     if (this.rol === 'DOCENTE_SOLITARIO') return true;
-    const institucion = this.perfil()?.docente?.instituciones?.[0]?.institucion;
-    return institucion?.tipo === 'COMUNIDAD';
+    return (
+      this.perfil()?.docente?.instituciones.some(
+        (fila) => fila.activo && fila.institucion.tipo === 'COMUNIDAD',
+      ) ?? false
+    );
   });
 
   /** Cuántos pendientes hay: se muestra como insignia en la campana. */
   readonly totalPendientes = computed(() => this.ui.pendientes().length);
 
-  /** Institución del usuario, cuando el perfil ya se cargó. */
+  /** Institución del usuario, cuando hay una sola o cuando es agente. */
   readonly institucionPerfil = computed(() => {
     const p = this.perfil();
     if (!p) return null;
-    return p.agente?.institucion.nombre ?? p.docente?.instituciones[0]?.institucion.nombre ?? null;
+    const deAgente = p.agente?.institucion.nombre;
+    if (deAgente) return deAgente;
+    const activas = p.docente?.instituciones.filter((fila) => fila.activo) ?? [];
+    return activas.length === 1 ? activas[0].institucion.nombre : null;
   });
 
   /**
@@ -1037,6 +1054,8 @@ export class LayoutComponent implements OnInit {
     this.okFoto.set(null);
     this.avisoCorreo.set(null);
     this.errorCorreo.set(null);
+    this.avisoAfiliacion.set(null);
+    this.errorAfiliacion.set(null);
     this.correoNuevo.set('');
     if (this.perfil() || this.cargandoPerfil()) return;
 
@@ -1080,6 +1099,25 @@ export class LayoutComponent implements OnInit {
 
   cerrarPerfil(): void {
     this.perfilAbierto.set(false);
+  }
+
+  /** Sale de una institución sin borrar clases ni certificados históricos. */
+  salirDeAfiliacion(id: number): void {
+    if (this.saliendoAfiliacion()) return;
+    this.saliendoAfiliacion.set(id);
+    this.avisoAfiliacion.set(null);
+    this.errorAfiliacion.set(null);
+    this.auth.salirDeAfiliacion(id).subscribe({
+      next: (res) => {
+        this.saliendoAfiliacion.set(null);
+        this.avisoAfiliacion.set(res.mensaje);
+        this.refrescarPerfil();
+      },
+      error: (error: HttpErrorResponse) => {
+        this.saliendoAfiliacion.set(null);
+        this.errorAfiliacion.set(extraerMensajeError(error, 'No se pudo salir de la institución'));
+      },
+    });
   }
 
   abrirAyuda(): void {

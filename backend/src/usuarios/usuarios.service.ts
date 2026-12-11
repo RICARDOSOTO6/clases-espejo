@@ -19,6 +19,56 @@ export const AVATARES_DIR = join(process.cwd(), 'uploads', 'avatares');
 export class UsuariosService {
   constructor(private readonly prisma: PrismaService) {}
 
+  /**
+   * Desactiva una afiliación del docente. No borra la fila: las clases,
+   * participaciones y certificados históricos siguen apuntando a ella.
+   *
+   * Se impide dejar la cuenta sin ninguna afiliación activa; para salir de la
+   * última, primero hay que unirse a otra institución o a la Comunidad.
+   */
+  async salirDeAfiliacion(usuarioId: number, afiliacionId: number) {
+    const docente = await this.prisma.docente.findUnique({
+      where: { usuarioId },
+      select: { id: true },
+    });
+    if (!docente) {
+      throw new NotFoundException('La cuenta no tiene perfil de docente.');
+    }
+
+    const activas = await this.prisma.docenteInstitucion.count({
+      where: { docenteId: docente.id, activo: true },
+    });
+    if (activas <= 1) {
+      throw new BadRequestException(
+        'No puedes salir de tu última afiliación. Únete primero a otra institución o a la Comunidad.',
+      );
+    }
+
+    const afiliacion = await this.prisma.docenteInstitucion.findFirst({
+      where: {
+        id: afiliacionId,
+        docenteId: docente.id,
+        activo: true,
+      },
+      include: { institucion: { select: { nombre: true } } },
+    });
+    if (!afiliacion) {
+      throw new NotFoundException(
+        'Esa afiliación no existe, ya está inactiva o no pertenece a tu cuenta.',
+      );
+    }
+
+    await this.prisma.docenteInstitucion.update({
+      where: { id: afiliacion.id },
+      data: { activo: false },
+    });
+
+    return {
+      mensaje: `Saliste de ${afiliacion.institucion.nombre}. Tus clases históricas se conservan.`,
+      institucion: afiliacion.institucion.nombre,
+    };
+  }
+
   async getPerfil(usuarioId: number) {
     const usuario = await this.prisma.usuario.findUnique({
       where: { id: usuarioId },

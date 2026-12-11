@@ -304,9 +304,13 @@ export class DocenteComponent implements OnInit, OnDestroy {
    * El armazón que se usa. Un miembro de la Comunidad entra con el menú de la red
    * (sin secciones de institución); cualquier otro docente, con el de siempre.
    */
-  readonly rolLayout = computed<'DOCENTE' | 'DOCENTE_SOLITARIO'>(() =>
-    this.auth.currentUser()?.perteneceALaComunidad ? 'DOCENTE_SOLITARIO' : 'DOCENTE',
-  );
+  readonly rolLayout = computed<'DOCENTE' | 'DOCENTE_SOLITARIO'>(() => {
+    const usuario = this.auth.currentUser();
+    // La Comunidad y una institución pueden convivir. Solo se usa el armazón
+    // de la red cuando no hay ninguna institución real activa.
+    const tieneInstitucion = usuario?.perteneceAInstitucion ?? !usuario?.perteneceALaComunidad;
+    return usuario?.perteneceALaComunidad && !tieneInstitucion ? 'DOCENTE_SOLITARIO' : 'DOCENTE';
+  });
   private readonly solicitudesService = inject(SolicitudesService);
   private readonly directorio = inject(DirectorioService);
   private readonly colaboracion = inject(SolicitudesColaboracionService);

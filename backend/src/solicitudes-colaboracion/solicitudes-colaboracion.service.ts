@@ -177,6 +177,7 @@ export class SolicitudesColaboracionService {
       destinoTipo: string;
       institucionDestinoId?: number;
       docenteDestinoUsuarioId?: number;
+      docenteInstitucionOrigenId?: number;
       titulo: string;
       materia: string;
       nivelEducativo: string;
@@ -186,7 +187,10 @@ export class SolicitudesColaboracionService {
       mensaje: string;
     },
   ): Promise<SolicitudVista> {
-    const contexto = await this.solitaroDe(usuarioId);
+    const contexto = await this.contextoDeAfiliacion(
+      usuarioId,
+      dto.docenteInstitucionOrigenId,
+    );
     const ahora = new Date();
 
     // Tope de solicitudes propias sin resolver.
@@ -296,6 +300,7 @@ export class SolicitudesColaboracionService {
       data: {
         solicitanteUsuarioId: usuarioId,
         docenteSolicitanteId: contexto.docenteId,
+        docenteInstitucionOrigenId: contexto.docenteInstitucionId,
         destinoTipo: dto.destinoTipo,
         institucionDestinoId,
         docenteDestinoId,
@@ -406,14 +411,18 @@ export class SolicitudesColaboracionService {
   // --- Destino docente ---
 
   /** El docente destino acepta: se crea la clase. */
-  async aceptar(usuarioId: number, id: number) {
+  async aceptar(
+    usuarioId: number,
+    id: number,
+    docenteInstitucionDestinoId?: number,
+  ) {
     const fila = await this.exigirDestinoDocente(usuarioId, id);
     if (fila.destinoTipo !== DESTINO_DOCENTE) {
       throw new ConflictException(
         'Esta solicitud va a una institución: la institución la asigna a un docente y ese docente confirma.',
       );
     }
-    return this.crearLaClase(fila, usuarioId);
+    return this.crearLaClase(fila, usuarioId, docenteInstitucionDestinoId);
   }
 
   /** El docente destino (o el asignado) rechaza, con motivo. */
@@ -518,7 +527,11 @@ export class SolicitudesColaboracionService {
   }
 
   /** El docente asignado confirma: se crea la clase. */
-  async confirmar(usuarioId: number, id: number) {
+  async confirmar(
+    usuarioId: number,
+    id: number,
+    docenteInstitucionDestinoId?: number,
+  ) {
     const fila = await this.prisma.solicitudColaboracion.findUnique({
       where: { id },
     });
@@ -533,7 +546,7 @@ export class SolicitudesColaboracionService {
         'Esa solicitud no está esperando tu confirmación.',
       );
     }
-    return this.crearLaClase(fila, usuarioId);
+    return this.crearLaClase(fila, usuarioId, docenteInstitucionDestinoId);
   }
 
   // --- La clase ---
@@ -545,9 +558,17 @@ export class SolicitudesColaboracionService {
   private async crearLaClase(
     fila: Prisma.SolicitudColaboracionGetPayload<object>,
     usuarioQueConfirma: number,
+    docenteInstitucionDestinoId?: number,
   ) {
-    const creador = await this.solitaroDe(fila.solicitanteUsuarioId);
-    const invitado = await this.solitaroDe(usuarioQueConfirma);
+    const creador = await this.contextoDeAfiliacion(
+      fila.solicitanteUsuarioId,
+      fila.docenteInstitucionOrigenId ?? undefined,
+    );
+    const invitado = await this.contextoDestino(
+      fila,
+      usuarioQueConfirma,
+      docenteInstitucionDestinoId,
+    );
     if (creador.docenteId === invitado.docenteId) {
       throw new ConflictException('La clase necesita dos docentes distintos.');
     }
@@ -737,8 +758,86 @@ export class SolicitudesColaboracionService {
   }
 
   /** El contexto de docente de la ruta solitaria (sirve para cualquier docente). */
-  private async solitaroDe(usuarioId: number): Promise<ContextoIndependiente> {
-    return this.solitario.contextoDeDocente(usuarioId);
+  private async solitaroDe(
+    usuarioId: number,
+    opciones?: { institucionId?: number | null },
+  ): Promise<ContextoIndependiente> {
+    return this.solitario.contextoDeDocente(usuarioId, opciones);
+  }
+
+  /**
+   * Resuelve la afiliación concreta con la que actúa el docente. Si no se
+   * indica, mantiene el comportamiento anterior y usa la primera activa.
+   */
+  private async contextoDeAfiliacion(
+    usuarioId: number,
+    docenteInstitucionId?: number,
+  ): Promise<ContextoIndependiente> {
+    if (docenteInstitucionId == null) return this.solitaroDe(usuarioId);
+
+    const afiliacion = await this.prisma.docenteInstitucion.findFirst({
+      where: {
+        id: docenteInstitucionId,
+        activo: true,
+        docente: { usuarioId },
+      },
+      select: { institucionId: true },
+    });
+    if (!afiliacion) {
+      throw new BadRequestException(
+        'La afiliación elegida no existe, no está activa o no pertenece a tu cuenta.',
+      );
+    }
+    return this.solitaroDe(usuarioId, {
+      institucionId: afiliacion.institucionId,
+    });
+  }
+
+  /**
+   * Resuelve la afiliación del docente que recibe la solicitud. En una
+   * institución se usa la institución destino; en una solicitud directa, el
+   * docente debe elegir si tiene más de una afiliación.
+   */
+  private async contextoDestino(
+    fila: Prisma.SolicitudColaboracionGetPayload<object>,
+    usuarioId: number,
+    docenteInstitucionDestinoId?: number,
+  ): Promise<ContextoIndependiente> {
+    if (
+      fila.destinoTipo === DESTINO_INSTITUCION &&
+      fila.institucionDestinoId != null
+    ) {
+      const pertenece = await this.prisma.docenteInstitucion.findFirst({
+        where: {
+          institucionId: fila.institucionDestinoId,
+          activo: true,
+          docente: { usuarioId },
+        },
+        select: { institucionId: true },
+      });
+      if (!pertenece) {
+        throw new BadRequestException(
+          'Quien confirma no pertenece a la institución de destino.',
+        );
+      }
+      return this.solitaroDe(usuarioId, {
+        institucionId: fila.institucionDestinoId,
+      });
+    }
+
+    if (docenteInstitucionDestinoId != null) {
+      return this.contextoDeAfiliacion(usuarioId, docenteInstitucionDestinoId);
+    }
+
+    const afiliaciones = await this.prisma.docenteInstitucion.count({
+      where: { activo: true, docente: { usuarioId } },
+    });
+    if (afiliaciones > 1) {
+      throw new BadRequestException(
+        'Tienes más de una afiliación activa: elige con cuál vas a dar esta clase.',
+      );
+    }
+    return this.solitaroDe(usuarioId);
   }
 
   private async exigirPropia(usuarioId: number, id: number) {

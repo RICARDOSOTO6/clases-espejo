@@ -4,6 +4,8 @@ import {
   Controller,
   Delete,
   Get,
+  Param,
+  ParseIntPipe,
   Post,
   UploadedFile,
   UseGuards,
@@ -58,6 +60,16 @@ export class UsuariosController {
   @UseGuards(JwtAuthGuard)
   me(@CurrentUser('sub') usuarioId: number) {
     return this.usuariosService.getPerfil(usuarioId);
+  }
+
+  /** Salir de una institución sin borrar sus clases históricas. */
+  @Delete('me/afiliaciones/:id')
+  @UseGuards(JwtAuthGuard)
+  salirDeAfiliacion(
+    @CurrentUser('sub') usuarioId: number,
+    @Param('id', ParseIntPipe) id: number,
+  ) {
+    return this.usuariosService.salirDeAfiliacion(usuarioId, id);
   }
 
   @Post('me/password')

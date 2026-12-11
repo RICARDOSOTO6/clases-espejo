@@ -31,6 +31,11 @@ export interface Usuario {
    * Comparte el mismo panel que cualquier docente; la red no es una institución.
    */
   perteneceALaComunidad?: boolean;
+  /**
+   * Docente con al menos una institución real activa. Puede convivir con
+   * `perteneceALaComunidad`: la Comunidad es una afiliación más.
+   */
+  perteneceAInstitucion?: boolean;
 }
 
 export interface LoginResponse {
