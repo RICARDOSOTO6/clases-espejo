@@ -15,6 +15,12 @@ import {
   etiquetaDeAfinidad,
 } from '../../core/services/directorio.service';
 import { LayoutComponent } from '../../shared/components/layout/layout.component';
+import { ModalComponent } from '../../shared/components/modal/modal.component';
+import {
+  afiliacionesActivas,
+  etiquetaAfiliacion,
+  type AfiliacionActual,
+} from '../../core/utils/afiliaciones';
 import { PAISES } from '../../core/constants/catalogos';
 import { NIVELES_EDUCATIVOS } from '../../core/models/docente-solitario.models';
 import { extraerMensajeError } from '../../core/utils/http-error.util';
@@ -31,7 +37,7 @@ type Pestana = 'recibidas' | 'enviadas' | 'asignadas';
  */
 @Component({
   selector: 'app-solicitudes-colaboracion',
-  imports: [ReactiveFormsModule, RouterLink, LayoutComponent],
+  imports: [ReactiveFormsModule, RouterLink, LayoutComponent, ModalComponent],
   templateUrl: './solicitudes.component.html',
   styleUrl: './solicitudes.component.css',
   // Estilos del buscador de docentes (fase 6.3). Van con el componente para no
@@ -108,15 +114,23 @@ export class SolicitudesColaboracionComponent {
   readonly docenteElegido = signal<DocenteDelDirectorio | null>(null);
   readonly etiquetaDeAfinidad = etiquetaDeAfinidad;
   readonly paises = PAISES;
+  /** Afiliaciones activas con las que puedo aceptar una clase. */
+  readonly afiliaciones = signal<AfiliacionActual[]>([]);
+  readonly etiquetaAfiliacion = etiquetaAfiliacion;
+  readonly solicitudParaAceptar = signal<SolicitudColaboracion | null>(null);
+  readonly afiliacionAceptar = signal<number | null>(null);
+  readonly errorAfiliacion = signal<string | null>(null);
 
   readonly nombreUsuario = computed(() => {
     const u = this.auth.currentUser();
     return u ? `${u.nombres} ${u.apellidoPaterno}`.trim() : '';
   });
 
-  readonly rolLayout = computed(() =>
-    this.auth.currentUser()?.perteneceALaComunidad ? 'DOCENTE_SOLITARIO' : 'DOCENTE',
-  );
+  readonly rolLayout = computed(() => {
+    const usuario = this.auth.currentUser();
+    const tieneInstitucion = usuario?.perteneceAInstitucion ?? !usuario?.perteneceALaComunidad;
+    return usuario?.perteneceALaComunidad && !tieneInstitucion ? 'DOCENTE_SOLITARIO' : 'DOCENTE';
+  });
 
   readonly homeRoute = computed(() => '/panel');
 
@@ -143,6 +157,7 @@ export class SolicitudesColaboracionComponent {
   readonly minimoMensaje = 20;
 
   constructor() {
+    this.cargarAfiliaciones();
     const params = this.route.snapshot.queryParamMap;
     const usuarioId = Number(params.get('docente'));
     if (Number.isFinite(usuarioId) && usuarioId > 0) {
@@ -176,6 +191,13 @@ export class SolicitudesColaboracionComponent {
       );
     }
     this.cargar();
+  }
+
+  private cargarAfiliaciones(): void {
+    this.auth.getPerfil().subscribe({
+      next: (perfil) => this.afiliaciones.set(afiliacionesActivas(perfil)),
+      error: () => this.afiliaciones.set([]),
+    });
   }
 
   cargar(): void {
@@ -324,7 +346,39 @@ export class SolicitudesColaboracionComponent {
   }
 
   aceptar(solicitud: SolicitudColaboracion): void {
-    this.responder(solicitud, this.service.aceptar(solicitud.id));
+    // Con una sola afiliación no hay nada que preguntar. Con varias, la clase
+    // necesita un contexto explícito y el backend no debe adivinarlo.
+    if (this.afiliaciones().length > 1) {
+      this.solicitudParaAceptar.set(solicitud);
+      this.afiliacionAceptar.set(null);
+      this.errorAfiliacion.set(null);
+      return;
+    }
+    this.responder(solicitud, this.service.aceptar(solicitud.id, this.afiliaciones()[0]?.id));
+  }
+
+  confirmarAceptacion(): void {
+    const solicitud = this.solicitudParaAceptar();
+    const afiliacionId = this.afiliacionAceptar();
+    if (!solicitud || afiliacionId == null) {
+      this.errorAfiliacion.set('Elige con qué afiliación vas a dar esta clase.');
+      return;
+    }
+    this.solicitudParaAceptar.set(null);
+    this.errorAfiliacion.set(null);
+    this.responder(solicitud, this.service.aceptar(solicitud.id, afiliacionId));
+  }
+
+  elegirAfiliacionAceptar(event: Event): void {
+    const valor = Number((event.target as HTMLSelectElement).value);
+    this.afiliacionAceptar.set(Number.isFinite(valor) && valor > 0 ? valor : null);
+  }
+
+  cerrarAceptacion(): void {
+    if (this.trabajando()) return;
+    this.solicitudParaAceptar.set(null);
+    this.afiliacionAceptar.set(null);
+    this.errorAfiliacion.set(null);
   }
 
   confirmar(solicitud: SolicitudColaboracion): void {

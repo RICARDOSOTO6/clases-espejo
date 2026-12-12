@@ -182,6 +182,27 @@
         </div>
 
         <form class="solicitud-form" [formGroup]="formulario" (ngSubmit)="enviar()">
+          @if (afiliaciones().length > 1) {
+            <div class="form-field">
+              <label for="f-solicitud-afiliacion">¿Desde dónde envías la solicitud?</label>
+              <select id="f-solicitud-afiliacion" formControlName="docenteInstitucionOrigenId">
+                <option [ngValue]="null">Elige una afiliación</option>
+                @for (afiliacion of afiliaciones(); track afiliacion.id) {
+                  <option [ngValue]="afiliacion.id">
+                    {{ etiquetaAfiliacion(afiliacion) }}
+                  </option>
+                }
+              </select>
+              <p class="field-hint">
+                La otra persona verá desde qué institución o desde la Comunidad le escribes.
+              </p>
+            </div>
+          } @else if (afiliaciones().length === 1) {
+            <p class="destino-modal-etiqueta">
+              Enviarás desde <strong>{{ etiquetaAfiliacion(afiliaciones()[0]) }}</strong>
+            </p>
+          }
+
           <div class="form-grid">
             <div class="form-field">
               <label for="f-solicitud-titulo">Título de la clase</label>

@@ -13,6 +13,12 @@ import {
   SolicitudesColaboracionService,
 } from '../../core/services/solicitudes-colaboracion.service';
 import { extraerMensajeError } from '../../core/utils/http-error.util';
+import {
+  afiliacionesActivas,
+  afiliacionPorDefecto,
+  etiquetaAfiliacion,
+  type AfiliacionActual,
+} from '../../core/utils/afiliaciones';
 import { LayoutComponent } from '../../shared/components/layout/layout.component';
 import { ModalComponent } from '../../shared/components/modal/modal.component';
 
@@ -45,6 +51,7 @@ export class DirectorioDocentesComponent {
   });
 
   readonly formulario = this.fb.group({
+    docenteInstitucionOrigenId: [null as number | null],
     titulo: ['', [Validators.required, Validators.maxLength(120)]],
     materia: ['', [Validators.required, Validators.maxLength(160)]],
     objetivo: ['', [Validators.required, Validators.maxLength(2000)]],
@@ -57,6 +64,9 @@ export class DirectorioDocentesComponent {
   readonly mostrarFormulario = signal(false);
   readonly enviando = signal(false);
   readonly errorFormulario = signal<string | null>(null);
+  /** Afiliaciones activas con las que se puede enviar la solicitud. */
+  readonly afiliaciones = signal<AfiliacionActual[]>([]);
+  readonly etiquetaAfiliacion = etiquetaAfiliacion;
 
   readonly docentes = signal<DocenteDelDirectorio[]>([]);
   readonly cargando = signal(true);
@@ -72,16 +82,32 @@ export class DirectorioDocentesComponent {
     return u ? `${u.nombres} ${u.apellidoPaterno}`.trim() : '';
   });
 
-  readonly rolLayout = computed(() =>
-    this.auth.currentUser()?.perteneceALaComunidad ? 'DOCENTE_SOLITARIO' : 'DOCENTE',
-  );
+  readonly rolLayout = computed(() => {
+    const usuario = this.auth.currentUser();
+    const tieneInstitucion = usuario?.perteneceAInstitucion ?? !usuario?.perteneceALaComunidad;
+    return usuario?.perteneceALaComunidad && !tieneInstitucion ? 'DOCENTE_SOLITARIO' : 'DOCENTE';
+  });
 
   readonly homeRoute = computed(() => '/panel');
   readonly hayAnterior = computed(() => this.pagina() > 1);
   readonly haySiguiente = computed(() => this.pagina() * this.tamanoPagina < this.total());
 
   constructor() {
+    this.cargarAfiliaciones();
     this.cargar();
+  }
+
+  private cargarAfiliaciones(): void {
+    this.auth.getPerfil().subscribe({
+      next: (perfil) => {
+        const activas = afiliacionesActivas(perfil);
+        this.afiliaciones.set(activas);
+        this.formulario.patchValue({
+          docenteInstitucionOrigenId: afiliacionPorDefecto(activas),
+        });
+      },
+      error: () => this.afiliaciones.set([]),
+    });
   }
 
   buscar(): void {
@@ -135,6 +161,7 @@ export class DirectorioDocentesComponent {
   solicitar(docente: DocenteDelDirectorio): void {
     this.destino.set(docente);
     this.formulario.reset({
+      docenteInstitucionOrigenId: afiliacionPorDefecto(this.afiliaciones()),
       titulo: '',
       materia: docente.materias[0] ?? '',
       objetivo: '',
@@ -167,9 +194,15 @@ export class DirectorioDocentesComponent {
     }
 
     const v = this.formulario.value;
+    const afiliacionId = Number(v.docenteInstitucionOrigenId ?? 0);
+    if (this.afiliaciones().length > 1 && afiliacionId <= 0) {
+      this.errorFormulario.set('Elige desde qué afiliación envías la solicitud.');
+      return;
+    }
     const dto: NuevaSolicitud = {
       destinoTipo: 'DOCENTE',
       docenteDestinoUsuarioId: destino.usuarioId,
+      docenteInstitucionOrigenId: afiliacionId > 0 ? afiliacionId : undefined,
       titulo: (v.titulo ?? '').trim(),
       materia: (v.materia ?? '').trim(),
       nivelEducativo: NIVEL_NO_ESPECIFICADO,

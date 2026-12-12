@@ -31,6 +31,7 @@ describe('Directorio de docentes', () => {
         apellidoPaterno: 'Solo',
         perteneceALaComunidad: true,
       }),
+      getPerfil: vi.fn(() => of({ docente: { instituciones: [] } })),
       logout: vi.fn(),
     };
 

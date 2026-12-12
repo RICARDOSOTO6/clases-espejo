@@ -47,6 +47,14 @@ export class SesionConvocatoriaDto {
 
 /** Campos de la publicación que se crean y se editan. */
 export class DatosConvocatoriaDto {
+  /**
+   * Afiliación desde la que se publica. Si no se indica, se conserva el
+   * comportamiento anterior (la primera institución real).
+   */
+  @IsOptional()
+  @IsInt()
+  docenteInstitucionId?: number;
+
   @IsString()
   @IsNotEmpty()
   @MaxLength(TITULO_MAXIMO_PUBLICACION, {

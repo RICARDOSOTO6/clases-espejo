@@ -60,6 +60,8 @@ export interface NuevaSolicitud {
   destinoTipo: 'INSTITUCION' | 'DOCENTE';
   institucionDestinoId?: number;
   docenteDestinoUsuarioId?: number;
+  /** Afiliación con la que se envía. Obligatoria en la práctica si hay varias. */
+  docenteInstitucionOrigenId?: number;
   titulo: string;
   materia: string;
   nivelEducativo: string;
@@ -97,16 +99,11 @@ export class SolicitudesColaboracionService {
   private readonly http = inject(HttpClient);
 
   bandeja(): Observable<BandejaSolicitudes> {
-    return this.http.get<BandejaSolicitudes>(
-      `${API_URL}/solicitudes-colaboracion`,
-    );
+    return this.http.get<BandejaSolicitudes>(`${API_URL}/solicitudes-colaboracion`);
   }
 
   crear(dto: NuevaSolicitud): Observable<SolicitudColaboracion> {
-    return this.http.post<SolicitudColaboracion>(
-      `${API_URL}/solicitudes-colaboracion`,
-      dto,
-    );
+    return this.http.post<SolicitudColaboracion>(`${API_URL}/solicitudes-colaboracion`, dto);
   }
 
   retirar(id: number): Observable<{ mensaje: string }> {
@@ -116,13 +113,16 @@ export class SolicitudesColaboracionService {
     );
   }
 
-  aceptar(id: number): Observable<{
+  aceptar(
+    id: number,
+    docenteInstitucionId?: number,
+  ): Observable<{
     proyectoId: number;
     mensaje: string;
   }> {
     return this.http.post<{ proyectoId: number; mensaje: string }>(
       `${API_URL}/solicitudes-colaboracion/${id}/aceptar`,
-      {},
+      docenteInstitucionId != null ? { docenteInstitucionId } : {},
     );
   }
 
@@ -154,9 +154,7 @@ export class SolicitudesColaboracionService {
    * **Solo lectura** (fase 6.4): las solicitudes dirigidas a los docentes de la
    * institución. No hay ninguna operación para aprobarlas o rechazarlas.
    */
-  directasDeLaInstitucion(
-    institucionId: number,
-  ): Observable<AvisoSolicitudDirecta[]> {
+  directasDeLaInstitucion(institucionId: number): Observable<AvisoSolicitudDirecta[]> {
     return this.http.get<AvisoSolicitudDirecta[]>(
       `${API_URL}/instituciones/${institucionId}/solicitudes/directas`,
     );

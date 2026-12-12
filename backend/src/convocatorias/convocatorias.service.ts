@@ -359,7 +359,10 @@ export class ConvocatoriasService {
     usuarioId: number,
     dto: CrearConvocatoriaDto,
   ): Promise<PublicacionVista> {
-    const identidad = await this.identidadDePublicacion(usuarioId);
+    const identidad = await this.identidadDePublicacion(
+      usuarioId,
+      dto.docenteInstitucionId,
+    );
     this.exigirDatosValidos(dto);
 
     const activas = await this.prisma.convocatoriaClase.count({
@@ -1127,8 +1130,34 @@ export class ConvocatoriasService {
    * tiene una; si no, nula (su institución técnica se resuelve al crear la
    * clase y no se publica nunca).
    */
-  private async identidadDePublicacion(usuarioId: number) {
-    const contexto = await this.solitario.contextoDeDocente(usuarioId);
+  private async identidadDePublicacion(
+    usuarioId: number,
+    docenteInstitucionId?: number,
+  ) {
+    let institucionElegida: number | undefined;
+    if (docenteInstitucionId != null) {
+      const elegida = await this.prisma.docenteInstitucion.findFirst({
+        where: {
+          id: docenteInstitucionId,
+          activo: true,
+          docente: { usuarioId },
+        },
+        select: { institucionId: true },
+      });
+      if (!elegida) {
+        throw new BadRequestException(
+          'La afiliación elegida no existe, no está activa o no pertenece a tu cuenta.',
+        );
+      }
+      institucionElegida = elegida.institucionId;
+    }
+
+    const contexto = await this.solitario.contextoDeDocente(
+      usuarioId,
+      institucionElegida !== undefined
+        ? { institucionId: institucionElegida }
+        : undefined,
+    );
     const vinculos = await this.prisma.docenteInstitucion.findMany({
       where: { docenteId: contexto.docenteId, activo: true },
       orderBy: { id: 'asc' },
@@ -1140,7 +1169,16 @@ export class ConvocatoriasService {
       },
     });
 
-    const real = vinculos.find((v) => esInstitucionReal(v.institucion)) ?? null;
+    const seleccionada =
+      institucionElegida !== undefined
+        ? vinculos.find((v) => v.institucionId === institucionElegida)
+        : undefined;
+    const real =
+      (seleccionada && esInstitucionReal(seleccionada.institucion)
+        ? seleccionada
+        : null) ??
+      vinculos.find((v) => esInstitucionReal(v.institucion)) ??
+      null;
     const temporal =
       vinculos.find((v) => esInstitucionTemporal(v.institucion)) ?? null;
 

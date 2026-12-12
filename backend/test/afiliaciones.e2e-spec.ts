@@ -132,11 +132,14 @@ describe('Afiliaciones múltiples (e2e)', () => {
 
     expect(respuesta.body.institucion).toBeTruthy();
     expect(
-      await prisma.usuario.count({ where: { correo: semilla.correos.docenteB } }),
+      await prisma.usuario.count({
+        where: { correo: semilla.correos.docenteB },
+      }),
     ).toBe(usuariosAntes);
 
     const datos = await perfil(tokenDocenteB);
-    const activas = datos.docente?.instituciones.filter((fila) => fila.activo) ?? [];
+    const activas =
+      datos.docente?.instituciones.filter((fila) => fila.activo) ?? [];
     expect(activas.map((fila) => fila.institucion.id).sort()).toEqual(
       [semilla.institucionAId, semilla.institucionBId].sort(),
     );
@@ -179,6 +182,14 @@ describe('Afiliaciones múltiples (e2e)', () => {
     });
     expect(guardada.docenteInstitucionOrigenId).toBe(origenA.id);
 
+    const detalle = await request(app.getHttpServer())
+      .get(`/solicitudes-colaboracion/${creada.body.id}`)
+      .set(autenticado(tokenDocenteA))
+      .expect(200);
+    expect(detalle.body.solicitante.institucion).toBe(
+      origenA.institucion.nombre,
+    );
+
     // Docente B tiene dos afiliaciones: el backend no debe elegir una al azar.
     await request(app.getHttpServer())
       .post(`/solicitudes-colaboracion/${creada.body.id}/aceptar`)
@@ -198,6 +209,44 @@ describe('Afiliaciones múltiples (e2e)', () => {
     });
     const ids = participantes.map((fila) => fila.docenteInstitucionId);
     expect(ids).toEqual(expect.arrayContaining([origenA.id, destinoB.id]));
+  });
+
+  it('Buscar par publica con la afiliación elegida', async () => {
+    const origenB = await afiliacionB(tokenDocenteA);
+
+    const creada = await request(app.getHttpServer())
+      .post('/convocatorias')
+      .set(autenticado(tokenDocenteA))
+      .send({
+        docenteInstitucionId: origenB.id,
+        titulo: 'Publicación con contexto explícito',
+        materia: 'Matemáticas',
+        nivelEducativo: 'Bachillerato',
+        objetivo:
+          'Comprobar que la publicación conserva la institución elegida por el docente.',
+        pais: 'México',
+        idioma: 'Español',
+        modalidad: 'Virtual',
+        fechaInicio: '2027-03-01',
+        fechaFin: '2027-03-15',
+        alumnosAproximados: 25,
+        requisitos: '',
+        docentesMaximo: 2,
+        sesiones: [
+          {
+            titulo: 'Sesión 1',
+            fechaHora: '2027-03-02T17:00:00.000Z',
+            duracionMinutos: 60,
+          },
+        ],
+      })
+      .expect(201);
+
+    const guardada = await prisma.convocatoriaClase.findUniqueOrThrow({
+      where: { id: creada.body.id as number },
+      select: { institucionId: true },
+    });
+    expect(guardada.institucionId).toBe(semilla.institucionBId);
   });
 
   it('salir de una institución conserva el historial y no permite quedarse sin afiliación', async () => {

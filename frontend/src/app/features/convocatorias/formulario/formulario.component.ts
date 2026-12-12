@@ -14,6 +14,12 @@ import {
 import { PAISES } from '../../../core/constants/catalogos';
 import { extraerMensajeError } from '../../../core/utils/http-error.util';
 import { claveLocal, hoyTexto, instanteDesdeLocal } from '../../../core/utils/fecha.util';
+import {
+  afiliacionesActivas,
+  afiliacionPorDefecto,
+  etiquetaAfiliacion,
+  type AfiliacionActual,
+} from '../../../core/utils/afiliaciones';
 import { inicioDe } from '../apoyo';
 
 /** Mínimo y máximo del objetivo (lo mismo que valida la API). */
@@ -52,19 +58,24 @@ export class FormularioConvocatoriaComponent {
   readonly cargando = signal(false);
   readonly error = signal<string | null>(null);
   readonly aviso = signal<string | null>(null);
+  readonly afiliaciones = signal<AfiliacionActual[]>([]);
+  readonly etiquetaAfiliacion = etiquetaAfiliacion;
 
   readonly nombreUsuario = computed(() => {
     const u = this.auth.currentUser();
     return u ? `${u.nombres} ${u.apellidoPaterno}`.trim() : '';
   });
 
-  readonly rolLayout = computed(() =>
-    this.auth.currentUser()?.perteneceALaComunidad ? 'DOCENTE_SOLITARIO' : 'DOCENTE',
-  );
+  readonly rolLayout = computed(() => {
+    const usuario = this.auth.currentUser();
+    const tieneInstitucion = usuario?.perteneceAInstitucion ?? !usuario?.perteneceALaComunidad;
+    return usuario?.perteneceALaComunidad && !tieneInstitucion ? 'DOCENTE_SOLITARIO' : 'DOCENTE';
+  });
 
   readonly homeRoute = computed(() => inicioDe(this.rolLayout()));
 
   formulario = this.fb.group({
+    docenteInstitucionId: [null as number | null],
     titulo: ['', [Validators.required, Validators.maxLength(120)]],
     materia: ['', [Validators.required, Validators.maxLength(160)]],
     nivelEducativo: ['', [Validators.required]],
@@ -90,10 +101,24 @@ export class FormularioConvocatoriaComponent {
   });
 
   constructor() {
+    this.cargarAfiliaciones();
     if (this.id !== null) {
       this.editando.set(true);
       this.cargar(this.id);
     }
+  }
+
+  private cargarAfiliaciones(): void {
+    this.auth.getPerfil().subscribe({
+      next: (perfil) => {
+        const activas = afiliacionesActivas(perfil);
+        this.afiliaciones.set(activas);
+        this.formulario.patchValue({
+          docenteInstitucionId: afiliacionPorDefecto(activas),
+        });
+      },
+      error: () => this.afiliaciones.set([]),
+    });
   }
 
   get sesiones(): FormArray<FormGroup> {
@@ -184,6 +209,11 @@ export class FormularioConvocatoriaComponent {
       return;
     }
 
+    if (this.afiliaciones().length > 1 && this.formulario.value.docenteInstitucionId == null) {
+      this.error.set('Elige desde qué afiliación publicas la clase.');
+      return;
+    }
+
     this.guardando.set(true);
     const dto = this.aDto();
     const peticion =
@@ -219,6 +249,7 @@ export class FormularioConvocatoriaComponent {
     const v = this.formulario.value;
     const pais = PAISES.find((p) => p.codigo === v.paisCodigo);
     return {
+      docenteInstitucionId: v.docenteInstitucionId ?? undefined,
       titulo: (v.titulo ?? '').trim(),
       materia: (v.materia ?? '').trim(),
       nivelEducativo: v.nivelEducativo ?? '',

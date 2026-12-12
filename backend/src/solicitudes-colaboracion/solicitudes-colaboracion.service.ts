@@ -643,6 +643,19 @@ export class SolicitudesColaboracionService {
           },
         },
       },
+      docenteInstitucionOrigen: {
+        select: {
+          id: true,
+          institucion: {
+            select: {
+              nombre: true,
+              pais: true,
+              esTemporal: true,
+              tipo: true,
+            },
+          },
+        },
+      },
       institucionDestino: { select: { id: true, nombre: true, pais: true } },
       docenteDestino: {
         select: {
@@ -695,6 +708,12 @@ export class SolicitudesColaboracionService {
     const realSolicitante = institucionesSolicitante.find(
       (v) => !v.institucion.esTemporal,
     );
+    // La solicitud muestra la afiliación con la que se envió, aunque el docente
+    // tenga otras. Si es histórica y no la tiene, se conserva el criterio anterior.
+    const origenSolicitante =
+      fila.docenteInstitucionOrigen?.institucion ??
+      realSolicitante?.institucion ??
+      null;
 
     const puedoResponder =
       !soyElSolicitante &&
@@ -744,8 +763,8 @@ export class SolicitudesColaboracionService {
         ]
           .filter(Boolean)
           .join(' '),
-        institucion: realSolicitante?.institucion.nombre ?? null,
-        pais: realSolicitante?.institucion.pais ?? '',
+        institucion: origenSolicitante?.nombre ?? null,
+        pais: origenSolicitante?.pais ?? '',
       },
       asignadaA: fila.asignadaA
         ? [fila.asignadaA.nombres, fila.asignadaA.apellidoPaterno]

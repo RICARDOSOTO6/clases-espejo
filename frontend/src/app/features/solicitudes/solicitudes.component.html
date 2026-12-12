@@ -8,8 +8,8 @@
     <section class="welcome solicitudes-cabecera">
       <h1>Solicitudes</h1>
       <p>
-        El canal directo: pídele una clase a una institución o a un docente concreto. No sustituye a
-        «Buscar par».
+        El canal directo: pÃ­dele una clase a una instituciÃ³n o a un docente concreto. No sustituye a
+        Â«Buscar parÂ».
       </p>
       @if (pendientes() > 0) {
         <span class="pendientes-pill">
@@ -53,7 +53,7 @@
           [attr.aria-selected]="pestana() === 'asignadas'"
           (click)="pestana.set('asignadas')"
         >
-          Asignadas a mí ({{ bandeja()?.contadores?.asignadasPorConfirmar ?? 0 }})
+          Asignadas a mÃ­ ({{ bandeja()?.contadores?.asignadasPorConfirmar ?? 0 }})
         </button>
         <button
           class="bandeja-tab"
@@ -72,10 +72,10 @@
       @if (cargando()) {
         <p class="muted">
           <span class="spinner" aria-hidden="true"></span>
-          Abriendo la bandeja…
+          Abriendo la bandejaâ€¦
         </p>
       } @else if (lista().length === 0) {
-        <p class="muted">No hay solicitudes en esta pestaña.</p>
+        <p class="muted">No hay solicitudes en esta pestaÃ±a.</p>
       } @else {
         <ul class="lista solicitudes-lista">
           @for (solicitud of lista(); track solicitud.id) {
@@ -111,7 +111,7 @@
               <p class="solicitud-materia">
                 {{ solicitud.materia }}
                 @if (solicitud.nivelEducativo && solicitud.nivelEducativo !== 'No especificado') {
-                  · {{ solicitud.nivelEducativo }}
+                  Â· {{ solicitud.nivelEducativo }}
                 }
               </p>
               @if (solicitud.accionPendiente) {
@@ -177,5 +177,48 @@
         </ul>
       }
     </section>
+
+    @if (solicitudParaAceptar(); as s) {
+      <app-modal
+        title="Elegir afiliaciÃ³n"
+        size="sm"
+        [cerrarConFondo]="false"
+        (cerrado)="cerrarAceptacion()"
+      >
+        <p class="modal-subtitulo">Â¿Con quÃ© afiliaciÃ³n vas a dar Â«{{ s.titulo }}Â»?</p>
+        <div class="form-field">
+          <label for="f-afiliacion-aceptar">AfiliaciÃ³n</label>
+          <select
+            id="f-afiliacion-aceptar"
+            [value]="afiliacionAceptar() ?? ''"
+            (change)="elegirAfiliacionAceptar($event)"
+          >
+            <option value="">Elige una afiliaciÃ³n</option>
+            @for (afiliacion of afiliaciones(); track afiliacion.id) {
+              <option [value]="afiliacion.id">
+                {{ etiquetaAfiliacion(afiliacion) }}
+              </option>
+            }
+          </select>
+          <p class="field-hint">La clase quedarÃ¡ asociada a esa instituciÃ³n o a la Comunidad.</p>
+        </div>
+        @if (errorAfiliacion()) {
+          <div class="alert alert-error" role="alert">{{ errorAfiliacion() }}</div>
+        }
+        <div class="form-grid-actions modal-acciones">
+          <button type="button" class="btn btn-secondary" (click)="cerrarAceptacion()">
+            Cancelar
+          </button>
+          <button
+            type="button"
+            class="btn btn-primary"
+            [disabled]="afiliacionAceptar() === null"
+            (click)="confirmarAceptacion()"
+          >
+            Aceptar con esta afiliaciÃ³n
+          </button>
+        </div>
+      </app-modal>
+    }
   </main>
 </app-layout>

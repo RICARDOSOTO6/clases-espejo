@@ -17,12 +17,7 @@ export type EstadoPublicacion =
   | 'CANCELADA';
 
 /** Estados de una postulación. */
-export type EstadoPostulacion =
-  | 'ENVIADA'
-  | 'ACEPTADA'
-  | 'RECHAZADA'
-  | 'RETIRADA'
-  | 'VENCIDA';
+export type EstadoPostulacion = 'ENVIADA' | 'ACEPTADA' | 'RECHAZADA' | 'RETIRADA' | 'VENCIDA';
 
 export interface SesionPublicacion {
   titulo: string;
@@ -104,6 +99,7 @@ export interface Publicacion {
 
 /** Lo que se envía al crear o editar una publicación. */
 export interface PublicacionDto {
+  docenteInstitucionId?: number;
   titulo: string;
   materia: string;
   nivelEducativo: string;

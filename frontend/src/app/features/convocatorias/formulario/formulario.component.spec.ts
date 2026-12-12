@@ -93,6 +93,7 @@ describe('Formulario de «Buscar par»', () => {
               rol: 'DOCENTE',
               perteneceALaComunidad: false,
             }).asReadonly(),
+            getPerfil: vi.fn(() => of({ docente: { instituciones: [] } })),
             logout: vi.fn(),
           },
         },

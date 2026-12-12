@@ -904,7 +904,11 @@ export class DocenteComponent implements OnInit, OnDestroy {
    */
   nombreAsignacion(a: AsignacionMia): string {
     const clave = a.materia.clave ? ` (${a.materia.clave})` : '';
-    return `${a.materia.nombre}${clave} · ${a.periodoEscolar}`;
+    const institucion =
+      a.docenteInstitucion.institucion.tipo === 'COMUNIDAD'
+        ? 'Comunidad CACE'
+        : a.docenteInstitucion.institucion.nombre;
+    return `${institucion} · ${a.materia.nombre}${clave} · ${a.periodoEscolar}`;
   }
 
   estadoLabel(s: Solicitud): string {

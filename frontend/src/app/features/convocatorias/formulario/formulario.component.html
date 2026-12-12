@@ -12,8 +12,8 @@
         <div class="welcome-text">
           <h1>{{ editando() ? 'Editar el borrador' : 'Publicar una clase' }}</h1>
           <p>
-            Esta clase la verán los demás docentes en «Buscar par». No lleva datos de
-            contacto: quien se interese te escribirá un mensaje y tú decides.
+            Esta clase la verán los demás docentes en «Buscar par». No lleva datos de contacto:
+            quien se interese te escribirá un mensaje y tú decides.
           </p>
         </div>
         <a class="btn btn-secondary" routerLink="/buscar-par/mias">Mis publicaciones</a>
@@ -33,6 +33,24 @@
     <form [formGroup]="formulario" (ngSubmit)="guardar(true)">
       <section class="card">
         <div class="card-head"><h2>La clase</h2></div>
+        @if (afiliaciones().length > 1) {
+          <div class="form-field">
+            <label for="docenteInstitucionId">¿Desde dónde publicas?</label>
+            <select id="docenteInstitucionId" formControlName="docenteInstitucionId">
+              <option [ngValue]="null">Elige una afiliación</option>
+              @for (afiliacion of afiliaciones(); track afiliacion.id) {
+                <option [ngValue]="afiliacion.id">
+                  {{ etiquetaAfiliacion(afiliacion) }}
+                </option>
+              }
+            </select>
+            <p class="field-hint">La publicación mostrará esa institución o la Comunidad.</p>
+          </div>
+        } @else if (afiliaciones().length === 1) {
+          <p class="muted">
+            Publicarás desde <strong>{{ etiquetaAfiliacion(afiliaciones()[0]) }}</strong>
+          </p>
+        }
         <div class="form-field">
           <label for="titulo">Título</label>
           <input id="titulo" type="text" formControlName="titulo" maxlength="120" />
@@ -91,8 +109,8 @@
           <textarea id="objetivo" rows="5" formControlName="objetivo"></textarea>
           @if (formulario.controls.objetivo.touched && formulario.controls.objetivo.invalid) {
             <p class="field-error">
-              El objetivo necesita al menos {{ minimoObjetivo }} caracteres: es lo que
-              leerán los otros docentes para decidir.
+              El objetivo necesita al menos {{ minimoObjetivo }} caracteres: es lo que leerán los
+              otros docentes para decidir.
             </p>
           }
         </div>
@@ -145,11 +163,21 @@
                 </div>
                 <div class="form-field">
                   <label for="sesion-min-{{ i }}">Minutos</label>
-                  <input id="sesion-min-{{ i }}" type="number" min="15" formControlName="duracionMinutos" />
+                  <input
+                    id="sesion-min-{{ i }}"
+                    type="number"
+                    min="15"
+                    formControlName="duracionMinutos"
+                  />
                 </div>
                 <div class="form-field">
                   <label for="sesion-enlace-{{ i }}">Enlace (opcional)</label>
-                  <input id="sesion-enlace-{{ i }}" type="text" formControlName="enlaceVirtual" maxlength="500" />
+                  <input
+                    id="sesion-enlace-{{ i }}"
+                    type="text"
+                    formControlName="enlaceVirtual"
+                    maxlength="500"
+                  />
                 </div>
                 <div class="form-grid-actions">
                   <button
@@ -184,9 +212,9 @@
         </button>
       </div>
       <p class="nota-pie">
-        Publicar la deja visible para todos los docentes durante los días que elegiste.
-        Si el cupo es de tres o cuatro, la publicación sigue abierta y puedes aceptar a
-        más docentes hasta llenarlo. Puedes cerrarla cuando quieras.
+        Publicar la deja visible para todos los docentes durante los días que elegiste. Si el cupo
+        es de tres o cuatro, la publicación sigue abierta y puedes aceptar a más docentes hasta
+        llenarlo. Puedes cerrarla cuando quieras.
       </p>
     </form>
   </main>
