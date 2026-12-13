@@ -117,7 +117,7 @@
               <p class="dropdown-empty">Todo al día: no hay nada esperando por ti aquí.</p>
             } @else {
               <ul class="dropdown-list">
-                @for (pendiente of ui.pendientes(); track pendiente.titulo) {
+                @for (pendiente of ui.pendientes(); track pendiente.codigo || pendiente.titulo) {
                   <li>
                     <button type="button" class="dropdown-item" (click)="irAPendiente(pendiente)">
                       <span
@@ -126,6 +126,9 @@
                         [class.dropdown-dot--error]="pendiente.tono === 'error'"
                       ></span>
                       <span class="dropdown-item-text">
+                        @if (pendiente.codigo) {
+                          <span class="dropdown-item-code">{{ pendiente.codigo }}</span>
+                        }
                         <span class="dropdown-item-title">{{ pendiente.titulo }}</span>
                         @if (pendiente.detalle) {
                           <span class="dropdown-item-detail">{{ pendiente.detalle }}</span>

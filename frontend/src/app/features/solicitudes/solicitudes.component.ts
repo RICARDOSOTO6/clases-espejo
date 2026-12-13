@@ -325,6 +325,10 @@ export class SolicitudesColaboracionComponent {
     return `${partes[0]?.charAt(0) ?? ''}${partes[1]?.charAt(0) ?? ''}`.toUpperCase();
   }
 
+  codigoSolicitud(id: number): string {
+    return `SOL-${String(id).padStart(4, '0')}`;
+  }
+
   fechaVencimiento(valor: string | null): string {
     if (!valor) return 'sin fecha';
     const fecha = new Date(valor);

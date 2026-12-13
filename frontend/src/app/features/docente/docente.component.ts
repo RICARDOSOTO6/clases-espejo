@@ -27,6 +27,13 @@ import { CalendarioComponent } from '../../shared/components/calendario/calendar
 import { AgendaComponent } from '../../shared/components/agenda/agenda.component';
 import { CarruselComponent } from '../../shared/components/carrusel/carrusel.component';
 import { PremioTarjetaComponent } from '../../shared/components/premio-tarjeta/premio-tarjeta.component';
+import { LogoCaceComponent } from '../../shared/components/logo-cace/logo-cace.component';
+import {
+  afiliacionesActivas,
+  etiquetaAfiliacion,
+  type AfiliacionActual,
+} from '../../core/utils/afiliaciones';
+import { urlDeArchivo } from '../../core/utils/url-archivo.util';
 import { claseUrgencia, etiquetaUrgencia } from '../../core/utils/urgencia.util';
 import { fechaLarga, fechaTexto, hoyTexto } from '../../core/utils/fecha.util';
 
@@ -41,6 +48,7 @@ import { fechaLarga, fechaTexto, hoyTexto } from '../../core/utils/fecha.util';
     AgendaComponent,
     CarruselComponent,
     PremioTarjetaComponent,
+    LogoCaceComponent,
   ],
   templateUrl: './docente.component.html',
   // Fase 7: el buscador de docentes de la red (en el formulario) y las filas de las
@@ -463,7 +471,10 @@ export class DocenteComponent implements OnInit, OnDestroy {
     // esa lista pero las banderas y el resto de la pantalla siguen funcionando.
     this.identidad.cargarPremios().subscribe({ error: () => {} });
     this.auth.getPerfil().subscribe({
-      next: (perfil) => this.establecerPaisDesdePerfil(perfil),
+      next: (perfil) => {
+        this.establecerPaisDesdePerfil(perfil);
+        this.afiliacionesDocente.set(afiliacionesActivas(perfil));
+      },
       error: () => {},
     });
     this.solicitudesService.misAsignaciones().subscribe({
@@ -492,6 +503,7 @@ export class DocenteComponent implements OnInit, OnDestroy {
             solicitante: s.solicitante?.nombre ?? 'Un docente',
           })),
         );
+        this.publicarEnLayout();
       },
       error: () => this.solicitudesDirectas.set([]),
     });
@@ -584,10 +596,20 @@ export class DocenteComponent implements OnInit, OnDestroy {
     // Lo más urgente primero: propuestas a punto de caducar.
     for (const s of urgentes.slice(0, 3)) {
       avisos.push({
+        codigo: this.codigoSolicitud(s.id),
         titulo: `«${s.titulo}»: ${etiquetaUrgencia(s.urgencia, s.diasRestantes)}`,
         detalle: 'Si nadie responde, la solicitud se cancela sola.',
         ancla: 'solicitudes',
         tono: s.urgencia === 'VENCIDA' ? 'error' : 'aviso',
+      });
+    }
+    for (const s of this.solicitudesDirectas().slice(0, 3)) {
+      avisos.push({
+        codigo: `DIR-${String(s.id).padStart(4, '0')}`,
+        titulo: `Solicitud directa: «${s.titulo}»`,
+        detalle: `De ${s.solicitante}. Revísala en la bandeja.`,
+        ancla: 'solicitudes-directas',
+        tono: 'aviso',
       });
     }
     if (this.pendientes() > 0) {
@@ -598,18 +620,21 @@ export class DocenteComponent implements OnInit, OnDestroy {
         tono: 'aviso',
       });
     }
-    if (this.aprobadas() > 0) {
+    for (const s of this.solicitudes()
+      .filter((solicitud) => solicitud.estado === 'APROBADA')
+      .slice(0, 3)) {
       avisos.push({
-        titulo: `${this.aprobadas()} clase(s) espejo aprobada(s)`,
+        codigo: this.codigoSolicitud(s.id),
+        titulo: `Clase aprobada: «${s.titulo}»`,
         detalle: 'Completa la planificación conjunta.',
         ancla: 'proyectos',
         tono: 'ok',
       });
     }
-    const enCurso = proyectos.filter((p) => p.estado === 'EN_CURSO').length;
-    if (enCurso > 0) {
+    for (const p of proyectos.filter((p) => p.estado === 'EN_CURSO').slice(0, 3)) {
       avisos.push({
-        titulo: `${enCurso} clase(s) espejo en curso`,
+        codigo: `CLASE-${String(p.id).padStart(4, '0')}`,
+        titulo: `Clase en curso: «${p.solicitud?.titulo ?? 'Clase espejo'}»`,
         detalle: 'Registra la sesión y firma su reporte de clase.',
         ancla: 'proyectos',
         tono: 'ok',
@@ -624,6 +649,14 @@ export class DocenteComponent implements OnInit, OnDestroy {
         detalle: `${p.solicitud?.asignacionOrigen?.docenteInstitucion?.institucion?.nombre ?? ''} → ${p.solicitud?.institucionDestino?.nombre ?? ''}`,
       })),
     );
+  }
+
+  codigoSolicitud(id: number): string {
+    return `SOL-${String(id).padStart(4, '0')}`;
+  }
+
+  codigoDirecta(id: number): string {
+    return `DIR-${String(id).padStart(4, '0')}`;
   }
 
   private establecerPaisDesdePerfil(perfil: Perfil): void {
@@ -712,6 +745,10 @@ export class DocenteComponent implements OnInit, OnDestroy {
   readonly solicitudesDirectas = signal<
     { id: number; titulo: string; materia: string; solicitante: string }[]
   >([]);
+  /** Afiliaciones activas para mostrar sus logos en el inicio. */
+  readonly afiliacionesDocente = signal<AfiliacionActual[]>([]);
+  readonly etiquetaAfiliacion = etiquetaAfiliacion;
+  readonly urlDeArchivo = urlDeArchivo;
 
   /** Docentes de la red que coinciden con la búsqueda (para elegir el destino). */
   readonly docentesDeLaRed = signal<DocenteDelDirectorio[]>([]);

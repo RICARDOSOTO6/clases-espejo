@@ -2,6 +2,8 @@ import { Injectable, signal } from '@angular/core';
 
 /** Un pendiente que la pantalla publica para el panel de notificaciones. */
 export interface PendienteUi {
+  /** Código visible para identificar el pendiente (por ejemplo SOL-0032). */
+  codigo?: string;
   /** Texto corto y claro. */
   titulo: string;
   /** Detalle en una línea (opcional). */

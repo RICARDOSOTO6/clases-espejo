@@ -86,6 +86,7 @@
                 </span>
                 <div class="solicitud-identidad">
                   <div class="solicitud-titulo-linea">
+                    <span class="codigo-solicitud">{{ codigoSolicitud(solicitud.id) }}</span>
                     <strong>{{ solicitud.titulo }}</strong>
                     <span [class]="'solicitud-estado ' + claseEstado(solicitud)">
                       <span class="solicitud-estado-punto" aria-hidden="true"></span>

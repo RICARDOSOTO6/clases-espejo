@@ -45,6 +45,29 @@
               <strong>{{ pais.nombre }}</strong>
             </p>
           }
+          @if (afiliacionesDocente().length > 0) {
+            <div class="welcome-afiliaciones" aria-label="Mis afiliaciones activas">
+              @for (afiliacion of afiliacionesDocente(); track afiliacion.id) {
+                <span class="welcome-afiliacion-chip" [title]="etiquetaAfiliacion(afiliacion)">
+                  @if (afiliacion.institucion.tipo === 'COMUNIDAD') {
+                    <app-logo-cace />
+                  } @else if (afiliacion.institucion.logoUrl) {
+                    <img
+                      [src]="urlDeArchivo(afiliacion.institucion.logoUrl)"
+                      [alt]="afiliacion.institucion.nombre"
+                    />
+                  } @else {
+                    <span class="welcome-afiliacion-inicial" aria-hidden="true">
+                      {{ afiliacion.institucion.nombre.charAt(0) }}
+                    </span>
+                  }
+                  <span class="welcome-afiliacion-nombre">
+                    {{ etiquetaAfiliacion(afiliacion) }}
+                  </span>
+                </span>
+              }
+            </div>
+          }
         </div>
         <div class="form-inline">
           @if (usuario?.tieneAgente || usuario?.roles?.includes('AGENTE')) {
@@ -195,7 +218,10 @@
           @for (s of solicitudesDirectas(); track s.id) {
             <li class="directas-fila">
               <span class="directas-texto">
-                <strong class="directas-titulo">{{ s.titulo }}</strong>
+                <strong class="directas-titulo">
+                  <span class="codigo-solicitud">{{ codigoDirecta(s.id) }}</span>
+                  {{ s.titulo }}
+                </strong>
                 <span class="directas-meta">
                   de {{ s.solicitante }}
                   @if (s.materia) {

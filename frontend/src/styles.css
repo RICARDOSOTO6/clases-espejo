@@ -1217,6 +1217,54 @@ textarea.ng-invalid.ng-touched:focus {
   color: var(--text);
 }
 
+.welcome-afiliaciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: var(--space-3);
+}
+
+.welcome-afiliacion-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  padding: 4px 9px 4px 5px;
+  border: 1px solid var(--neutral-200);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text-muted);
+  font-size: 0.78rem;
+}
+
+.welcome-afiliacion-chip img,
+.welcome-afiliacion-chip app-logo-cace {
+  width: 22px;
+  height: 22px;
+  flex-shrink: 0;
+  object-fit: contain;
+}
+
+.welcome-afiliacion-inicial {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--primary-100);
+  color: var(--primary-900);
+  font-size: 0.7rem;
+  font-weight: 700;
+}
+
+.welcome-afiliacion-nombre {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .welcome-action {
   padding: 0.7rem 1.4rem;
 }
@@ -2638,6 +2686,30 @@ textarea.ng-invalid.ng-touched:focus {
 .dropdown-item-title {
   font-size: 0.875rem;
   font-weight: 500;
+}
+
+.dropdown-item-code {
+  align-self: flex-start;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: var(--neutral-100);
+  color: var(--text-aux);
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.codigo-solicitud {
+  display: inline-block;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: var(--neutral-100);
+  color: var(--text-aux);
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
 }
 
 .dropdown-item-detail {
