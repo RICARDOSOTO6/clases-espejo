@@ -1191,7 +1191,7 @@ textarea.ng-invalid.ng-touched:focus {
    ---------------------------------------------------------------------------- */
 .welcome-top {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
   gap: var(--space-5);
   flex-wrap: wrap;
@@ -1199,6 +1199,7 @@ textarea.ng-invalid.ng-touched:focus {
 
 .welcome-text {
   min-width: 240px;
+  flex: 1 1 320px;
 }
 
 .welcome-text h1 {
