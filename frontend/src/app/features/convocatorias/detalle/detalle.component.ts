@@ -9,6 +9,12 @@ import { Publicacion } from '../../../core/models/convocatoria.models';
 import { extraerMensajeError } from '../../../core/utils/http-error.util';
 import { fechaHoraLarga, fechaLarga, fechaTexto } from '../../../core/utils/fecha.util';
 import {
+  afiliacionesActivas,
+  afiliacionPorDefecto,
+  etiquetaAfiliacion,
+  type AfiliacionActual,
+} from '../../../core/utils/afiliaciones';
+import {
   claseDeEstadoPublicacion,
   claseDePostulacion,
   etiquetaPostulacion,
@@ -47,6 +53,8 @@ export class DetalleConvocatoriaComponent {
   readonly exito = signal<string | null>(null);
   readonly enviando = signal(false);
   readonly mostrarPostulacion = signal(false);
+  readonly afiliaciones = signal<AfiliacionActual[]>([]);
+  readonly etiquetaAfiliacion = etiquetaAfiliacion;
 
   readonly minimoMensaje = MENSAJE_MINIMO;
 
@@ -55,11 +63,11 @@ export class DetalleConvocatoriaComponent {
     return u ? `${u.nombres} ${u.apellidoPaterno}`.trim() : '';
   });
 
-  readonly rolLayout = computed(() =>
-    this.auth.currentUser()?.perteneceALaComunidad
-      ? 'DOCENTE_SOLITARIO'
-      : 'DOCENTE',
-  );
+  readonly rolLayout = computed(() => {
+    const usuario = this.auth.currentUser();
+    const tieneInstitucion = usuario?.perteneceAInstitucion ?? !usuario?.perteneceALaComunidad;
+    return usuario?.perteneceALaComunidad && !tieneInstitucion ? 'DOCENTE_SOLITARIO' : 'DOCENTE';
+  });
 
   readonly homeRoute = computed(() => inicioDe(this.rolLayout()));
 
@@ -71,11 +79,10 @@ export class DetalleConvocatoriaComponent {
     return p.miPostulacion === null;
   });
 
-  readonly puedeRetirar = computed(
-    () => this.publicacion()?.miPostulacion?.estado === 'ENVIADA',
-  );
+  readonly puedeRetirar = computed(() => this.publicacion()?.miPostulacion?.estado === 'ENVIADA');
 
   formulario = this.fb.group({
+    docenteInstitucionId: [null as number | null],
     mensaje: [
       '',
       [
@@ -87,6 +94,7 @@ export class DetalleConvocatoriaComponent {
   });
 
   constructor() {
+    this.cargarAfiliaciones();
     const id = Number(this.ruta.snapshot.paramMap.get('id'));
     if (!Number.isFinite(id) || id <= 0) {
       this.cargando.set(false);
@@ -94,6 +102,19 @@ export class DetalleConvocatoriaComponent {
       return;
     }
     this.cargar(id);
+  }
+
+  private cargarAfiliaciones(): void {
+    this.auth.getPerfil().subscribe({
+      next: (perfil) => {
+        const activas = afiliacionesActivas(perfil);
+        this.afiliaciones.set(activas);
+        this.formulario.patchValue({
+          docenteInstitucionId: afiliacionPorDefecto(activas),
+        });
+      },
+      error: () => this.afiliaciones.set([]),
+    });
   }
 
   cargar(id: number): void {
@@ -105,9 +126,7 @@ export class DetalleConvocatoriaComponent {
       },
       error: (err: HttpErrorResponse) => {
         this.cargando.set(false);
-        this.error.set(
-          extraerMensajeError(err, 'No se pudo abrir la publicación'),
-        );
+        this.error.set(extraerMensajeError(err, 'No se pudo abrir la publicación'));
       },
     });
   }
@@ -115,9 +134,7 @@ export class DetalleConvocatoriaComponent {
   fechas(): string {
     const p = this.publicacion();
     if (!p) return '';
-    return `${fechaLarga(fechaTexto(p.fechaInicio))} – ${fechaLarga(
-      fechaTexto(p.fechaFin),
-    )}`;
+    return `${fechaLarga(fechaTexto(p.fechaInicio))} – ${fechaLarga(fechaTexto(p.fechaFin))}`;
   }
 
   fechaDeSesion(instante: string): string {
@@ -146,6 +163,7 @@ export class DetalleConvocatoriaComponent {
     const u = this.auth.currentUser();
     const quien = u ? `${u.nombres} ${u.apellidoPaterno}`.trim() : 'Docente';
     this.formulario.setValue({
+      docenteInstitucionId: afiliacionPorDefecto(this.afiliaciones()),
       mensaje:
         `Hola, soy ${quien}. Me interesa dar «${p?.titulo ?? ''}» contigo y ` +
         `podría aportar ${p?.materia ?? 'la materia'} desde mi grupo.`,
@@ -166,10 +184,18 @@ export class DetalleConvocatoriaComponent {
       this.formulario.markAllAsTouched();
       return;
     }
+    if (this.afiliaciones().length > 1 && this.formulario.value.docenteInstitucionId == null) {
+      this.errorAccion.set('Elige desde qué afiliación te postulas.');
+      return;
+    }
     this.enviando.set(true);
     this.errorAccion.set(null);
     this.service
-      .postular(publicacion.id, this.formulario.value.mensaje ?? '')
+      .postular(
+        publicacion.id,
+        this.formulario.value.mensaje ?? '',
+        this.formulario.value.docenteInstitucionId ?? undefined,
+      )
       .subscribe({
         next: (actualizada) => {
           this.publicacion.set(actualizada);
@@ -181,9 +207,7 @@ export class DetalleConvocatoriaComponent {
         },
         error: (err: HttpErrorResponse) => {
           this.enviando.set(false);
-          this.errorAccion.set(
-            extraerMensajeError(err, 'No se pudo enviar la postulación'),
-          );
+          this.errorAccion.set(extraerMensajeError(err, 'No se pudo enviar la postulación'));
         },
       });
   }
@@ -202,9 +226,7 @@ export class DetalleConvocatoriaComponent {
       },
       error: (err: HttpErrorResponse) => {
         this.enviando.set(false);
-        this.errorAccion.set(
-          extraerMensajeError(err, 'No se pudo retirar la postulación'),
-        );
+        this.errorAccion.set(extraerMensajeError(err, 'No se pudo retirar la postulación'));
       },
     });
   }

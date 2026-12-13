@@ -29,8 +29,7 @@
             </p>
             <p class="text-sm">
               <span [class]="claseDeEstado()">{{ etiquetaEstado() }}</span>
-              · {{ p.docentesActuales }} de {{ p.docentesMaximo }} docentes
-              · {{ p.textoCupo }}
+              · {{ p.docentesActuales }} de {{ p.docentesMaximo }} docentes · {{ p.textoCupo }}
             </p>
           </div>
           <a class="btn btn-secondary" routerLink="/buscar-par">Ver otras clases</a>
@@ -59,7 +58,9 @@
 
         <section class="card col">
           <div class="card-head"><h2>Quién la publica</h2></div>
-          <p><strong>{{ p.docente.nombre }}</strong></p>
+          <p>
+            <strong>{{ p.docente.nombre }}</strong>
+          </p>
           <p class="muted text-sm">
             @if (p.docente.institucion) {
               {{ p.docente.institucion }} · {{ p.docente.pais }}
@@ -108,27 +109,38 @@
         <section class="card">
           <div class="card-head"><h2>Esta publicación es tuya</h2></div>
           <p>
-            Las postulaciones las respondes desde «Mis publicaciones»: allí aceptas a
-            un docente —y la clase queda creada con los dos— o rechazas el resto.
+            Las postulaciones las respondes desde «Mis publicaciones»: allí aceptas a un docente —y
+            la clase queda creada con los dos— o rechazas el resto.
           </p>
           <p class="muted text-sm">
             {{ p.postulacionesPendientes }}
-            {{ p.postulacionesPendientes === 1 ? 'postulación esperando' : 'postulaciones esperando' }}
+            {{
+              p.postulacionesPendientes === 1 ? 'postulación esperando' : 'postulaciones esperando'
+            }}
           </p>
           <div class="grupo-acciones">
             <a class="btn btn-primary" routerLink="/buscar-par/mias">Ir a mis publicaciones</a>
             @if (p.proyectoId) {
-              <a class="btn btn-secondary" [routerLink]="['/proyectos', p.proyectoId]">Ir a la clase</a>
+              <a class="btn btn-secondary" [routerLink]="['/proyectos', p.proyectoId]"
+                >Ir a la clase</a
+              >
             }
           </div>
         </section>
       } @else if (p.miPostulacion; as mia) {
         <section class="card">
           <div class="card-head"><h2>Tu postulación</h2></div>
-          <p><span [class]="claseDeMiPostulacion()">{{ etiquetaMiPostulacion() }}</span></p>
+          <p>
+            <span [class]="claseDeMiPostulacion()">{{ etiquetaMiPostulacion() }}</span>
+          </p>
           <blockquote class="mensaje-enviado">{{ mia.mensaje }}</blockquote>
           @if (puedeRetirar()) {
-            <button class="btn btn-secondary" type="button" (click)="retirar()" [disabled]="enviando()">
+            <button
+              class="btn btn-secondary"
+              type="button"
+              (click)="retirar()"
+              [disabled]="enviando()"
+            >
               Retirar mi postulación
             </button>
           }
@@ -137,8 +149,8 @@
         <section class="card">
           <div class="card-head"><h2>Me interesa esta clase</h2></div>
           <p>
-            Cuéntale quién eres y qué puedes aportar. Es lo único que verá junto a tu
-            perfil público; no escribas correos ni teléfonos.
+            Cuéntale quién eres y qué puedes aportar. Es lo único que verá junto a tu perfil
+            público; no escribas correos ni teléfonos.
           </p>
 
           @if (!mostrarPostulacion()) {
@@ -147,13 +159,29 @@
             </button>
           } @else {
             <form [formGroup]="formulario" (ngSubmit)="postularse()">
+              @if (afiliaciones().length > 1) {
+                <div class="form-field">
+                  <label for="postulacion-afiliacion">¿Desde dónde te postulas?</label>
+                  <select id="postulacion-afiliacion" formControlName="docenteInstitucionId">
+                    <option [ngValue]="null">Elige una afiliación</option>
+                    @for (afiliacion of afiliaciones(); track afiliacion.id) {
+                      <option [ngValue]="afiliacion.id">
+                        {{ etiquetaAfiliacion(afiliacion) }}
+                      </option>
+                    }
+                  </select>
+                  <p class="field-hint">
+                    La clase se creará con la institución o Comunidad que elijas.
+                  </p>
+                </div>
+              }
               <div class="form-field">
                 <label for="mensaje">Tu mensaje (mínimo {{ minimoMensaje }} caracteres)</label>
                 <textarea id="mensaje" rows="6" formControlName="mensaje"></textarea>
                 @if (formulario.controls.mensaje.touched && formulario.controls.mensaje.invalid) {
                   <p class="field-error">
-                    El mensaje necesita al menos {{ minimoMensaje }} caracteres y no puede
-                    llevar datos de contacto.
+                    El mensaje necesita al menos {{ minimoMensaje }} caracteres y no puede llevar
+                    datos de contacto.
                   </p>
                 }
               </div>

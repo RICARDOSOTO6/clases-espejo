@@ -249,6 +249,77 @@ describe('Afiliaciones múltiples (e2e)', () => {
     expect(guardada.institucionId).toBe(semilla.institucionBId);
   });
 
+  it('una postulación conserva la afiliación con la que se envió', async () => {
+    const origenB = await afiliacionB(tokenDocenteB);
+    const publicacion = await request(app.getHttpServer())
+      .post('/convocatorias')
+      .set(autenticado(tokenDocenteB))
+      .send({
+        docenteInstitucionId: origenB.id,
+        titulo: 'Publicación para postulación con contexto',
+        materia: 'Ciencias',
+        nivelEducativo: 'Bachillerato',
+        objetivo:
+          'Comprobar que la postulación conserva la afiliación elegida al enviarla.',
+        pais: 'México',
+        idioma: 'Español',
+        modalidad: 'Virtual',
+        fechaInicio: '2027-04-01',
+        fechaFin: '2027-04-15',
+        alumnosAproximados: 20,
+        requisitos: '',
+        docentesMaximo: 2,
+        sesiones: [
+          {
+            titulo: 'Sesión única',
+            fechaHora: '2027-04-02T17:00:00.000Z',
+            duracionMinutos: 60,
+          },
+        ],
+      })
+      .expect(201);
+
+    await request(app.getHttpServer())
+      .post(`/convocatorias/${publicacion.body.id}/publicar`)
+      .set(autenticado(tokenDocenteB))
+      .send({ vigenciaDias: 30 })
+      .expect(201);
+
+    const afiliacionPostulante = await afiliacionA(tokenDocenteA);
+    await request(app.getHttpServer())
+      .post(`/convocatorias/${publicacion.body.id}/postulaciones`)
+      .set(autenticado(tokenDocenteA))
+      .send({
+        mensaje:
+          'Me interesa participar en esta clase y puedo aportar mi grupo de ciencias.',
+        docenteInstitucionId: afiliacionPostulante.id,
+      })
+      .expect(201);
+
+    const postulacion = await prisma.postulacionConvocatoria.findFirstOrThrow({
+      where: {
+        convocatoriaId: publicacion.body.id as number,
+        solicitanteUsuarioId: semilla.usuarioDocenteA,
+      },
+    });
+    expect(postulacion.docenteInstitucionId).toBe(afiliacionPostulante.id);
+
+    const aceptada = await request(app.getHttpServer())
+      .post(
+        `/convocatorias/${publicacion.body.id}/postulaciones/${postulacion.id}/aceptar`,
+      )
+      .set(autenticado(tokenDocenteB))
+      .expect(201);
+
+    const participantes = await prisma.proyectoParticipante.findMany({
+      where: { proyectoId: aceptada.body.proyectoId as number },
+      select: { docenteInstitucionId: true },
+    });
+    expect(participantes.map((fila) => fila.docenteInstitucionId)).toEqual(
+      expect.arrayContaining([origenB.id, afiliacionPostulante.id]),
+    );
+  });
+
   it('salir de una institución conserva el historial y no permite quedarse sin afiliación', async () => {
     const origenA = await afiliacionA(tokenDocenteA);
     const origenB = await afiliacionB(tokenDocenteA);

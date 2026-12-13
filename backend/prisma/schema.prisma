@@ -408,6 +408,8 @@ model PostulacionConvocatoria {
   convocatoriaId       Int               @map("convocatoria_id")
   docenteSolicitanteId Int               @map("docente_solicitante_id")
   solicitanteUsuarioId Int               @map("solicitante_usuario_id")
+  /// Afiliación con la que se postuló; se usa al aceptar la postulación.
+  docenteInstitucionId Int?              @map("docente_institucion_id")
   mensaje              String
   /// ENVIADA, ACEPTADA, RECHAZADA, RETIRADA o VENCIDA.
   estado               String            @default("ENVIADA")
@@ -416,6 +418,7 @@ model PostulacionConvocatoria {
   creadoEn             DateTime          @default(now()) @map("creado_en")
   resueltaEn           DateTime?         @map("resuelta_en")
   convocatoria         ConvocatoriaClase @relation(fields: [convocatoriaId], references: [id], onDelete: Cascade)
+  docenteInstitucion   DocenteInstitucion? @relation("PostulacionAfiliacion", fields: [docenteInstitucionId], references: [id], onDelete: SetNull)
   docenteSolicitante   Docente           @relation("PostulacionDocente", fields: [docenteSolicitanteId], references: [id])
   solicitante          Usuario           @relation("PostulacionSolicitante", fields: [solicitanteUsuarioId], references: [id])
 
@@ -507,6 +510,7 @@ model DocenteInstitucion {
   institucion    Institucion         @relation(fields: [institucionId], references: [id])
   participaciones ProyectoParticipante[]
   listasAlumnos   ListaAlumnos[]
+  postulaciones PostulacionConvocatoria[] @relation("PostulacionAfiliacion")
   solicitudesOrigen SolicitudColaboracion[] @relation("SolicitudOrigenAfiliacion")
 
   @@unique([docenteId, institucionId], map: "docente_institucion_unico")

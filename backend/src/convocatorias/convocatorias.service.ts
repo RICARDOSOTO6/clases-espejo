@@ -606,7 +606,10 @@ export class ConvocatoriasService {
     dto: PostularDto,
     peticion?: Request,
   ): Promise<PublicacionVista> {
-    const contexto = await this.solitario.contextoDeDocente(usuarioId);
+    const contexto = await this.contextoDeAfiliacion(
+      usuarioId,
+      dto.docenteInstitucionId,
+    );
     const fila = await this.prisma.convocatoriaClase.findUnique({
       where: { id },
     });
@@ -648,6 +651,7 @@ export class ConvocatoriasService {
           convocatoriaId: id,
           docenteSolicitanteId: contexto.docenteId,
           solicitanteUsuarioId: usuarioId,
+          docenteInstitucionId: contexto.docenteInstitucionId,
           mensaje,
           estado: ESTADO_POSTULACION_ENVIADA,
         },
@@ -698,7 +702,10 @@ export class ConvocatoriasService {
 
     const postulacion = await this.prisma.postulacionConvocatoria.findFirst({
       where: { id: postulacionId, convocatoriaId: id },
-      include: { solicitante: { select: { correo: true } } },
+      include: {
+        solicitante: { select: { correo: true } },
+        docenteInstitucion: { select: { id: true, institucionId: true } },
+      },
     });
     if (!postulacion) {
       throw new NotFoundException('Esa postulación no existe.');
@@ -717,8 +724,9 @@ export class ConvocatoriasService {
     );
     let solicitante: ContextoIndependiente;
     try {
-      solicitante = await this.solitario.contextoDeDocente(
+      solicitante = await this.contextoDeAfiliacion(
         postulacion.solicitanteUsuarioId,
+        postulacion.docenteInstitucionId ?? undefined,
       );
     } catch {
       throw new ConflictException(
@@ -865,7 +873,10 @@ export class ConvocatoriasService {
     const fila = await this.exigirPropia(usuarioId, id);
     const postulacion = await this.prisma.postulacionConvocatoria.findFirst({
       where: { id: postulacionId, convocatoriaId: id },
-      include: { solicitante: { select: { correo: true } } },
+      include: {
+        solicitante: { select: { correo: true } },
+        docenteInstitucion: { select: { id: true, institucionId: true } },
+      },
     });
     if (!postulacion) {
       throw new NotFoundException('Esa postulación no existe.');
@@ -1130,6 +1141,36 @@ export class ConvocatoriasService {
    * tiene una; si no, nula (su institución técnica se resuelve al crear la
    * clase y no se publica nunca).
    */
+  /**
+   * Resuelve la afiliación con la que actúa el docente. Sin elección mantiene
+   * el comportamiento histórico (la primera activa).
+   */
+  private async contextoDeAfiliacion(
+    usuarioId: number,
+    docenteInstitucionId?: number,
+  ): Promise<ContextoIndependiente> {
+    if (docenteInstitucionId == null) {
+      return this.solitario.contextoDeDocente(usuarioId);
+    }
+
+    const afiliacion = await this.prisma.docenteInstitucion.findFirst({
+      where: {
+        id: docenteInstitucionId,
+        activo: true,
+        docente: { usuarioId },
+      },
+      select: { institucionId: true },
+    });
+    if (!afiliacion) {
+      throw new BadRequestException(
+        'La afiliación elegida no existe, no está activa o no pertenece a tu cuenta.',
+      );
+    }
+    return this.solitario.contextoDeDocente(usuarioId, {
+      institucionId: afiliacion.institucionId,
+    });
+  }
+
   private async identidadDePublicacion(
     usuarioId: number,
     docenteInstitucionId?: number,

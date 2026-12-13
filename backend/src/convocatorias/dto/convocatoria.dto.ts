@@ -233,6 +233,11 @@ export class ActualizarConvocatoriaDto {
 
 /** «Me interesa»: el mensaje con el que se postula. */
 export class PostularDto {
+  /** Afiliación con la que se postula; necesaria si el docente tiene varias. */
+  @IsOptional()
+  @IsInt()
+  docenteInstitucionId?: number;
+
   @IsString()
   @IsNotEmpty()
   @MinLength(MENSAJE_POSTULACION_MINIMO, {

@@ -60,31 +60,23 @@ export class ConvocatoriasService {
   }
 
   publicar(id: number, vigenciaDias?: number): Observable<Publicacion> {
-    return this.http.post<Publicacion>(
-      `${API_URL}/convocatorias/${id}/publicar`,
-      { vigenciaDias },
-    );
+    return this.http.post<Publicacion>(`${API_URL}/convocatorias/${id}/publicar`, { vigenciaDias });
   }
 
   cerrar(id: number, motivo = ''): Observable<Publicacion> {
-    return this.http.post<Publicacion>(
-      `${API_URL}/convocatorias/${id}/cerrar`,
-      { motivo },
-    );
+    return this.http.post<Publicacion>(`${API_URL}/convocatorias/${id}/cerrar`, { motivo });
   }
 
   cancelar(id: number): Observable<{ mensaje: string }> {
-    return this.http.delete<{ mensaje: string }>(
-      `${API_URL}/convocatorias/${id}`,
-    );
+    return this.http.delete<{ mensaje: string }>(`${API_URL}/convocatorias/${id}`);
   }
 
   // --- Postulaciones ---
 
-  postular(id: number, mensaje: string): Observable<Publicacion> {
+  postular(id: number, mensaje: string, docenteInstitucionId?: number): Observable<Publicacion> {
     return this.http.post<Publicacion>(
       `${API_URL}/convocatorias/${id}/postulaciones`,
-      { mensaje },
+      docenteInstitucionId != null ? { mensaje, docenteInstitucionId } : { mensaje },
     );
   }
 
@@ -95,11 +87,7 @@ export class ConvocatoriasService {
     );
   }
 
-  rechazar(
-    id: number,
-    postulacionId: number,
-    motivo = '',
-  ): Observable<{ mensaje: string }> {
+  rechazar(id: number, postulacionId: number, motivo = ''): Observable<{ mensaje: string }> {
     return this.http.post<{ mensaje: string }>(
       `${API_URL}/convocatorias/${id}/postulaciones/${postulacionId}/rechazar`,
       { motivo },
@@ -114,9 +102,7 @@ export class ConvocatoriasService {
 
   // --- Moderación (CACE) ---
 
-  moderacion(filtros: { estado?: string; texto?: string } = {}): Observable<
-    PublicacionModerada[]
-  > {
+  moderacion(filtros: { estado?: string; texto?: string } = {}): Observable<PublicacionModerada[]> {
     let params = new HttpParams();
     for (const [clave, valor] of Object.entries(filtros)) {
       const texto = typeof valor === 'string' ? valor.trim() : '';
@@ -128,16 +114,14 @@ export class ConvocatoriasService {
   }
 
   ocultar(id: number, motivo: string): Observable<{ mensaje: string }> {
-    return this.http.post<{ mensaje: string }>(
-      `${API_URL}/cace/convocatorias/${id}/ocultar`,
-      { motivo },
-    );
+    return this.http.post<{ mensaje: string }>(`${API_URL}/cace/convocatorias/${id}/ocultar`, {
+      motivo,
+    });
   }
 
   cerrarComoCace(id: number, motivo: string): Observable<{ mensaje: string }> {
-    return this.http.post<{ mensaje: string }>(
-      `${API_URL}/cace/convocatorias/${id}/cerrar`,
-      { motivo },
-    );
+    return this.http.post<{ mensaje: string }>(`${API_URL}/cace/convocatorias/${id}/cerrar`, {
+      motivo,
+    });
   }
 }
