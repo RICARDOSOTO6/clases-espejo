@@ -446,7 +446,11 @@ export class LayoutComponent implements OnInit {
     () => this.perfil()?.docente?.instituciones.filter((fila) => fila.activo) ?? [],
   );
   readonly puedeSalirDeAfiliacion = computed(() => this.afiliacionesPerfil().length > 1);
+  readonly esMiembroDeLaComunidad = computed(() =>
+    this.afiliacionesPerfil().some((fila) => fila.institucion.tipo === 'COMUNIDAD'),
+  );
   readonly saliendoAfiliacion = signal<number | null>(null);
+  readonly uniendoseComunidad = signal(false);
   readonly avisoAfiliacion = signal<string | null>(null);
   readonly errorAfiliacion = signal<string | null>(null);
   /** Cambio de correo desde «Mi perfil» (Fase 1). */
@@ -1116,6 +1120,26 @@ export class LayoutComponent implements OnInit {
       error: (error: HttpErrorResponse) => {
         this.saliendoAfiliacion.set(null);
         this.errorAfiliacion.set(extraerMensajeError(error, 'No se pudo salir de la institución'));
+      },
+    });
+  }
+
+  /** Añade la Comunidad a la cuenta sin perder la institución actual. */
+  unirseALaComunidad(): void {
+    if (this.uniendoseComunidad()) return;
+    this.uniendoseComunidad.set(true);
+    this.avisoAfiliacion.set(null);
+    this.errorAfiliacion.set(null);
+    this.auth.unirseALaComunidad().subscribe({
+      next: (res) => {
+        this.uniendoseComunidad.set(false);
+        this.avisoAfiliacion.set(res.mensaje);
+        this.auth.actualizarUsuario({ perteneceALaComunidad: true });
+        this.refrescarPerfil();
+      },
+      error: (error: HttpErrorResponse) => {
+        this.uniendoseComunidad.set(false);
+        this.errorAfiliacion.set(extraerMensajeError(error, 'No se pudo unir a la Comunidad'));
       },
     });
   }

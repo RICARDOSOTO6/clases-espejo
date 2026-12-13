@@ -615,7 +615,13 @@
             @for (afiliacion of afiliacionesPerfil(); track afiliacion.id) {
               <div class="perfil-afiliacion">
                 <div class="perfil-afiliacion-datos">
-                  <strong>{{ afiliacion.institucion.nombre }}</strong>
+                  <strong>
+                    {{
+                      afiliacion.institucion.tipo === 'COMUNIDAD'
+                        ? 'Comunidad de Apoyo para Clases Espejo'
+                        : afiliacion.institucion.nombre
+                    }}
+                  </strong>
                   <span class="muted">
                     {{
                       afiliacion.institucion.tipo === 'COMUNIDAD' ? 'Comunidad CACE' : 'Institución'
@@ -639,6 +645,22 @@
                 Esta es tu única afiliación activa. Para cambiarla, únete primero a otra institución
                 o a la Comunidad.
               </p>
+            }
+            @if (perfil()?.docente && !esMiembroDeLaComunidad()) {
+              <div class="perfil-comunidad">
+                <p>
+                  La Comunidad de Apoyo a Clases Espejo es la red de docentes de la CACE. Puedes
+                  pertenecer a ella sin dejar tu institución.
+                </p>
+                <button
+                  type="button"
+                  class="btn btn-secondary btn-sm"
+                  [disabled]="uniendoseComunidad()"
+                  (click)="unirseALaComunidad()"
+                >
+                  {{ uniendoseComunidad() ? 'Uniendo…' : 'Unirme a la Comunidad' }}
+                </button>
+              </div>
             }
             @if (avisoAfiliacion()) {
               <div class="alert alert-success" role="status">{{ avisoAfiliacion() }}</div>

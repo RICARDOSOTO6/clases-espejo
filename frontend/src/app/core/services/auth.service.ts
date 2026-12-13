@@ -213,6 +213,21 @@ export class AuthService {
     );
   }
 
+  /** Añade la Comunidad a una cuenta de docente que ya existe. */
+  unirseALaComunidad(): Observable<{
+    mensaje: string;
+    afiliacionId: number;
+    institucion: string;
+    yaPertenecias: boolean;
+  }> {
+    return this.http.post<{
+      mensaje: string;
+      afiliacionId: number;
+      institucion: string;
+      yaPertenecias: boolean;
+    }>(`${API_URL}/usuarios/me/afiliaciones/comunidad`, {});
+  }
+
   /** Actualiza en memoria y en localStorage los datos del usuario actual. */
   actualizarUsuario(cambios: Partial<Usuario>): void {
     this.guardarUsuario(cambios);

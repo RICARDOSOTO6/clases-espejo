@@ -10,6 +10,7 @@ import * as bcrypt from 'bcrypt';
 import { exigirPoliticaPassword } from '../common/politica-password';
 import { PrismaService } from '../prisma/prisma.service';
 import { rolDeVinculos } from '../common/capacidades';
+import { ComunidadService } from '../comunidad/comunidad.service';
 import { CambiarPasswordDto } from './dto/cambiar-password.dto';
 
 /** Carpeta donde se guardan las fotos de perfil (dentro de `uploads`). */
@@ -17,7 +18,89 @@ export const AVATARES_DIR = join(process.cwd(), 'uploads', 'avatares');
 
 @Injectable()
 export class UsuariosService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly comunidad: ComunidadService,
+  ) {}
+
+  /**
+   * Añade la Comunidad a una cuenta de docente que ya existe, sin crear otra
+   * cuenta ni pasar por una invitación institucional.
+   *
+   * Es idempotente: si ya pertenece, devuelve la misma afiliación activa.
+   */
+  async unirseALaComunidad(usuarioId: number) {
+    const usuario = await this.prisma.usuario.findUnique({
+      where: { id: usuarioId },
+      select: {
+        activo: true,
+        correoVerificado: true,
+        docente: { select: { id: true } },
+      },
+    });
+    if (!usuario) throw new NotFoundException('Usuario no encontrado');
+    if (!usuario.activo) {
+      throw new BadRequestException('Tu cuenta está desactivada.');
+    }
+    if (!usuario.correoVerificado) {
+      throw new BadRequestException(
+        'Confirma tu correo antes de unirte a la Comunidad.',
+      );
+    }
+    if (!usuario.docente) {
+      throw new BadRequestException(
+        'Solo una cuenta con perfil de docente puede unirse a la Comunidad.',
+      );
+    }
+
+    const comunidad = await this.comunidad.asegurar();
+    const existente = await this.prisma.docenteInstitucion.findUnique({
+      where: {
+        docenteId_institucionId: {
+          docenteId: usuario.docente.id,
+          institucionId: comunidad.id,
+        },
+      },
+      select: { id: true, activo: true, numeroEmpleado: true },
+    });
+
+    if (existente?.activo) {
+      return {
+        mensaje: 'Ya perteneces a la Comunidad.',
+        afiliacionId: existente.id,
+        institucion: comunidad.nombre,
+        yaPertenecias: true,
+      };
+    }
+
+    const afiliacion = existente
+      ? await this.prisma.docenteInstitucion.update({
+          where: { id: existente.id },
+          data: {
+            activo: true,
+            numeroEmpleado:
+              existente.numeroEmpleado || `RED-${usuario.docente.id}`,
+          },
+          select: { id: true },
+        })
+      : await this.prisma.docenteInstitucion.create({
+          data: {
+            docenteId: usuario.docente.id,
+            institucionId: comunidad.id,
+            numeroEmpleado: `RED-${usuario.docente.id}`,
+            activo: true,
+          },
+          select: { id: true },
+        });
+
+    return {
+      mensaje:
+        'Ahora también perteneces a la Comunidad. Tus demás afiliaciones se conservan.',
+      afiliacionId: afiliacion.id,
+      institucion: comunidad.nombre,
+      yaPertenecias: false,
+    };
+  }
 
   /**
    * Desactiva una afiliación del docente. No borra la fila: las clases,

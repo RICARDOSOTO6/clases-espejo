@@ -24,6 +24,7 @@ import {
   type Semilla,
 } from './base-e2e';
 import { PrismaService } from '../src/prisma/prisma.service';
+import { ComunidadService } from '../src/comunidad/comunidad.service';
 
 jest.setTimeout(120000);
 
@@ -45,6 +46,7 @@ describe('Afiliaciones múltiples (e2e)', () => {
   let tokenAgenteB: string;
   let tokenDocenteA: string;
   let tokenDocenteB: string;
+  let comunidadId: number;
 
   beforeAll(async () => {
     const e2e: AppE2E = await crearAppE2E();
@@ -52,6 +54,9 @@ describe('Afiliaciones múltiples (e2e)', () => {
     prisma = e2e.prisma;
     await limpiarBase(prisma);
     semilla = await sembrarBase(prisma);
+    const comunidad = app.get(ComunidadService);
+    comunidad.olvidar();
+    comunidadId = (await comunidad.asegurar()).id;
 
     tokenAgenteA = await iniciarSesion(app, semilla.correos.agenteA);
     tokenAgenteB = await iniciarSesion(app, semilla.correos.agenteB);
@@ -104,6 +109,15 @@ describe('Afiliaciones múltiples (e2e)', () => {
     );
     expect(fila).toBeTruthy();
     return fila!;
+  };
+
+  const afiliacionComunidad = async (
+    token: string,
+  ): Promise<AfiliacionPerfil | undefined> => {
+    const datos = await perfil(token);
+    return datos.docente?.instituciones.find(
+      (item) => item.activo && item.institucion.tipo === 'COMUNIDAD',
+    );
   };
 
   it('un docente existente acepta una invitación sin crear otra cuenta', async () => {
@@ -320,9 +334,43 @@ describe('Afiliaciones múltiples (e2e)', () => {
     );
   });
 
+  it('un docente con institución puede unirse a la Comunidad sin perderla', async () => {
+    expect(await afiliacionComunidad(tokenDocenteA)).toBeUndefined();
+
+    const respuesta = await request(app.getHttpServer())
+      .post('/usuarios/me/afiliaciones/comunidad')
+      .set(autenticado(tokenDocenteA))
+      .expect(201);
+    expect(respuesta.body.yaPertenecias).toBe(false);
+    expect(respuesta.body.institucion).toBeTruthy();
+
+    const comunidad = await afiliacionComunidad(tokenDocenteA);
+    expect(comunidad?.institucion.id).toBe(comunidadId);
+    expect(
+      (await perfil(tokenDocenteA)).docente?.instituciones.filter(
+        (fila) => fila.activo,
+      ),
+    ).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          institucion: expect.objectContaining({ id: comunidadId }),
+        }),
+      ]),
+    );
+
+    // Es idempotente: volver a pulsar no duplica ni falla.
+    const repetida = await request(app.getHttpServer())
+      .post('/usuarios/me/afiliaciones/comunidad')
+      .set(autenticado(tokenDocenteA))
+      .expect(201);
+    expect(repetida.body.yaPertenecias).toBe(true);
+  });
+
   it('salir de una institución conserva el historial y no permite quedarse sin afiliación', async () => {
     const origenA = await afiliacionA(tokenDocenteA);
     const origenB = await afiliacionB(tokenDocenteA);
+    const comunidad = await afiliacionComunidad(tokenDocenteA);
+    expect(comunidad).toBeTruthy();
 
     await request(app.getHttpServer())
       .delete(`/usuarios/me/afiliaciones/${origenA.id}`)
@@ -337,6 +385,12 @@ describe('Afiliaciones múltiples (e2e)', () => {
 
     await request(app.getHttpServer())
       .delete(`/usuarios/me/afiliaciones/${origenB.id}`)
+      .set(autenticado(tokenDocenteA))
+      .expect(200);
+
+    // La Comunidad es ahora la última afiliación: no se puede dejar.
+    await request(app.getHttpServer())
+      .delete(`/usuarios/me/afiliaciones/${comunidad!.id}`)
       .set(autenticado(tokenDocenteA))
       .expect(400);
   });

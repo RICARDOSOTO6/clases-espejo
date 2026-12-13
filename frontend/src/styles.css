@@ -2875,6 +2875,19 @@ textarea.ng-invalid.ng-touched:focus {
   line-height: 1.45;
 }
 
+.perfil-comunidad {
+  margin-top: var(--space-3);
+  padding-top: var(--space-3);
+  border-top: 1px dashed var(--neutral-300);
+}
+
+.perfil-comunidad p {
+  margin: 0 0 var(--space-2);
+  font-size: 0.82rem;
+  line-height: 1.5;
+  color: var(--text-muted);
+}
+
 /* — Ventana de ayuda — */
 .ayuda {
   display: flex;

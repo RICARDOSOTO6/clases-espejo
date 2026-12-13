@@ -62,6 +62,13 @@ export class UsuariosController {
     return this.usuariosService.getPerfil(usuarioId);
   }
 
+  /** Un docente existente se suma a la red de la CACE. */
+  @Post('me/afiliaciones/comunidad')
+  @UseGuards(JwtAuthGuard)
+  unirseALaComunidad(@CurrentUser('sub') usuarioId: number) {
+    return this.usuariosService.unirseALaComunidad(usuarioId);
+  }
+
   /** Salir de una institución sin borrar sus clases históricas. */
   @Delete('me/afiliaciones/:id')
   @UseGuards(JwtAuthGuard)
