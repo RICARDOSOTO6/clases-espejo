@@ -1122,6 +1122,12 @@ textarea.ng-invalid.ng-touched:focus {
   margin-left: auto;
 }
 
+.lista-acciones .btn {
+  width: auto;
+  margin-top: 0;
+  white-space: nowrap;
+}
+
 .lista-acciones .btn-secondary {
   padding: 0.4rem 0.8rem;
   font-size: 0.8125rem;
