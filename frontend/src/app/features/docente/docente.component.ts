@@ -631,6 +631,15 @@ export class DocenteComponent implements OnInit, OnDestroy {
         tono: 'ok',
       });
     }
+    for (const p of proyectos.filter((p) => p.estado === 'EN_PLANIFICACION').slice(0, 3)) {
+      avisos.push({
+        codigo: `CLASE-${String(p.id).padStart(4, '0')}`,
+        titulo: `Clase por planificar: «${p.solicitud?.titulo ?? 'Clase espejo'}»`,
+        detalle: 'Completa la planificación conjunta con el otro docente.',
+        ancla: 'proyectos',
+        tono: 'aviso',
+      });
+    }
     for (const p of proyectos.filter((p) => p.estado === 'EN_CURSO').slice(0, 3)) {
       avisos.push({
         codigo: `CLASE-${String(p.id).padStart(4, '0')}`,
