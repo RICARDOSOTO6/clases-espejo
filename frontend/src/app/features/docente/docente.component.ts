@@ -501,6 +501,7 @@ export class DocenteComponent implements OnInit, OnDestroy {
             titulo: s.titulo,
             materia: s.materia,
             solicitante: s.solicitante?.nombre ?? 'Un docente',
+            institucionSolicitante: s.solicitante?.institucion ?? undefined,
           })),
         );
         this.publicarEnLayout();
@@ -607,7 +608,7 @@ export class DocenteComponent implements OnInit, OnDestroy {
       avisos.push({
         codigo: `DIR-${String(s.id).padStart(4, '0')}`,
         titulo: `Solicitud directa: «${s.titulo}»`,
-        detalle: `De ${s.solicitante}. Revísala en la bandeja.`,
+        detalle: `De ${s.solicitante}${s.institucionSolicitante ? ` (${s.institucionSolicitante})` : ''}. Revísala en la bandeja.`,
         ancla: 'solicitudes-directas',
         tono: 'aviso',
       });
@@ -752,7 +753,13 @@ export class DocenteComponent implements OnInit, OnDestroy {
    * las vería en ningún sitio.
    */
   readonly solicitudesDirectas = signal<
-    { id: number; titulo: string; materia: string; solicitante: string }[]
+    {
+      id: number;
+      titulo: string;
+      materia: string;
+      solicitante: string;
+      institucionSolicitante?: string;
+    }[]
   >([]);
   /** Afiliaciones activas para mostrar sus logos en el inicio. */
   readonly afiliacionesDocente = signal<AfiliacionActual[]>([]);
