@@ -2,6 +2,7 @@ import { Component, OnDestroy, OnInit, computed, effect, inject, signal } from '
 import { Router, RouterLink } from '@angular/router';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { HttpErrorResponse } from '@angular/common/http';
+import { Subscription } from 'rxjs';
 import { AuthService } from '../../core/services/auth.service';
 import { SolicitudesService } from '../../core/services/solicitudes.service';
 import { SolicitudesColaboracionService } from '../../core/services/solicitudes-colaboracion.service';
@@ -27,6 +28,12 @@ import { CalendarioComponent } from '../../shared/components/calendario/calendar
 import { AgendaComponent } from '../../shared/components/agenda/agenda.component';
 import { CarruselComponent } from '../../shared/components/carrusel/carrusel.component';
 import { PremioTarjetaComponent } from '../../shared/components/premio-tarjeta/premio-tarjeta.component';
+import { AsistenteReglasComponent } from '../../shared/components/asistente-reglas/asistente-reglas.component';
+import {
+  evaluarReglasSolicitud,
+  type ContextoAsistenteSolicitud,
+  type SugerenciaAsistente,
+} from '../../core/utils/asistente-reglas';
 import { LogoCaceComponent } from '../../shared/components/logo-cace/logo-cace.component';
 import {
   afiliacionesActivas,
@@ -49,6 +56,7 @@ import { fechaLarga, fechaTexto, hoyTexto } from '../../core/utils/fecha.util';
     CarruselComponent,
     PremioTarjetaComponent,
     LogoCaceComponent,
+    AsistenteReglasComponent,
   ],
   templateUrl: './docente.component.html',
   // Fase 7: el buscador de docentes de la red (en el formulario) y las filas de las
@@ -449,6 +457,10 @@ export class DocenteComponent implements OnInit, OnDestroy {
   editandoSolicitud: Solicitud | null = null;
   solicitudLoading = signal(false);
   solicitudError = signal<string | null>(null);
+  /** Asistente de reglas del formulario de solicitud. */
+  readonly asistenteSolicitudAbierto = signal(false);
+  readonly sugerenciasSolicitud = signal<SugerenciaAsistente[]>([]);
+  private asistenteSolicitudSub?: Subscription;
 
   solicitudForm = this.fb.group({
     asignacionOrigenId: this.fb.control<number | null>(null, Validators.required),
@@ -463,6 +475,9 @@ export class DocenteComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     this.cargarDatos();
+    this.asistenteSolicitudSub = this.solicitudForm.valueChanges.subscribe(() => {
+      if (this.asistenteSolicitudAbierto()) this.actualizarAsistenteSolicitud();
+    });
   }
 
   cargarDatos(): void {
@@ -570,6 +585,7 @@ export class DocenteComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
+    this.asistenteSolicitudSub?.unsubscribe();
     // Al salir de la pantalla no se dejan pendientes ni búsqueda de otro panel.
     this.ui.limpiarPantalla();
   }
@@ -831,6 +847,7 @@ export class DocenteComponent implements OnInit, OnDestroy {
     this.materiasDestino.set([]);
     this.docentesDeLaRed.set([]);
     this.solicitudError.set(null);
+    this.asistenteSolicitudAbierto.set(false);
     this.showSolicitudModal.set(true);
     // La red primero en la lista de docentes posibles.
     this.buscarDocenteDeLaRed('');
@@ -847,13 +864,70 @@ export class DocenteComponent implements OnInit, OnDestroy {
       fechaPropuesta: this.formatearFecha(s.fechaPropuesta),
     });
     this.solicitudError.set(null);
+    this.asistenteSolicitudAbierto.set(false);
     this.showSolicitudModal.set(true);
     // Recarga las materias destino conservando la que la solicitud ya tenía.
     this.cargarMateriasDestino(s.institucionDestino.id, true);
   }
 
   closeSolicitudModal(): void {
+    this.asistenteSolicitudAbierto.set(false);
     this.showSolicitudModal.set(false);
+  }
+
+  alternarAsistenteSolicitud(): void {
+    if (this.asistenteSolicitudAbierto()) {
+      this.asistenteSolicitudAbierto.set(false);
+      return;
+    }
+    this.asistenteSolicitudAbierto.set(true);
+    this.actualizarAsistenteSolicitud();
+  }
+
+  cerrarAsistenteSolicitud(): void {
+    this.asistenteSolicitudAbierto.set(false);
+  }
+
+  aplicarSugerenciaSolicitud(sugerencia: SugerenciaAsistente): void {
+    if (!sugerencia.parche) return;
+    for (const [campo, valor] of Object.entries(sugerencia.parche)) {
+      const control = this.solicitudForm.get(campo);
+      if (!control) continue;
+      control.setValue(valor);
+      control.markAsDirty();
+    }
+    this.actualizarAsistenteSolicitud();
+  }
+
+  private actualizarAsistenteSolicitud(): void {
+    this.sugerenciasSolicitud.set(evaluarReglasSolicitud(this.contextoAsistenteSolicitud()));
+  }
+
+  private contextoAsistenteSolicitud(): ContextoAsistenteSolicitud {
+    const v = this.solicitudForm.getRawValue();
+    const destino = this.instituciones().find((i) => i.id === v.institucionDestinoId);
+    const nombreInstitucion = (i: { nombre?: string; tipo?: string } | undefined) =>
+      i?.tipo === 'COMUNIDAD' ? 'Comunidad de Apoyo para Clases Espejo' : (i?.nombre ?? '');
+
+    return {
+      asignaciones: this.asignaciones().map((a) => ({
+        id: a.id,
+        institucion: nombreInstitucion(a.docenteInstitucion.institucion),
+        materia: a.materia.nombre,
+      })),
+      origenSeleccionadoId: v.asignacionOrigenId ?? null,
+      institucionDestinoId: v.institucionDestinoId ?? null,
+      destinoNombre: nombreInstitucion(destino),
+      destinoEsComunidad: destino?.tipo === 'COMUNIDAD',
+      docenteDestinoSeleccionado: v.docenteDestinoUsuarioId != null,
+      materiaDestinoSeleccionada: v.materiaDestinoId != null,
+      titulo: v.titulo ?? '',
+      objetivo: v.objetivo ?? '',
+      fechaPropuesta: v.fechaPropuesta ?? '',
+      fechaHoy: hoyTexto(),
+      fechaMinima: this.fechaMinimaPropuesta(),
+      diasMinimos: this.diasMinimosPropuesta(),
+    };
   }
 
   submitSolicitud(): void {

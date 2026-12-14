@@ -37,6 +37,12 @@ import { extraerMensajeError } from '../../core/utils/http-error.util';
 import { urlDeArchivo } from '../../core/utils/url-archivo.util';
 import { fechaLarga, fechaTexto, instanteDesdeLocal } from '../../core/utils/fecha.util';
 import { descargarBlob } from '../../core/utils/descarga.util';
+import { AsistenteReglasComponent } from '../../shared/components/asistente-reglas/asistente-reglas.component';
+import {
+  evaluarReglasPlanificacion,
+  type ContextoAsistentePlanificacion,
+  type SugerenciaAsistente,
+} from '../../core/utils/asistente-reglas';
 import { estadoProyectoLabel as etiquetaEstadoProyecto } from '../../core/constants/catalogos';
 import { Asignacion } from '../../core/models/materia.models';
 import {
@@ -60,7 +66,7 @@ import { PendienteUi, UiStateService } from '../../core/services/ui-state.servic
 
 @Component({
   selector: 'app-proyecto',
-  imports: [ReactiveFormsModule, RouterLink, ModalComponent, LayoutComponent],
+  imports: [ReactiveFormsModule, RouterLink, ModalComponent, LayoutComponent, AsistenteReglasComponent],
   templateUrl: './proyecto.component.html',
 })
 export class ProyectoComponent implements OnInit, OnDestroy {
@@ -263,6 +269,9 @@ export class ProyectoComponent implements OnInit, OnDestroy {
   });
   guardandoPlanificacion = signal(false);
   confirmando = signal(false);
+  readonly asistentePlanAbierto = signal(false);
+  readonly sugerenciasPlan = signal<SugerenciaAsistente[]>([]);
+  private asistentePlanSub?: Subscription;
 
   // --- Acta de supervisión (agente) ---
   reporteForm = this.fb.group({
@@ -364,6 +373,9 @@ export class ProyectoComponent implements OnInit, OnDestroy {
       return;
     }
 
+    this.asistentePlanSub = this.planificacionForm.valueChanges.subscribe(() => {
+      if (this.asistentePlanAbierto()) this.actualizarAsistentePlan();
+    });
     this.cargar();
     this.cargarSesiones();
     this.cargarActividades();
@@ -396,6 +408,7 @@ export class ProyectoComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
+    this.asistentePlanSub?.unsubscribe();
     this.loteSub?.unsubscribe();
     if (this.mensajesInterval) clearInterval(this.mensajesInterval);
     // Al salir no se dejan avisos de esta clase espejo en la barra superior.
@@ -1466,6 +1479,42 @@ export class ProyectoComponent implements OnInit, OnDestroy {
   }
 
   // --- Planificación ---
+
+  alternarAsistentePlan(): void {
+    if (this.asistentePlanAbierto()) {
+      this.asistentePlanAbierto.set(false);
+      return;
+    }
+    this.asistentePlanAbierto.set(true);
+    this.actualizarAsistentePlan();
+  }
+
+  cerrarAsistentePlan(): void {
+    this.asistentePlanAbierto.set(false);
+  }
+
+  aplicarSugerenciaPlan(sugerencia: SugerenciaAsistente): void {
+    if (!sugerencia.parche) return;
+    for (const [campo, valor] of Object.entries(sugerencia.parche)) {
+      const control = this.planificacionForm.get(campo);
+      if (!control) continue;
+      control.setValue(valor);
+      control.markAsDirty();
+    }
+    this.actualizarAsistentePlan();
+  }
+
+  private actualizarAsistentePlan(): void {
+    const v = this.planificacionForm.getRawValue();
+    const contexto: ContextoAsistentePlanificacion = {
+      tituloClase: this.proyecto()?.solicitud?.titulo ?? '',
+      objetivosAcordados: v.objetivosAcordados ?? '',
+      temasAcordados: v.temasAcordados ?? '',
+      metodologia: v.metodologia ?? '',
+      plataforma: v.plataforma ?? '',
+    };
+    this.sugerenciasPlan.set(evaluarReglasPlanificacion(contexto));
+  }
 
   guardarPlanificacion(): void {
     if (this.guardandoPlanificacion() || this.planificacionForm.invalid) return;

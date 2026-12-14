@@ -744,6 +744,24 @@
 
           @if (esDocente && proyectoAbierto()) {
             <form [formGroup]="planificacionForm" (ngSubmit)="guardarPlanificacion()" novalidate>
+              <div class="asistente-acciones-form">
+                <button
+                  type="button"
+                  class="btn btn-secondary"
+                  (click)="alternarAsistentePlan()"
+                  [attr.aria-expanded]="asistentePlanAbierto()"
+                >
+                  {{ asistentePlanAbierto() ? 'Ocultar asistente' : 'Ayudarme a completar' }}
+                </button>
+              </div>
+              @if (asistentePlanAbierto()) {
+                <app-asistente-reglas
+                  titulo="Revisión de la planificación"
+                  [sugerencias]="sugerenciasPlan()"
+                  (aplicar)="aplicarSugerenciaPlan($event)"
+                  (cerrar)="cerrarAsistentePlan()"
+                />
+              }
               <div class="form-field">
                 <label for="pl-objetivos">Objetivos acordados</label>
                 <input id="pl-objetivos" type="text" formControlName="objetivosAcordados" />

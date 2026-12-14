@@ -371,6 +371,24 @@
       }}
     </p>
     <form class="solicitud-form" [formGroup]="solicitudForm" (ngSubmit)="submitSolicitud()">
+      <div class="asistente-acciones-form">
+        <button
+          type="button"
+          class="btn btn-secondary"
+          (click)="alternarAsistenteSolicitud()"
+          [attr.aria-expanded]="asistenteSolicitudAbierto()"
+        >
+          {{ asistenteSolicitudAbierto() ? 'Ocultar asistente' : 'Ayudarme a completar' }}
+        </button>
+      </div>
+      @if (asistenteSolicitudAbierto()) {
+        <app-asistente-reglas
+          titulo="Revisión de tu solicitud"
+          [sugerencias]="sugerenciasSolicitud()"
+          (aplicar)="aplicarSugerenciaSolicitud($event)"
+          (cerrar)="cerrarAsistenteSolicitud()"
+        />
+      }
       <div class="form-field">
         <label for="s-origen">Materia de origen (tu asignación)</label>
         <select id="s-origen" formControlName="asignacionOrigenId">

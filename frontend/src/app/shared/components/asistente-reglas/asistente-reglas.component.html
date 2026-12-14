@@ -1,0 +1,46 @@
+<section class="asistente-reglas" aria-label="Asistente de reglas">
+  <header class="asistente-cabecera">
+    <div>
+      <p class="asistente-eyebrow">Asistente de reglas</p>
+      <h3>{{ titulo() }}</h3>
+      <p class="asistente-intro">{{ introduccion() }}</p>
+    </div>
+    <button
+      type="button"
+      class="btn btn-secondary asistente-cerrar"
+      (click)="cerrar.emit()"
+      aria-label="Cerrar el asistente de reglas"
+    >
+      Cerrar
+    </button>
+  </header>
+
+  <p class="asistente-resumen" aria-live="polite">{{ resumen() }}</p>
+
+  <ul class="asistente-lista">
+    @for (sugerencia of sugerencias(); track sugerencia.codigo) {
+      <li
+        class="asistente-item"
+        [class.asistente-item--error]="sugerencia.tono === 'error'"
+        [class.asistente-item--aviso]="sugerencia.tono === 'aviso'"
+        [class.asistente-item--sugerencia]="sugerencia.tono === 'sugerencia'"
+        [class.asistente-item--ok]="sugerencia.tono === 'ok'"
+      >
+        <div class="asistente-item-cabecera">
+          <span class="asistente-codigo">{{ sugerencia.codigo }}</span>
+          <strong>{{ sugerencia.titulo }}</strong>
+        </div>
+        <p>{{ sugerencia.detalle }}</p>
+        @if (sugerencia.parche) {
+          <button
+            type="button"
+            class="btn btn-secondary asistente-aplicar"
+            (click)="aplicarSugerencia(sugerencia)"
+          >
+            {{ sugerencia.accion ?? 'Aplicar' }}
+          </button>
+        }
+      </li>
+    }
+  </ul>
+</section>
