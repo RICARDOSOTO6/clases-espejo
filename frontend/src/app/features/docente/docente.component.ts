@@ -30,10 +30,10 @@ import { CarruselComponent } from '../../shared/components/carrusel/carrusel.com
 import { PremioTarjetaComponent } from '../../shared/components/premio-tarjeta/premio-tarjeta.component';
 import { AsistenteReglasComponent } from '../../shared/components/asistente-reglas/asistente-reglas.component';
 import {
-  evaluarReglasSolicitud,
   type ContextoAsistenteSolicitud,
   type SugerenciaAsistente,
 } from '../../core/utils/asistente-reglas';
+import { AsistenteReglasService } from '../../core/services/asistente-reglas.service';
 import { LogoCaceComponent } from '../../shared/components/logo-cace/logo-cace.component';
 import {
   afiliacionesActivas,
@@ -315,6 +315,7 @@ import { fechaLarga, fechaTexto, hoyTexto } from '../../core/utils/fecha.util';
 })
 export class DocenteComponent implements OnInit, OnDestroy {
   private readonly auth = inject(AuthService);
+  private readonly asistente = inject(AsistenteReglasService);
 
   /**
    * El armazón que se usa. Un miembro de la Comunidad entra con el menú de la red
@@ -461,6 +462,7 @@ export class DocenteComponent implements OnInit, OnDestroy {
   readonly asistenteSolicitudAbierto = signal(false);
   readonly sugerenciasSolicitud = signal<SugerenciaAsistente[]>([]);
   private asistenteSolicitudSub?: Subscription;
+  private asistenteSolicitudSeq = 0;
 
   solicitudForm = this.fb.group({
     asignacionOrigenId: this.fb.control<number | null>(null, Validators.required),
@@ -900,7 +902,21 @@ export class DocenteComponent implements OnInit, OnDestroy {
   }
 
   private actualizarAsistenteSolicitud(): void {
-    this.sugerenciasSolicitud.set(evaluarReglasSolicitud(this.contextoAsistenteSolicitud()));
+    const secuencia = ++this.asistenteSolicitudSeq;
+    this.asistente
+      .evaluar('SOLICITUD', this.contextoAsistenteSolicitud() as unknown as Record<string, unknown>)
+      .subscribe({
+        next: (respuesta) => {
+          if (secuencia === this.asistenteSolicitudSeq) {
+            this.sugerenciasSolicitud.set(respuesta.sugerencias);
+          }
+        },
+        error: () => {
+          if (secuencia === this.asistenteSolicitudSeq) {
+            this.sugerenciasSolicitud.set([]);
+          }
+        },
+      });
   }
 
   private contextoAsistenteSolicitud(): ContextoAsistenteSolicitud {

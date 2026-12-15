@@ -39,10 +39,10 @@ import { fechaLarga, fechaTexto, instanteDesdeLocal } from '../../core/utils/fec
 import { descargarBlob } from '../../core/utils/descarga.util';
 import { AsistenteReglasComponent } from '../../shared/components/asistente-reglas/asistente-reglas.component';
 import {
-  evaluarReglasPlanificacion,
   type ContextoAsistentePlanificacion,
   type SugerenciaAsistente,
 } from '../../core/utils/asistente-reglas';
+import { AsistenteReglasService } from '../../core/services/asistente-reglas.service';
 import { estadoProyectoLabel as etiquetaEstadoProyecto } from '../../core/constants/catalogos';
 import { Asignacion } from '../../core/models/materia.models';
 import {
@@ -73,6 +73,7 @@ export class ProyectoComponent implements OnInit, OnDestroy {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly auth = inject(AuthService);
+  private readonly asistente = inject(AsistenteReglasService);
   private readonly proyectos = inject(ProyectosService);
   private readonly participantesService = inject(ParticipantesService);
   private readonly cancelacionesService = inject(CancelacionesService);
@@ -272,6 +273,7 @@ export class ProyectoComponent implements OnInit, OnDestroy {
   readonly asistentePlanAbierto = signal(false);
   readonly sugerenciasPlan = signal<SugerenciaAsistente[]>([]);
   private asistentePlanSub?: Subscription;
+  private asistentePlanSeq = 0;
 
   // --- Acta de supervisión (agente) ---
   reporteForm = this.fb.group({
@@ -1513,7 +1515,19 @@ export class ProyectoComponent implements OnInit, OnDestroy {
       metodologia: v.metodologia ?? '',
       plataforma: v.plataforma ?? '',
     };
-    this.sugerenciasPlan.set(evaluarReglasPlanificacion(contexto));
+    const secuencia = ++this.asistentePlanSeq;
+    this.asistente
+      .evaluar('PLANIFICACION', contexto as unknown as Record<string, unknown>)
+      .subscribe({
+        next: (respuesta) => {
+          if (secuencia === this.asistentePlanSeq) {
+            this.sugerenciasPlan.set(respuesta.sugerencias);
+          }
+        },
+        error: () => {
+          if (secuencia === this.asistentePlanSeq) this.sugerenciasPlan.set([]);
+        },
+      });
   }
 
   guardarPlanificacion(): void {

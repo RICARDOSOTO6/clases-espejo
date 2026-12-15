@@ -7,10 +7,8 @@ import { AuthService } from '../../../core/services/auth.service';
 import { ConvocatoriasService } from '../../../core/services/convocatorias.service';
 import { LayoutComponent } from '../../../shared/components/layout/layout.component';
 import { AsistenteReglasComponent } from '../../../shared/components/asistente-reglas/asistente-reglas.component';
-import {
-  evaluarReglasPublicacion,
-  type ContextoAsistentePublicacion,
-} from '../../../core/utils/asistente-reglas-convocatorias';
+import { AsistenteReglasService } from '../../../core/services/asistente-reglas.service';
+import type { ContextoAsistentePublicacion } from '../../../core/utils/asistente-reglas';
 import type { SugerenciaAsistente } from '../../../core/utils/asistente-reglas';
 import {
   MODALIDADES_PUBLICACION,
@@ -48,6 +46,7 @@ const OBJETIVO_MAXIMO = 2000;
 })
 export class FormularioConvocatoriaComponent implements OnDestroy {
   private readonly auth = inject(AuthService);
+  private readonly asistente = inject(AsistenteReglasService);
   private readonly service = inject(ConvocatoriasService);
   private readonly fb = inject(FormBuilder);
   private readonly ruta = inject(ActivatedRoute);
@@ -70,6 +69,7 @@ export class FormularioConvocatoriaComponent implements OnDestroy {
   readonly asistentePublicacionAbierto = signal(false);
   readonly sugerenciasPublicacion = signal<SugerenciaAsistente[]>([]);
   private asistentePublicacionSub?: Subscription;
+  private asistentePublicacionSeq = 0;
 
   readonly nombreUsuario = computed(() => {
     const u = this.auth.currentUser();
@@ -259,7 +259,21 @@ export class FormularioConvocatoriaComponent implements OnDestroy {
       fechaHoy: hoyTexto(),
       sesiones,
     };
-    this.sugerenciasPublicacion.set(evaluarReglasPublicacion(contexto));
+    const secuencia = ++this.asistentePublicacionSeq;
+    this.asistente
+      .evaluar('PUBLICACION', contexto as unknown as Record<string, unknown>)
+      .subscribe({
+        next: (respuesta) => {
+          if (secuencia === this.asistentePublicacionSeq) {
+            this.sugerenciasPublicacion.set(respuesta.sugerencias);
+          }
+        },
+        error: () => {
+          if (secuencia === this.asistentePublicacionSeq) {
+            this.sugerenciasPublicacion.set([]);
+          }
+        },
+      });
   }
 
   guardar(publicar: boolean): void {

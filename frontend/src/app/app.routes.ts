@@ -235,6 +235,15 @@ export const routes: Routes = [
     canActivate: [authGuard, roleGuard('PRESIDENTE_CACE', 'SECRETARIA_CACE')],
   },
   {
+    // Reglas del asistente de formularios: activar, desactivar y ordenar.
+    path: 'panel/cace/asistente-reglas',
+    loadComponent: () =>
+      import('./features/cace/asistente-reglas/panel-reglas.component').then(
+        (m) => m.PanelReglasAsistenteComponent,
+      ),
+    canActivate: [authGuard, roleGuard('PRESIDENTE_CACE', 'SECRETARIA_CACE')],
+  },
+  {
     // Moderación de «Buscar par» (fase 2): revisar, ocultar y cerrar con motivo.
     path: 'panel/cace/convocatorias',
     loadComponent: () =>

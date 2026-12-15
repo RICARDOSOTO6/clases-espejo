@@ -1261,3 +1261,23 @@ model AnuncioCace {
   @@index([creadoPorUsuarioId])
   @@map("ANUNCIO_CACE")
 }
+
+/// Catálogo y estado de las reglas del asistente de formularios.
+///
+/// La lógica de cada regla vive en el backend; esta tabla permite activarlas,
+/// desactivarlas y ordenarlas sin recompilar. El catálogo se asegura al vuelo
+/// para que una base recién sembrada también tenga las reglas.
+model ReglaAsistente {
+  id           Int      @id @default(autoincrement())
+  codigo       String   @unique
+  ambito       String
+  titulo       String
+  detalle      String
+  tono         String
+  activo       Boolean  @default(true)
+  orden        Int      @default(0)
+  actualizadoEn DateTime @default(now()) @updatedAt @map("actualizado_en")
+
+  @@index([ambito, activo, orden])
+  @@map("REGLA_ASISTENTE")
+}

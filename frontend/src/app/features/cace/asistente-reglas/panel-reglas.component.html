@@ -1,0 +1,84 @@
+<app-layout
+  [userName]="nombreUsuario()"
+  [rol]="rol()"
+  [capacidades]="capacidades()"
+  homeRoute="/panel"
+  (logout)="logout()"
+>
+  <main class="content panel-reglas">
+    <p>
+      <a class="link-button" routerLink="/panel">← Volver al panel de la CACE</a>
+    </p>
+
+    <section class="welcome">
+      <div class="welcome-top">
+        <div class="welcome-text">
+          <h1>Reglas del asistente</h1>
+          <p>
+            Activa, desactiva y ordena las reglas que el backend aplica al revisar los formularios
+            de solicitudes, planificación y Buscar par.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    @if (error()) {
+      <div class="alert alert-error" role="alert">{{ error() }}</div>
+    }
+    @if (ok()) {
+      <div class="alert alert-success" role="status">{{ ok() }}</div>
+    }
+
+    @if (cargando()) {
+      <p class="muted"><span class="spinner" aria-hidden="true"></span> Cargando reglas…</p>
+    } @else if (grupos().length === 0) {
+      <section class="card">
+        <p class="muted">No hay reglas disponibles.</p>
+      </section>
+    } @else {
+      @for (grupo of grupos(); track grupo.ambito) {
+        <section class="card reglas-grupo">
+          <div class="card-head">
+            <h2>{{ grupo.titulo }}</h2>
+            <span class="card-head-count">{{ grupo.reglas.length }} reglas</span>
+          </div>
+          <ul class="reglas-lista">
+            @for (regla of grupo.reglas; track regla.codigo) {
+              <li class="regla-fila" [class.regla-inactiva]="!regla.activo">
+                <div class="regla-info">
+                  <div class="regla-titulo">
+                    <span class="asistente-codigo">{{ regla.codigo }}</span>
+                    <strong>{{ regla.titulo }}</strong>
+                    <span class="regla-tono">{{ regla.tono }}</span>
+                  </div>
+                  <p>{{ regla.detalle }}</p>
+                </div>
+                <div class="regla-controles">
+                  <label class="regla-orden">
+                    <span>Orden</span>
+                    <input
+                      type="number"
+                      min="0"
+                      [value]="regla.orden"
+                      [disabled]="guardando() === regla.codigo"
+                      (change)="cambiarOrden(regla, $any($event.target).valueAsNumber)"
+                    />
+                  </label>
+                  <label class="regla-activo">
+                    <input
+                      type="checkbox"
+                      [checked]="regla.activo"
+                      [disabled]="guardando() === regla.codigo"
+                      (change)="cambiarActivo(regla, $any($event.target).checked)"
+                    />
+                    <span>Activa</span>
+                  </label>
+                </div>
+              </li>
+            }
+          </ul>
+        </section>
+      }
+    }
+  </main>
+</app-layout>

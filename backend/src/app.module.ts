@@ -29,6 +29,7 @@ import { InvitacionesClaseModule } from './invitaciones-clase/invitaciones-clase
 import { AnunciosModule } from './anuncios/anuncios.module';
 import { ConvocatoriasModule } from './convocatorias/convocatorias.module';
 import { SolicitudesColaboracionModule } from './solicitudes-colaboracion/solicitudes-colaboracion.module';
+import { AsistenteReglasModule } from './asistente-reglas/asistente-reglas.module';
 
 @Module({
   imports: [
@@ -61,6 +62,8 @@ import { SolicitudesColaboracionModule } from './solicitudes-colaboracion/solici
     ConvocatoriasModule,
     // Solicitudes directas de colaboración (fase 5).
     SolicitudesColaboracionModule,
+    // Reglas del asistente de formularios.
+    AsistenteReglasModule,
   ],
   controllers: [AppController],
   providers: [AppService, MetricasMiddleware],

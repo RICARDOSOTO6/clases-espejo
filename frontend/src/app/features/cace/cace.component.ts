@@ -253,6 +253,12 @@ export class CaceComponent implements OnInit, OnDestroy {
         ruta: '/panel/cace/anuncios',
         capacidades: ['publicarAnuncios'],
       },
+      {
+        id: 'asistente-reglas',
+        etiqueta: 'Reglas del asistente',
+        ruta: '/panel/cace/asistente-reglas',
+        capacidades: ['gestionarAsistenteReglas'],
+      },
     ];
 
     return modulos.filter((modulo) => {

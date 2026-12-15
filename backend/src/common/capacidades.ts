@@ -61,6 +61,8 @@ export const CAPACIDADES = [
    * docentes. La tienen la presidencia y la secretaría de la CACE.
    */
   'moderarConvocatorias',
+  /** Activar, desactivar y ordenar las reglas del asistente de formularios. */
+  'gestionarAsistenteReglas',
   /** Crear y editar la plantilla del certificado. */
   'disenarCertificados',
   /** Firmar los certificados emitidos. */
@@ -102,6 +104,7 @@ const MATRIZ: Record<Rol, Capacidad[]> = {
     'publicarPremios',
     'publicarAnuncios',
     'moderarConvocatorias',
+    'gestionarAsistenteReglas',
     'disenarCertificados',
     'firmarCertificados',
     'anularCertificados',
@@ -114,6 +117,7 @@ const MATRIZ: Record<Rol, Capacidad[]> = {
     'publicarPremios',
     'publicarAnuncios',
     'moderarConvocatorias',
+    'gestionarAsistenteReglas',
     'solicitarBorradoInstitucion',
     'verRendimientoPiloto',
   ],

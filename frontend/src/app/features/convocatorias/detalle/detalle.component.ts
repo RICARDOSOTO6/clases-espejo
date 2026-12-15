@@ -7,10 +7,8 @@ import { AuthService } from '../../../core/services/auth.service';
 import { ConvocatoriasService } from '../../../core/services/convocatorias.service';
 import { LayoutComponent } from '../../../shared/components/layout/layout.component';
 import { AsistenteReglasComponent } from '../../../shared/components/asistente-reglas/asistente-reglas.component';
-import {
-  evaluarReglasPostulacion,
-  type ContextoAsistentePostulacion,
-} from '../../../core/utils/asistente-reglas-convocatorias';
+import { AsistenteReglasService } from '../../../core/services/asistente-reglas.service';
+import type { ContextoAsistentePostulacion } from '../../../core/utils/asistente-reglas';
 import type { SugerenciaAsistente } from '../../../core/utils/asistente-reglas';
 import { Publicacion } from '../../../core/models/convocatoria.models';
 import { extraerMensajeError } from '../../../core/utils/http-error.util';
@@ -49,6 +47,7 @@ const MENSAJE_MAXIMO = 1000;
 })
 export class DetalleConvocatoriaComponent implements OnDestroy {
   private readonly auth = inject(AuthService);
+  private readonly asistente = inject(AsistenteReglasService);
   private readonly service = inject(ConvocatoriasService);
   private readonly fb = inject(FormBuilder);
   private readonly ruta = inject(ActivatedRoute);
@@ -63,6 +62,7 @@ export class DetalleConvocatoriaComponent implements OnDestroy {
   readonly asistentePostulacionAbierto = signal(false);
   readonly sugerenciasPostulacion = signal<SugerenciaAsistente[]>([]);
   private asistentePostulacionSub?: Subscription;
+  private asistentePostulacionSeq = 0;
   readonly afiliaciones = signal<AfiliacionActual[]>([]);
   readonly etiquetaAfiliacion = etiquetaAfiliacion;
 
@@ -230,7 +230,21 @@ export class DetalleConvocatoriaComponent implements OnDestroy {
       mensajeMinimo: MENSAJE_MINIMO,
       mensajeMaximo: MENSAJE_MAXIMO,
     };
-    this.sugerenciasPostulacion.set(evaluarReglasPostulacion(contexto));
+    const secuencia = ++this.asistentePostulacionSeq;
+    this.asistente
+      .evaluar('POSTULACION', contexto as unknown as Record<string, unknown>)
+      .subscribe({
+        next: (respuesta) => {
+          if (secuencia === this.asistentePostulacionSeq) {
+            this.sugerenciasPostulacion.set(respuesta.sugerencias);
+          }
+        },
+        error: () => {
+          if (secuencia === this.asistentePostulacionSeq) {
+            this.sugerenciasPostulacion.set([]);
+          }
+        },
+      });
   }
 
   postularse(): void {

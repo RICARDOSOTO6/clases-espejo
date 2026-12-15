@@ -43,6 +43,8 @@ const PREFIJOS_API_CONOCIDOS = [
   '/convocatorias',
   // Solicitudes directas de colaboración (fase 5).
   '/solicitudes-colaboracion',
+  // Reglas del asistente: GET /asistente-reglas es API y no una pantalla.
+  '/asistente-reglas',
   // El tablón de anuncios (fase 3): `/anuncios` es la página del tablero **y**
   // la ruta de la API que la alimenta. Sin esta línea, la llamada de la propia
   // página recibía el `index.html` en lugar del JSON (la navegación del
