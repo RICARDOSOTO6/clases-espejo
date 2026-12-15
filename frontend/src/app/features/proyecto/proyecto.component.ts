@@ -377,6 +377,7 @@ export class ProyectoComponent implements OnInit, OnDestroy {
 
     this.asistentePlanSub = this.planificacionForm.valueChanges.subscribe(() => {
       if (this.asistentePlanAbierto()) this.actualizarAsistentePlan();
+      else if (this.sugerenciasPlan().length > 0) this.sugerenciasPlan.set([]);
     });
     this.cargar();
     this.cargarSesiones();

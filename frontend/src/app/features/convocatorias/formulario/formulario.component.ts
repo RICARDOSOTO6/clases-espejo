@@ -114,6 +114,7 @@ export class FormularioConvocatoriaComponent implements OnDestroy {
     this.cargarAfiliaciones();
     this.asistentePublicacionSub = this.formulario.valueChanges.subscribe(() => {
       if (this.asistentePublicacionAbierto()) this.actualizarAsistentePublicacion();
+      else if (this.sugerenciasPublicacion().length > 0) this.sugerenciasPublicacion.set([]);
     });
     if (this.id !== null) {
       this.editando.set(true);

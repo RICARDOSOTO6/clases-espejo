@@ -31,24 +31,14 @@
     }
 
     <form [formGroup]="formulario" (ngSubmit)="guardar(true)">
-      <div class="asistente-acciones-form">
-        <button
-          type="button"
-          class="btn btn-secondary"
-          (click)="alternarAsistentePublicacion()"
-          [attr.aria-expanded]="asistentePublicacionAbierto()"
-        >
-          {{ asistentePublicacionAbierto() ? 'Ocultar asistente' : 'Ayudarme a completar' }}
-        </button>
-      </div>
-      @if (asistentePublicacionAbierto()) {
-        <app-asistente-reglas
-          titulo="Revisión de tu publicación"
-          [sugerencias]="sugerenciasPublicacion()"
-          (aplicar)="aplicarSugerenciaPublicacion($event)"
-          (cerrar)="cerrarAsistentePublicacion()"
-        />
-      }
+      <app-asistente-reglas
+        titulo="Revisión de tu publicación"
+        [sugerencias]="sugerenciasPublicacion()"
+        [abierto]="asistentePublicacionAbierto()"
+        (abrir)="alternarAsistentePublicacion()"
+        (aplicar)="aplicarSugerenciaPublicacion($event)"
+        (cerrar)="cerrarAsistentePublicacion()"
+      />
       <section class="card">
         <div class="card-head"><h2>La clase</h2></div>
         @if (afiliaciones().length > 1) {

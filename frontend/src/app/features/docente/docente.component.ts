@@ -479,6 +479,7 @@ export class DocenteComponent implements OnInit, OnDestroy {
     this.cargarDatos();
     this.asistenteSolicitudSub = this.solicitudForm.valueChanges.subscribe(() => {
       if (this.asistenteSolicitudAbierto()) this.actualizarAsistenteSolicitud();
+      else if (this.sugerenciasSolicitud().length > 0) this.sugerenciasSolicitud.set([]);
     });
   }
 

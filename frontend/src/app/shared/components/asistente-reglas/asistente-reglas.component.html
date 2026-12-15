@@ -1,46 +1,92 @@
-<section class="asistente-reglas" aria-label="Asistente de reglas">
-  <header class="asistente-cabecera">
-    <div>
-      <p class="asistente-eyebrow">Asistente de reglas</p>
-      <h3>{{ titulo() }}</h3>
-      <p class="asistente-intro">{{ introduccion() }}</p>
-    </div>
-    <button
-      type="button"
-      class="btn btn-secondary asistente-cerrar"
-      (click)="cerrar.emit()"
-      aria-label="Cerrar el asistente de reglas"
-    >
-      Cerrar
-    </button>
-  </header>
-
-  <p class="asistente-resumen" aria-live="polite">{{ resumen() }}</p>
-
-  <ul class="asistente-lista">
-    @for (sugerencia of sugerencias(); track sugerencia.codigo) {
-      <li
-        class="asistente-item"
-        [class.asistente-item--error]="sugerencia.tono === 'error'"
-        [class.asistente-item--aviso]="sugerencia.tono === 'aviso'"
-        [class.asistente-item--sugerencia]="sugerencia.tono === 'sugerencia'"
-        [class.asistente-item--ok]="sugerencia.tono === 'ok'"
-      >
-        <div class="asistente-item-cabecera">
-          <span class="asistente-codigo">{{ sugerencia.codigo }}</span>
-          <strong>{{ sugerencia.titulo }}</strong>
-        </div>
-        <p>{{ sugerencia.detalle }}</p>
-        @if (sugerencia.parche) {
-          <button
-            type="button"
-            class="btn btn-secondary asistente-aplicar"
-            (click)="aplicarSugerencia(sugerencia)"
-          >
-            {{ sugerencia.accion ?? 'Aplicar' }}
-          </button>
-        }
-      </li>
-    }
-  </ul>
+<section class="asistente-barra" aria-label="Asistente de reglas">
+  <div class="asistente-barra-texto">
+    <span class="asistente-eyebrow">Asistente de reglas</span>
+    <strong>{{ titulo() }}</strong>
+    <span class="asistente-barra-resumen">{{ resumen() }}</span>
+  </div>
+  <button
+    type="button"
+    class="btn btn-secondary asistente-barra-btn"
+    (click)="abrirPanel()"
+    [attr.aria-expanded]="abierto()"
+  >
+    Revisar
+  </button>
 </section>
+
+@if (abierto()) {
+  <aside
+    class="asistente-panel"
+    role="region"
+    aria-labelledby="asistente-panel-titulo"
+  >
+    <header class="asistente-cabecera">
+      <div>
+        <p class="asistente-eyebrow">Asistente de reglas</p>
+        <h3 id="asistente-panel-titulo">{{ titulo() }}</h3>
+        <p class="asistente-intro">{{ introduccion() }}</p>
+      </div>
+      <button
+        type="button"
+        class="btn btn-secondary asistente-cerrar"
+        (click)="cerrarPanel()"
+        aria-label="Cerrar el asistente de reglas"
+      >
+        Cerrar
+      </button>
+    </header>
+
+    <p class="asistente-resumen" aria-live="polite">{{ resumen() }}</p>
+
+    @if (pendientes().length === 0) {
+      <p class="asistente-vacio">
+        {{
+          sugerencias().length === 0
+            ? 'Sin observaciones por ahora.'
+            : 'No hay correcciones pendientes. Puedes guardar el formulario.'
+        }}
+      </p>
+    } @else {
+      <ul class="asistente-lista">
+        @for (sugerencia of visibles(); track sugerencia.codigo) {
+          <li
+            class="asistente-item"
+            [class.asistente-item--error]="sugerencia.tono === 'error'"
+            [class.asistente-item--aviso]="sugerencia.tono === 'aviso'"
+            [class.asistente-item--sugerencia]="sugerencia.tono === 'sugerencia'"
+            [class.asistente-item--ok]="sugerencia.tono === 'ok'"
+          >
+            <div class="asistente-item-cabecera">
+              <span class="asistente-codigo">{{ sugerencia.codigo }}</span>
+              <strong>{{ sugerencia.titulo }}</strong>
+            </div>
+            <p>{{ sugerencia.detalle }}</p>
+            @if (sugerencia.parche) {
+              <button
+                type="button"
+                class="btn btn-secondary asistente-aplicar"
+                (click)="aplicarSugerencia(sugerencia)"
+              >
+                {{ sugerencia.accion ?? 'Aplicar' }}
+              </button>
+            }
+          </li>
+        }
+      </ul>
+
+      @if (ocultas() > 0) {
+        <button
+          type="button"
+          class="btn btn-secondary asistente-ver-todas"
+          (click)="alternarTodas()"
+        >
+          {{
+            mostrarTodas()
+              ? 'Ver solo las principales'
+              : 'Ver las ' + ocultas() + ' restantes'
+          }}
+        </button>
+      }
+    }
+  </aside>
+}

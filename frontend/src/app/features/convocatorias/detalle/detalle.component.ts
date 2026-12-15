@@ -107,6 +107,7 @@ export class DetalleConvocatoriaComponent implements OnDestroy {
     this.cargarAfiliaciones();
     this.asistentePostulacionSub = this.formulario.valueChanges.subscribe(() => {
       if (this.asistentePostulacionAbierto()) this.actualizarAsistentePostulacion();
+      else if (this.sugerenciasPostulacion().length > 0) this.sugerenciasPostulacion.set([]);
     });
     const id = Number(this.ruta.snapshot.paramMap.get('id'));
     if (!Number.isFinite(id) || id <= 0) {
