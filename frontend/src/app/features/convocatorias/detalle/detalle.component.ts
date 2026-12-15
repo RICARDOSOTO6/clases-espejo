@@ -1,10 +1,17 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, OnDestroy, computed, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { HttpErrorResponse } from '@angular/common/http';
+import { Subscription } from 'rxjs';
 import { AuthService } from '../../../core/services/auth.service';
 import { ConvocatoriasService } from '../../../core/services/convocatorias.service';
 import { LayoutComponent } from '../../../shared/components/layout/layout.component';
+import { AsistenteReglasComponent } from '../../../shared/components/asistente-reglas/asistente-reglas.component';
+import {
+  evaluarReglasPostulacion,
+  type ContextoAsistentePostulacion,
+} from '../../../core/utils/asistente-reglas-convocatorias';
+import type { SugerenciaAsistente } from '../../../core/utils/asistente-reglas';
 import { Publicacion } from '../../../core/models/convocatoria.models';
 import { extraerMensajeError } from '../../../core/utils/http-error.util';
 import { fechaHoraLarga, fechaLarga, fechaTexto } from '../../../core/utils/fecha.util';
@@ -36,11 +43,11 @@ const MENSAJE_MAXIMO = 1000;
  */
 @Component({
   selector: 'app-convocatorias-detalle',
-  imports: [ReactiveFormsModule, RouterLink, LayoutComponent],
+  imports: [ReactiveFormsModule, RouterLink, LayoutComponent, AsistenteReglasComponent],
   templateUrl: './detalle.component.html',
   styleUrl: '../convocatorias.css',
 })
-export class DetalleConvocatoriaComponent {
+export class DetalleConvocatoriaComponent implements OnDestroy {
   private readonly auth = inject(AuthService);
   private readonly service = inject(ConvocatoriasService);
   private readonly fb = inject(FormBuilder);
@@ -53,6 +60,9 @@ export class DetalleConvocatoriaComponent {
   readonly exito = signal<string | null>(null);
   readonly enviando = signal(false);
   readonly mostrarPostulacion = signal(false);
+  readonly asistentePostulacionAbierto = signal(false);
+  readonly sugerenciasPostulacion = signal<SugerenciaAsistente[]>([]);
+  private asistentePostulacionSub?: Subscription;
   readonly afiliaciones = signal<AfiliacionActual[]>([]);
   readonly etiquetaAfiliacion = etiquetaAfiliacion;
 
@@ -95,6 +105,9 @@ export class DetalleConvocatoriaComponent {
 
   constructor() {
     this.cargarAfiliaciones();
+    this.asistentePostulacionSub = this.formulario.valueChanges.subscribe(() => {
+      if (this.asistentePostulacionAbierto()) this.actualizarAsistentePostulacion();
+    });
     const id = Number(this.ruta.snapshot.paramMap.get('id'));
     if (!Number.isFinite(id) || id <= 0) {
       this.cargando.set(false);
@@ -169,12 +182,55 @@ export class DetalleConvocatoriaComponent {
         `podría aportar ${p?.materia ?? 'la materia'} desde mi grupo.`,
     });
     this.errorAccion.set(null);
+    this.asistentePostulacionAbierto.set(false);
     this.mostrarPostulacion.set(true);
   }
 
   cerrarPostulacion(): void {
+    this.asistentePostulacionAbierto.set(false);
     this.mostrarPostulacion.set(false);
     this.errorAccion.set(null);
+  }
+
+  ngOnDestroy(): void {
+    this.asistentePostulacionSub?.unsubscribe();
+  }
+
+  alternarAsistentePostulacion(): void {
+    if (this.asistentePostulacionAbierto()) {
+      this.asistentePostulacionAbierto.set(false);
+      return;
+    }
+    this.asistentePostulacionAbierto.set(true);
+    this.actualizarAsistentePostulacion();
+  }
+
+  cerrarAsistentePostulacion(): void {
+    this.asistentePostulacionAbierto.set(false);
+  }
+
+  aplicarSugerenciaPostulacion(sugerencia: SugerenciaAsistente): void {
+    if (!sugerencia.parche) return;
+    for (const [campo, valor] of Object.entries(sugerencia.parche)) {
+      const control = this.formulario.get(campo);
+      if (!control) continue;
+      control.setValue(valor);
+      control.markAsDirty();
+    }
+    this.actualizarAsistentePostulacion();
+  }
+
+  private actualizarAsistentePostulacion(): void {
+    const v = this.formulario.getRawValue();
+    const contexto: ContextoAsistentePostulacion = {
+      tituloPublicacion: this.publicacion()?.titulo ?? '',
+      mensaje: v.mensaje ?? '',
+      afiliacionesIds: this.afiliaciones().map((a) => a.id),
+      afiliacionSeleccionadaId: v.docenteInstitucionId ?? null,
+      mensajeMinimo: MENSAJE_MINIMO,
+      mensajeMaximo: MENSAJE_MAXIMO,
+    };
+    this.sugerenciasPostulacion.set(evaluarReglasPostulacion(contexto));
   }
 
   postularse(): void {
@@ -201,6 +257,7 @@ export class DetalleConvocatoriaComponent {
           this.publicacion.set(actualizada);
           this.enviando.set(false);
           this.mostrarPostulacion.set(false);
+          this.asistentePostulacionAbierto.set(false);
           this.exito.set(
             'Tu postulación quedó enviada. Quien publicó la clase la verá en «Mis publicaciones» y te responderá.',
           );

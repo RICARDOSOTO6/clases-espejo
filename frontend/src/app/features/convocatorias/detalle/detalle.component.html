@@ -159,6 +159,24 @@
             </button>
           } @else {
             <form [formGroup]="formulario" (ngSubmit)="postularse()">
+              <div class="asistente-acciones-form">
+                <button
+                  type="button"
+                  class="btn btn-secondary"
+                  (click)="alternarAsistentePostulacion()"
+                  [attr.aria-expanded]="asistentePostulacionAbierto()"
+                >
+                  {{ asistentePostulacionAbierto() ? 'Ocultar asistente' : 'Ayudarme a completar' }}
+                </button>
+              </div>
+              @if (asistentePostulacionAbierto()) {
+                <app-asistente-reglas
+                  titulo="Revisión de tu postulación"
+                  [sugerencias]="sugerenciasPostulacion()"
+                  (aplicar)="aplicarSugerenciaPostulacion($event)"
+                  (cerrar)="cerrarAsistentePostulacion()"
+                />
+              }
               @if (afiliaciones().length > 1) {
                 <div class="form-field">
                   <label for="postulacion-afiliacion">¿Desde dónde te postulas?</label>

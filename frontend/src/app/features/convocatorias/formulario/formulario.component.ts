@@ -1,10 +1,17 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, OnDestroy, computed, inject, signal } from '@angular/core';
 import { FormArray, FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { HttpErrorResponse } from '@angular/common/http';
+import { Subscription } from 'rxjs';
 import { AuthService } from '../../../core/services/auth.service';
 import { ConvocatoriasService } from '../../../core/services/convocatorias.service';
 import { LayoutComponent } from '../../../shared/components/layout/layout.component';
+import { AsistenteReglasComponent } from '../../../shared/components/asistente-reglas/asistente-reglas.component';
+import {
+  evaluarReglasPublicacion,
+  type ContextoAsistentePublicacion,
+} from '../../../core/utils/asistente-reglas-convocatorias';
+import type { SugerenciaAsistente } from '../../../core/utils/asistente-reglas';
 import {
   MODALIDADES_PUBLICACION,
   NIVELES_PUBLICACION,
@@ -35,11 +42,11 @@ const OBJETIVO_MAXIMO = 2000;
  */
 @Component({
   selector: 'app-convocatorias-formulario',
-  imports: [ReactiveFormsModule, RouterLink, LayoutComponent],
+  imports: [ReactiveFormsModule, RouterLink, LayoutComponent, AsistenteReglasComponent],
   templateUrl: './formulario.component.html',
   styleUrl: '../convocatorias.css',
 })
-export class FormularioConvocatoriaComponent {
+export class FormularioConvocatoriaComponent implements OnDestroy {
   private readonly auth = inject(AuthService);
   private readonly service = inject(ConvocatoriasService);
   private readonly fb = inject(FormBuilder);
@@ -60,6 +67,9 @@ export class FormularioConvocatoriaComponent {
   readonly aviso = signal<string | null>(null);
   readonly afiliaciones = signal<AfiliacionActual[]>([]);
   readonly etiquetaAfiliacion = etiquetaAfiliacion;
+  readonly asistentePublicacionAbierto = signal(false);
+  readonly sugerenciasPublicacion = signal<SugerenciaAsistente[]>([]);
+  private asistentePublicacionSub?: Subscription;
 
   readonly nombreUsuario = computed(() => {
     const u = this.auth.currentUser();
@@ -102,10 +112,17 @@ export class FormularioConvocatoriaComponent {
 
   constructor() {
     this.cargarAfiliaciones();
+    this.asistentePublicacionSub = this.formulario.valueChanges.subscribe(() => {
+      if (this.asistentePublicacionAbierto()) this.actualizarAsistentePublicacion();
+    });
     if (this.id !== null) {
       this.editando.set(true);
       this.cargar(this.id);
     }
+  }
+
+  ngOnDestroy(): void {
+    this.asistentePublicacionSub?.unsubscribe();
   }
 
   private cargarAfiliaciones(): void {
@@ -194,6 +211,55 @@ export class FormularioConvocatoriaComponent {
     }
     if (this.sesiones.length === 0) this.agregarSesion();
     this.editando.set(true);
+  }
+
+  alternarAsistentePublicacion(): void {
+    if (this.asistentePublicacionAbierto()) {
+      this.asistentePublicacionAbierto.set(false);
+      return;
+    }
+    this.asistentePublicacionAbierto.set(true);
+    this.actualizarAsistentePublicacion();
+  }
+
+  cerrarAsistentePublicacion(): void {
+    this.asistentePublicacionAbierto.set(false);
+  }
+
+  aplicarSugerenciaPublicacion(sugerencia: SugerenciaAsistente): void {
+    if (!sugerencia.parche) return;
+    for (const [campo, valor] of Object.entries(sugerencia.parche)) {
+      const control = this.formulario.get(campo);
+      if (!control) continue;
+      control.setValue(valor);
+      control.markAsDirty();
+    }
+    this.actualizarAsistentePublicacion();
+  }
+
+  private actualizarAsistentePublicacion(): void {
+    const v = this.formulario.getRawValue();
+    const sesiones = (v.sesiones ?? []).map((sesion) => ({
+      titulo: sesion?.['titulo'] ?? '',
+      fecha: sesion?.['fecha'] ?? '',
+      enlaceVirtual: sesion?.['enlaceVirtual'] ?? '',
+    }));
+    const contexto: ContextoAsistentePublicacion = {
+      afiliaciones: this.afiliaciones().map((a) => ({
+        id: a.id,
+        nombre: etiquetaAfiliacion(a),
+      })),
+      afiliacionSeleccionadaId: v.docenteInstitucionId ?? null,
+      titulo: v.titulo ?? '',
+      materia: v.materia ?? '',
+      nivelEducativo: v.nivelEducativo ?? '',
+      objetivo: v.objetivo ?? '',
+      fechaInicio: v.fechaInicio ?? '',
+      fechaFin: v.fechaFin ?? '',
+      fechaHoy: hoyTexto(),
+      sesiones,
+    };
+    this.sugerenciasPublicacion.set(evaluarReglasPublicacion(contexto));
   }
 
   guardar(publicar: boolean): void {
