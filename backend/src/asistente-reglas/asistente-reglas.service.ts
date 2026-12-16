@@ -21,6 +21,11 @@ import {
   type ContextoAsistenteSolicitud,
   type SugerenciaAsistente,
 } from './reglas.logic';
+import {
+  responderEntrevistaSolicitud,
+  type ContextoEntrevistaSolicitud,
+  type RespuestaEntrevista,
+} from './entrevista.logic';
 
 function texto(valor: unknown): string {
   return typeof valor === 'string' ? valor : '';
@@ -109,6 +114,13 @@ export class AsistenteReglasService implements OnModuleInit {
     };
   }
 
+  entrevista(contexto: Record<string, unknown>): RespuestaEntrevista {
+    if (!contexto || typeof contexto !== 'object' || Array.isArray(contexto)) {
+      throw new BadRequestException('El contexto del asistente no es válido.');
+    }
+    return responderEntrevistaSolicitud(this.contextoEntrevista(contexto));
+  }
+
   async listar() {
     await this.asegurarCatalogo();
     return this.prisma.reglaAsistente.findMany({
@@ -166,6 +178,42 @@ export class AsistenteReglasService implements OnModuleInit {
       case 'PUBLICACION':
         return evaluarReglasPublicacion(this.contextoPublicacion(contexto));
     }
+  }
+
+  private contextoEntrevista(
+    raw: Record<string, unknown>,
+  ): ContextoEntrevistaSolicitud {
+    const valoresRaw = objetos([raw['valores']])[0] ?? {};
+    const id = (valor: unknown): number | null =>
+      typeof valor === 'number' ? valor : null;
+    return {
+      asignaciones: objetos(raw['asignaciones']).map((item) => ({
+        id: numero(item['id']),
+        etiqueta: texto(item['etiqueta']),
+        institucion: texto(item['institucion']),
+        materia: texto(item['materia']),
+      })),
+      instituciones: objetos(raw['instituciones']).map((item) => ({
+        id: numero(item['id']),
+        etiqueta: texto(item['etiqueta']),
+        tipo: texto(item['tipo']),
+      })),
+      docentesRed: objetos(raw['docentesRed']).map((item) => ({
+        usuarioId: numero(item['usuarioId']),
+        etiqueta: texto(item['etiqueta']),
+      })),
+      valores: {
+        asignacionOrigenId: id(valoresRaw['asignacionOrigenId']),
+        institucionDestinoId: id(valoresRaw['institucionDestinoId']),
+        docenteDestinoUsuarioId: id(valoresRaw['docenteDestinoUsuarioId']),
+        fechaPropuesta: texto(valoresRaw['fechaPropuesta']),
+        titulo: texto(valoresRaw['titulo']),
+        objetivo: texto(valoresRaw['objetivo']),
+      },
+      fechaHoy: texto(raw['fechaHoy']),
+      fechaMinima: texto(raw['fechaMinima']),
+      diasMinimos: numero(raw['diasMinimos'], 8),
+    };
   }
 
   private contextoSolicitud(

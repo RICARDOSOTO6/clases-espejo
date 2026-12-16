@@ -1,0 +1,152 @@
+<section class="entrevista" aria-label="Asistente de reglas">
+  <header class="entrevista-cabecera">
+    <div>
+      <p class="asistente-eyebrow">Asistente de reglas</p>
+      <h2>Te ayudo a completar la solicitud</h2>
+    </div>
+    <button type="button" class="btn btn-secondary entrevista-salir" (click)="salirDelAsistente()">
+      Salir del asistente
+    </button>
+  </header>
+
+  @if (error()) {
+    <div class="alert alert-error" role="alert">{{ error() }}</div>
+  }
+
+  @if (cargando() && !respuesta()) {
+    <p class="muted">
+      <span class="spinner" aria-hidden="true"></span> Preparando la siguiente pregunta…
+    </p>
+  } @else if (respuesta(); as r) {
+    @if (!r.completado) {
+      <div class="entrevista-progreso">
+        <div class="entrevista-progreso-texto">
+          <span>Paso {{ r.paso }} de {{ r.total }}</span>
+          <span class="entrevista-progreso-barra" aria-hidden="true">
+            <span [style.width.%]="porcentaje()"></span>
+          </span>
+        </div>
+        <h3>{{ r.pregunta }}</h3>
+        @if (r.ayuda) {
+          <p class="entrevista-ayuda">{{ r.ayuda }}</p>
+        }
+        @if (r.aviso) {
+          <div class="alert alert-warning" role="status">{{ r.aviso }}</div>
+        }
+      </div>
+
+      @if (r.requiereVolverAlFormulario) {
+        <div class="alert alert-info">
+          No hay docentes de la Comunidad cargados para elegir aquí. Vuelve al formulario, elige el
+          destino y podrás seleccionar al docente.
+        </div>
+        <button type="button" class="btn btn-primary" (click)="salirDelAsistente()">
+          Volver al formulario
+        </button>
+      } @else {
+        @if (r.opciones && r.opciones.length > 0) {
+          <div class="entrevista-opciones" role="group" aria-label="Respuestas sugeridas">
+            @for (opcion of r.opciones; track opcion.valor) {
+              <button
+                type="button"
+                class="entrevista-opcion"
+                (click)="elegirOpcion(opcion)"
+                [disabled]="cargando()"
+              >
+                {{ opcion.etiqueta }}
+              </button>
+            }
+          </div>
+        }
+
+        @if (r.tipo === 'fecha' && r.permiteTexto) {
+          <div class="entrevista-respuesta">
+            <label for="entrevista-fecha">O escribe otra fecha</label>
+            <div class="entrevista-fila">
+              <input
+                id="entrevista-fecha"
+                type="date"
+                [value]="fecha()"
+                (input)="fecha.set($any($event.target).value)"
+                [disabled]="cargando()"
+              />
+              <button
+                type="button"
+                class="btn btn-secondary"
+                (click)="enviarFecha()"
+                [disabled]="!puedeEnviarFecha() || cargando()"
+              >
+                Usar esta fecha
+              </button>
+            </div>
+          </div>
+        }
+
+        @if (r.tipo === 'objetivo' && r.permiteTexto) {
+          <div class="entrevista-respuesta">
+            <label for="entrevista-titulo">O escribe tu propio título y objetivo</label>
+            <div class="entrevista-campos">
+              <input
+                id="entrevista-titulo"
+                type="text"
+                placeholder="Título de la clase"
+                [value]="titulo()"
+                (input)="titulo.set($any($event.target).value)"
+                [disabled]="cargando()"
+              />
+              <textarea
+                id="entrevista-objetivo"
+                rows="3"
+                placeholder="¿Qué quieres lograr con la clase?"
+                [value]="objetivo()"
+                (input)="objetivo.set($any($event.target).value)"
+                [disabled]="cargando()"
+              ></textarea>
+              <button
+                type="button"
+                class="btn btn-secondary"
+                (click)="enviarObjetivo()"
+                [disabled]="!puedeEnviarObjetivo() || cargando()"
+              >
+                Usar mis respuestas
+              </button>
+            </div>
+          </div>
+        }
+
+        @if (cargando()) {
+          <p class="muted">
+            <span class="spinner" aria-hidden="true"></span> Guardando tu respuesta…
+          </p>
+        }
+      }
+    } @else {
+      <div class="entrevista-final">
+        <p class="entrevista-listo">Listo. Revisa lo que quedó preparado:</p>
+        <dl class="entrevista-resumen">
+          @for (item of r.resumen ?? []; track item.etiqueta) {
+            <div>
+              <dt>{{ item.etiqueta }}</dt>
+              <dd>{{ item.valor }}</dd>
+            </div>
+          }
+        </dl>
+        @if (r.avisos && r.avisos.length > 0) {
+          <div class="alert alert-warning" role="status">
+            <strong>Antes de guardar:</strong>
+            <ul>
+              @for (aviso of r.avisos; track aviso.codigo) {
+                <li>{{ aviso.detalle }}</li>
+              }
+            </ul>
+          </div>
+        }
+        <div class="form-grid-actions">
+          <button type="button" class="btn btn-primary" (click)="salirDelAsistente()">
+            Volver al formulario
+          </button>
+        </div>
+      </div>
+    }
+  }
+</section>

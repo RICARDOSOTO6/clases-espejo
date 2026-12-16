@@ -358,198 +358,217 @@
 }
 
 @if (showSolicitudModal()) {
-  <app-modal
-    [title]="editandoSolicitud ? 'Editar solicitud' : 'Nueva solicitud'"
-    size="md"
-    (cerrado)="closeSolicitudModal()"
-  >
-    <p class="modal-subtitulo">
-      {{
-        editandoSolicitud
-          ? 'Actualiza la propuesta de clase espejo.'
-          : 'Envía una propuesta de clase espejo.'
-      }}
-    </p>
-    <form class="solicitud-form" [formGroup]="solicitudForm" (ngSubmit)="submitSolicitud()">
-      <app-asistente-reglas
-        titulo="Revisión de tu solicitud"
-        [sugerencias]="sugerenciasSolicitud()"
-        [abierto]="asistenteSolicitudAbierto()"
-        (abrir)="alternarAsistenteSolicitud()"
-        (aplicar)="aplicarSugerenciaSolicitud($event)"
-        (cerrar)="cerrarAsistenteSolicitud()"
-      />
-      <div class="form-field">
-        <label for="s-origen">Materia de origen (tu asignación)</label>
-        <select id="s-origen" formControlName="asignacionOrigenId">
-          <option [ngValue]="null" disabled>Selecciona una asignación</option>
-          @for (a of asignaciones(); track a.id) {
-            <option [ngValue]="a.id">{{ nombreAsignacion(a) }}</option>
-          }
-        </select>
-      </div>
-
-      <div class="form-field">
-        <label for="s-destino">Institución destino</label>
-        <select id="s-destino" formControlName="institucionDestinoId" (change)="onDestinoChange()">
-          <option [ngValue]="null" disabled>Selecciona una institución</option>
-          @for (i of instituciones(); track i.id) {
-            <option [ngValue]="i.id">
-              {{
-                i.tipo === 'COMUNIDAD'
-                  ? i.nombre + ' — elegir docente'
-                  : i.nombre + ' (' + i.pais + ')'
-              }}
-            </option>
-          }
-        </select>
-      </div>
-
-      @if (destinoEsLaRed()) {
-        <!-- La red no asigna a nadie. Se busca y se elige una persona. -->
-        <div class="form-field selector-docentes">
-          <div class="selector-cabecera">
-            <label for="s-docente-red">Docente de la Comunidad</label>
-            <span class="selector-cuenta">
-              {{ docentesDeLaRed().length }} de {{ totalDocentesRed() }}
+  <app-modal [title]="tituloModalSolicitud()" size="md" (cerrado)="closeSolicitudModal()">
+    @if (!modoAsistenteSolicitud()) {
+      <p class="modal-subtitulo">
+        {{
+          editandoSolicitud
+            ? 'Actualiza la propuesta de clase espejo.'
+            : 'Envía una propuesta de clase espejo.'
+        }}
+      </p>
+      <form class="solicitud-form" [formGroup]="solicitudForm" (ngSubmit)="submitSolicitud()">
+        <div class="asistente-barra" aria-label="Asistente de reglas">
+          <div class="asistente-barra-texto">
+            <span class="asistente-eyebrow">Asistente de reglas</span>
+            <strong>¿Te ayudo a completarla?</strong>
+            <span class="asistente-barra-resumen">
+              Te haré unas preguntas breves, una por una.
             </span>
           </div>
-          <div class="input-busqueda">
-            <svg
-              viewBox="0 0 24 24"
-              width="18"
-              height="18"
-              aria-hidden="true"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.7"
-              stroke-linecap="round"
-            >
-              <circle cx="11" cy="11" r="7"></circle>
-              <path d="m20 20-4-4"></path>
-            </svg>
-            <input
-              id="s-docente-red"
-              type="search"
-              placeholder="Busca por nombre o materia"
-              (input)="buscarDocenteDeLaRed($any($event.target).value)"
-            />
-          </div>
-          <p class="field-hint">
-            La red de la CACE no asigna a nadie: elige tú al docente con el que quieres la clase.
-          </p>
+          <button
+            type="button"
+            class="btn btn-secondary asistente-barra-btn"
+            (click)="abrirAsistenteSolicitud()"
+          >
+            Comenzar
+          </button>
+        </div>
+        <div class="form-field">
+          <label for="s-origen">Materia de origen (tu asignación)</label>
+          <select id="s-origen" formControlName="asignacionOrigenId">
+            <option [ngValue]="null" disabled>Selecciona una asignación</option>
+            @for (a of asignaciones(); track a.id) {
+              <option [ngValue]="a.id">{{ nombreAsignacion(a) }}</option>
+            }
+          </select>
+        </div>
 
-          @if (buscandoDocente()) {
-            <p class="muted">Buscando…</p>
-          }
+        <div class="form-field">
+          <label for="s-destino">Institución destino</label>
+          <select
+            id="s-destino"
+            formControlName="institucionDestinoId"
+            (change)="onDestinoChange()"
+          >
+            <option [ngValue]="null" disabled>Selecciona una institución</option>
+            @for (i of instituciones(); track i.id) {
+              <option [ngValue]="i.id">
+                {{
+                  i.tipo === 'COMUNIDAD'
+                    ? i.nombre + ' — elegir docente'
+                    : i.nombre + ' (' + i.pais + ')'
+                }}
+              </option>
+            }
+          </select>
+        </div>
 
-          <div class="resultados-docente" role="list">
-            @for (d of docentesDeLaRed(); track d.usuarioId) {
-              <article
-                class="docente-opcion"
-                [class.elegido]="
-                  solicitudForm.controls.docenteDestinoUsuarioId.value === d.usuarioId
-                "
+        @if (destinoEsLaRed()) {
+          <!-- La red no asigna a nadie. Se busca y se elige una persona. -->
+          <div class="form-field selector-docentes">
+            <div class="selector-cabecera">
+              <label for="s-docente-red">Docente de la Comunidad</label>
+              <span class="selector-cuenta">
+                {{ docentesDeLaRed().length }} de {{ totalDocentesRed() }}
+              </span>
+            </div>
+            <div class="input-busqueda">
+              <svg
+                viewBox="0 0 24 24"
+                width="18"
+                height="18"
+                aria-hidden="true"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.7"
+                stroke-linecap="round"
               >
-                <span class="docente-opcion-avatar" aria-hidden="true">
-                  {{ iniciales(d.nombre) }}
-                </span>
-                <div class="docente-opcion-info">
-                  <strong>{{ d.nombre }}</strong>
-                  <span class="muted">
-                    {{ d.materias.length ? d.materias.join(' · ') : 'Sin materias declaradas' }}
-                  </span>
-                </div>
-                <button
-                  type="button"
-                  class="btn btn-secondary docente-opcion-btn"
-                  (click)="elegirDocenteDeLaRed(d)"
-                >
-                  {{
+                <circle cx="11" cy="11" r="7"></circle>
+                <path d="m20 20-4-4"></path>
+              </svg>
+              <input
+                id="s-docente-red"
+                type="search"
+                placeholder="Busca por nombre o materia"
+                (input)="buscarDocenteDeLaRed($any($event.target).value)"
+              />
+            </div>
+            <p class="field-hint">
+              La red de la CACE no asigna a nadie: elige tú al docente con el que quieres la clase.
+            </p>
+
+            @if (buscandoDocente()) {
+              <p class="muted">Buscando…</p>
+            }
+
+            <div class="resultados-docente" role="list">
+              @for (d of docentesDeLaRed(); track d.usuarioId) {
+                <article
+                  class="docente-opcion"
+                  [class.elegido]="
                     solicitudForm.controls.docenteDestinoUsuarioId.value === d.usuarioId
-                      ? 'Elegido'
-                      : 'Elegir'
-                  }}
-                </button>
-              </article>
-            } @empty {
-              <p class="muted">Nadie coincide con esa búsqueda.</p>
+                  "
+                >
+                  <span class="docente-opcion-avatar" aria-hidden="true">
+                    {{ iniciales(d.nombre) }}
+                  </span>
+                  <div class="docente-opcion-info">
+                    <strong>{{ d.nombre }}</strong>
+                    <span class="muted">
+                      {{ d.materias.length ? d.materias.join(' · ') : 'Sin materias declaradas' }}
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    class="btn btn-secondary docente-opcion-btn"
+                    (click)="elegirDocenteDeLaRed(d)"
+                  >
+                    {{
+                      solicitudForm.controls.docenteDestinoUsuarioId.value === d.usuarioId
+                        ? 'Elegido'
+                        : 'Elegir'
+                    }}
+                  </button>
+                </article>
+              } @empty {
+                <p class="muted">Nadie coincide con esa búsqueda.</p>
+              }
+            </div>
+
+            @if (hayMasDocentesRed()) {
+              <button
+                type="button"
+                class="btn btn-secondary cargar-mas-docentes"
+                [disabled]="cargandoMasDocentesRed()"
+                (click)="cargarMasDocentesRed()"
+              >
+                {{
+                  cargandoMasDocentesRed()
+                    ? 'Cargando…'
+                    : 'Cargar más docentes (' +
+                      docentesDeLaRed().length +
+                      ' de ' +
+                      totalDocentesRed() +
+                      ')'
+                }}
+              </button>
             }
           </div>
+        }
 
-          @if (hayMasDocentesRed()) {
-            <button
-              type="button"
-              class="btn btn-secondary cargar-mas-docentes"
-              [disabled]="cargandoMasDocentesRed()"
-              (click)="cargarMasDocentesRed()"
-            >
-              {{
-                cargandoMasDocentesRed()
-                  ? 'Cargando…'
-                  : 'Cargar más docentes (' +
-                    docentesDeLaRed().length +
-                    ' de ' +
-                    totalDocentesRed() +
-                    ')'
-              }}
-            </button>
-          }
+        <div class="form-field">
+          <label for="s-materia-destino">Materia destino (opcional)</label>
+          <select id="s-materia-destino" formControlName="materiaDestinoId">
+            <option [ngValue]="null">— Sin materia destino —</option>
+            @for (m of materiasDestino(); track m.id) {
+              <option [ngValue]="m.id">{{ m.nombre }} ({{ m.clave }})</option>
+            }
+          </select>
         </div>
-      }
 
-      <div class="form-field">
-        <label for="s-materia-destino">Materia destino (opcional)</label>
-        <select id="s-materia-destino" formControlName="materiaDestinoId">
-          <option [ngValue]="null">— Sin materia destino —</option>
-          @for (m of materiasDestino(); track m.id) {
-            <option [ngValue]="m.id">{{ m.nombre }} ({{ m.clave }})</option>
-          }
-        </select>
-      </div>
+        <div class="form-field">
+          <label for="s-titulo">Título</label>
+          <input id="s-titulo" type="text" formControlName="titulo" />
+        </div>
 
-      <div class="form-field">
-        <label for="s-titulo">Título</label>
-        <input id="s-titulo" type="text" formControlName="titulo" />
-      </div>
+        <div class="form-field">
+          <label for="s-objetivo">Objetivo</label>
+          <input id="s-objetivo" type="text" formControlName="objetivo" />
+        </div>
 
-      <div class="form-field">
-        <label for="s-objetivo">Objetivo</label>
-        <input id="s-objetivo" type="text" formControlName="objetivo" />
-      </div>
+        <div class="form-field">
+          <label for="s-fecha">Fecha propuesta</label>
+          <input
+            id="s-fecha"
+            type="date"
+            formControlName="fechaPropuesta"
+            [min]="fechaMinimaPropuesta()"
+          />
+        </div>
 
-      <div class="form-field">
-        <label for="s-fecha">Fecha propuesta</label>
-        <input
-          id="s-fecha"
-          type="date"
-          formControlName="fechaPropuesta"
-          [min]="fechaMinimaPropuesta()"
-        />
-      </div>
+        @if (solicitudError()) {
+          <div class="alert alert-error" role="alert">{{ solicitudError() }}</div>
+        }
 
-      @if (solicitudError()) {
-        <div class="alert alert-error" role="alert">{{ solicitudError() }}</div>
-      }
-
-      <div class="form-grid-actions modal-acciones">
-        <button
-          type="button"
-          class="btn btn-secondary"
-          [disabled]="solicitudLoading()"
-          (click)="closeSolicitudModal()"
-        >
-          Cancelar
-        </button>
-        <button
-          type="submit"
-          class="btn btn-primary"
-          [disabled]="solicitudForm.invalid || solicitudLoading()"
-        >
-          {{ solicitudLoading() ? 'Guardando...' : 'Guardar solicitud' }}
-        </button>
-      </div>
-    </form>
+        <div class="form-grid-actions modal-acciones">
+          <button
+            type="button"
+            class="btn btn-secondary"
+            [disabled]="solicitudLoading()"
+            (click)="closeSolicitudModal()"
+          >
+            Cancelar
+          </button>
+          <button
+            type="submit"
+            class="btn btn-primary"
+            [disabled]="solicitudForm.invalid || solicitudLoading()"
+          >
+            {{ solicitudLoading() ? 'Guardando...' : 'Guardar solicitud' }}
+          </button>
+        </div>
+      </form>
+    }
+    @if (modoAsistenteSolicitud()) {
+      <app-asistente-entrevista
+        [respuesta]="respuestaEntrevista()"
+        [cargando]="cargandoEntrevista()"
+        [error]="errorEntrevista()"
+        (aplicar)="aplicarRespuestaEntrevista($event)"
+        (salir)="salirEntrevistaSolicitud()"
+      />
+    }
   </app-modal>
 }
 

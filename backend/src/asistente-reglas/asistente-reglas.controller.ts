@@ -11,6 +11,7 @@ import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { CapacidadesGuard, Requiere } from '../auth/capacidades.guard';
 import { AsistenteReglasService } from './asistente-reglas.service';
 import { EvaluarReglasDto } from './dto/evaluar-reglas.dto';
+import { EntrevistaReglasDto } from './dto/entrevista-reglas.dto';
 import { ActualizarReglaDto } from './dto/actualizar-regla.dto';
 
 /**
@@ -25,6 +26,11 @@ export class AsistenteReglasController {
   @Post('evaluar')
   evaluar(@Body() dto: EvaluarReglasDto) {
     return this.service.evaluar(dto.ambito, dto.contexto);
+  }
+
+  @Post('entrevista')
+  entrevista(@Body() dto: EntrevistaReglasDto) {
+    return this.service.entrevista(dto.contexto);
   }
 
   @Get()

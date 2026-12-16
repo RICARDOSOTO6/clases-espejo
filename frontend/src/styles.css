@@ -928,9 +928,168 @@ textarea.ng-invalid.ng-touched:focus {
   font-size: 0.8rem;
 }
 
+/* --- Entrevista guiada del asistente --- */
+.entrevista-cabecera {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-bottom: var(--space-3);
+}
+
+.entrevista-cabecera h2 {
+  margin: 2px 0 0;
+  font-size: 1.05rem;
+}
+
+.entrevista-salir {
+  width: auto;
+  flex-shrink: 0;
+  padding: 0.35rem 0.7rem;
+  font-size: 0.78rem;
+}
+
+.entrevista-progreso-texto {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
+  color: var(--text-muted);
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+.entrevista-progreso-barra {
+  flex: 1;
+  height: 6px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--neutral-200);
+}
+
+.entrevista-progreso-barra span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--accent);
+  transition: width 0.2s ease;
+}
+
+.entrevista-progreso h3 {
+  margin: 0 0 var(--space-2);
+  font-size: 1.04rem;
+}
+
+.entrevista-ayuda {
+  margin: 0 0 var(--space-3);
+  color: var(--text-muted);
+  font-size: 0.84rem;
+  line-height: 1.45;
+}
+
+.entrevista-opciones {
+  display: grid;
+  gap: var(--space-2);
+  margin: var(--space-3) 0;
+}
+
+.entrevista-opcion {
+  width: 100%;
+  padding: 0.7rem 0.85rem;
+  border: 1px solid var(--accent);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--accent-texto);
+  font: inherit;
+  font-size: 0.84rem;
+  font-weight: 600;
+  line-height: 1.35;
+  text-align: left;
+  cursor: pointer;
+}
+
+.entrevista-opcion:hover:not(:disabled) {
+  background: var(--primary-50);
+}
+
+.entrevista-opcion:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.entrevista-respuesta {
+  margin: var(--space-3) 0;
+}
+
+.entrevista-fila {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  align-items: center;
+}
+
+.entrevista-fila input {
+  flex: 1 1 180px;
+}
+
+.entrevista-campos {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.entrevista-campos button {
+  width: auto;
+  justify-self: start;
+}
+
+.entrevista-final {
+  margin-top: var(--space-3);
+}
+
+.entrevista-listo {
+  margin: 0 0 var(--space-3);
+  font-weight: 600;
+}
+
+.entrevista-resumen {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0 0 var(--space-3);
+}
+
+.entrevista-resumen > div {
+  display: grid;
+  grid-template-columns: minmax(130px, 0.8fr) 1.4fr;
+  gap: var(--space-3);
+  padding: var(--space-2) 0;
+  border-bottom: 1px solid var(--neutral-200);
+}
+
+.entrevista-resumen dt {
+  color: var(--text-muted);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.entrevista-resumen dd {
+  margin: 0;
+  font-size: 0.84rem;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
 @media (max-width: 700px) {
   .asistente-barra {
     align-items: flex-start;
+  }
+
+  .entrevista-cabecera {
+    flex-direction: column;
+  }
+
+  .entrevista-resumen > div {
+    grid-template-columns: 1fr;
+    gap: 2px;
   }
 }
 

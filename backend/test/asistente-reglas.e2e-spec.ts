@@ -84,6 +84,43 @@ describe('Asistente de reglas (e2e)', () => {
       .expect(400);
   });
 
+  it('devuelve una pregunta a la vez en la entrevista de solicitud', async () => {
+    const respuesta = await request(app.getHttpServer())
+      .post('/asistente-reglas/entrevista')
+      .set(autenticado(tokenDocente))
+      .send({
+        ambito: 'SOLICITUD',
+        contexto: {
+          asignaciones: [
+            {
+              id: 1,
+              etiqueta: 'Instituto A · Matemáticas',
+              institucion: 'Instituto A',
+              materia: 'Matemáticas',
+            },
+          ],
+          instituciones: [
+            { id: 2, etiqueta: 'Instituto B (México)', tipo: 'INSTITUCION' },
+          ],
+          docentesRed: [],
+          valores: {
+            asignacionOrigenId: 1,
+            institucionDestinoId: null,
+            docenteDestinoUsuarioId: null,
+            fechaPropuesta: '',
+            titulo: '',
+            objetivo: '',
+          },
+          fechaHoy: '2026-12-14',
+          fechaMinima: '2026-12-22',
+          diasMinimos: 8,
+        },
+      })
+      .expect(201);
+    expect(respuesta.body.completado).toBe(false);
+    expect(respuesta.body.campo).toBe('destino');
+  });
+
   it('impide a un docente administrar las reglas', async () => {
     await request(app.getHttpServer())
       .get('/asistente-reglas')
